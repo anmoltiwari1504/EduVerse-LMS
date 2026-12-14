@@ -1,0 +1,73 @@
+/* ─── RESPONSIVE: admin screens (component-specific rules only) ───────────── */
+/* Every rule sits inside a max-width query, so the desktop layout is unchanged.
+   Breakpoints: 900px (admin drawer), 768px (tablet), 480px (phone).
+   Colors are intentionally not defined here; they stay in the components. */
+
+/* Admin drawer: the existing burger opens it on tablets and phones.
+   Cap its width so it never exceeds a narrow screen. */
+@media (max-width: 900px) {
+  .adm-side {
+    max-width: 85vw;
+    overflow-y: auto;
+  }
+}
+
+/* Header and page padding tighten on tablets */
+@media (max-width: 768px) {
+  .adm-header {
+    padding: 0.9rem 1.25rem !important;
+    gap: 0.75rem !important;
+  }
+  .adm-content {
+    padding: 1.25rem !important;
+  }
+}
+
+/* Phones: tighter header and page padding, compact modal panels */
+@media (max-width: 480px) {
+  .adm-header {
+    padding: 0.75rem 1rem !important;
+    gap: 0.6rem !important;
+  }
+  .adm-content {
+    padding: 1rem !important;
+  }
+  .adm-modal {
+    padding: 1.2rem !important;
+  }
+  .adm-break {
+    overflow-wrap: anywhere;
+  }
+
+  /* Revenue chart: six bars must fit inside a phone card */
+  .adm-bars {
+    gap: 0.25rem !important;
+    padding: 0 !important;
+  }
+  .adm-bars > div > span:first-child {
+    font-size: 0.6rem !important;
+  }
+
+  /* Login: the OTP boxes share the card width instead of overflowing it */
+  .adm-otp-row {
+    gap: 6px !important;
+  }
+  .adm-otp-row .al-otp {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+  }
+
+  /* Login: step indicator and footer links fit a 360px screen */
+  .adm-steps > li > div {
+    min-width: 56px !important;
+  }
+  .adm-steps > li > span {
+    width: 28px !important;
+  }
+  .adm-link-row {
+    flex-wrap: wrap !important;
+    gap: 0.6rem !important;
+  }
+}

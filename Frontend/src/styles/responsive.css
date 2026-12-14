@@ -1,0 +1,129 @@
+/* ─── RESPONSIVE LAYER ───────────────────────────────────────────────────────
+   Shared breakpoint rules. Components opt in by adding these classes.
+   Inline styles outrank normal CSS, so overrides use !important.
+   Breakpoints: 1024px (tablet), 768px (large phone), 480px (small phone).
+   Colors are intentionally not defined here; they stay in the components.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Images and media never overflow their container */
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* 2-column grid → single column on tablets and phones */
+@media (max-width: 768px) {
+  .rs-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* 3- and 4-column grids → 2 columns on tablet, 1 on phone */
+@media (max-width: 1024px) {
+  .rs-grid-3,
+  .rs-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 560px) {
+  .rs-grid-3,
+  .rs-grid-4 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Auto-fill card grids keep a sensible minimum card width */
+@media (max-width: 480px) {
+  .rs-auto-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Two-column layouts with a fixed side column (sidebar, 360px panel) → stacked */
+@media (max-width: 1024px) {
+  .rs-split {
+    grid-template-columns: 1fr !important;
+  }
+  .rs-sidebar {
+    width: 100% !important;
+    max-width: 100% !important;
+    position: static !important;
+  }
+}
+
+/* Section and page padding: generous on desktop, tighter on small screens */
+@media (max-width: 768px) {
+  .rs-section {
+    padding: 4rem 1.25rem !important;
+  }
+  .rs-page {
+    padding: 2.5rem 1.25rem !important;
+  }
+}
+@media (max-width: 480px) {
+  .rs-section {
+    padding: 3rem 1rem !important;
+  }
+  .rs-page {
+    padding: 2rem 1rem !important;
+  }
+}
+
+/* Horizontal rows wrap into a column on phones */
+@media (max-width: 640px) {
+  .rs-stack {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+}
+
+/* Wide tables and data strips scroll inside their own box */
+.rs-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+/* Visibility helpers */
+@media (max-width: 1024px) {
+  .rs-hide-tablet {
+    display: none !important;
+  }
+}
+@media (max-width: 640px) {
+  .rs-hide-mobile {
+    display: none !important;
+  }
+}
+
+/* Modals and dialogs never exceed the viewport on small screens */
+@media (max-width: 768px) {
+  .rs-modal {
+    width: calc(100vw - 2rem) !important;
+    max-width: calc(100vw - 2rem) !important;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+}
+
+/* Headlines scale down on small screens; desktop sizes are untouched */
+@media (max-width: 768px) {
+  .rs-h1 {
+    font-size: 2rem !important;
+    line-height: 1.15 !important;
+  }
+  .rs-h2 {
+    font-size: 1.6rem !important;
+    line-height: 1.2 !important;
+  }
+}
+
+/* Navbar padding tightens on small screens */
+@media (max-width: 768px) {
+  .rs-nav {
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+}

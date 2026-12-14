@@ -1,0 +1,61 @@
+/* ─── RESPONSIVE: student screens (component-specific rules only) ───────────── */
+/* Every rule is scoped to .rs-student (the StudentLayout root) so admin screens,
+   which share the adm-* class names, are not affected. Every rule sits inside a
+   max-width query, so the desktop layout is unchanged.
+   Breakpoints: 1024px (tablet), 768px (large phone), 480px (small phone). */
+
+/* Inputs, selects, textareas and buttons include their padding in the width,
+   so a width:100% field never spills past its box on tablets and phones. */
+@media (max-width: 1024px) {
+  .rs-student .adm-input,
+  .rs-student .adm-btn {
+    box-sizing: border-box;
+  }
+}
+
+/* Layout chrome and page content */
+@media (max-width: 768px) {
+  .rs-student .rs-st-header {
+    padding: 0.9rem 1rem !important;
+  }
+  .rs-student .rs-st-main {
+    padding: 1.25rem !important;
+    overflow-wrap: anywhere;
+  }
+  .rs-student .rs-st-hero {
+    padding: 1.5rem 1.25rem !important;
+  }
+  /* Profile: avatar card above the details card */
+  .rs-student .rs-st-profile-grid {
+    grid-template-columns: 1fr !important;
+  }
+  /* Modal box includes its padding in the viewport-fitting width */
+  .rs-student .rs-st-modal {
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .rs-student .rs-st-main {
+    padding: 1rem !important;
+  }
+  .rs-student .rs-st-hero {
+    padding: 1.25rem 1rem !important;
+  }
+  /* Profile field grids: one field per row, never a fixed 220px track */
+  .rs-student .rs-st-fields {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Weekly study bars keep their spacing within a narrow card */
+  .rs-student .rs-st-bars {
+    gap: 0.45rem !important;
+  }
+  /* Modal action buttons wrap instead of crowding the footer */
+  .rs-student .rs-st-modal-footer {
+    flex-wrap: wrap !important;
+  }
+  /* Course tabs scroll sideways if they ever exceed the screen width */
+  .rs-student .rs-st-tabs {
+    overflow-x: auto;
+  }
+}

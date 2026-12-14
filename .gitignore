@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+.vercel/
+.DS_Store
+coverage/
+
+Backend/testMail.js
+Frontend/src/ccc

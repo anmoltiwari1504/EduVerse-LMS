@@ -1,0 +1,190 @@
+/* ─── RESPONSIVE: learn screens (component-specific rules only) ───────────── */
+/* Every rule here sits inside a max-width query so desktop is unchanged.
+   Breakpoints: 1024px (tablet, stacking), 768px (large phone), 480px (small phone). */
+
+/* ===== LearnPage ===== */
+
+/* Video player and lesson outline stack instead of sitting side by side */
+@media (max-width: 1024px) {
+  .lrn-workspace {
+    flex-direction: column !important;
+  }
+  .lrn-main {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-y: visible !important;
+  }
+  .lrn-aside {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    position: static !important;
+    overflow-y: visible !important;
+    border-left: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+  }
+}
+
+/* Header wraps: back button and title on one row, progress on the next */
+@media (max-width: 768px) {
+  .lrn-header {
+    height: auto !important;
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+    padding: 0.75rem 1rem !important;
+  }
+  .lrn-header-left {
+    flex-wrap: wrap !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 0.75rem !important;
+  }
+  .lrn-title-block {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  .lrn-title {
+    max-width: 100% !important;
+  }
+  .lrn-progress {
+    width: 100% !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+  }
+  .lrn-back {
+    flex-shrink: 0 !important;
+  }
+
+  .lrn-main {
+    padding: 1.25rem !important;
+  }
+  .lrn-tab-body {
+    padding: 1.25rem !important;
+  }
+
+  /* Tabs scroll sideways inside their own strip instead of overflowing */
+  .lrn-tabs {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+  .lrn-tabs .tab-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 0.8rem 0.9rem;
+  }
+  .lrn-tabs .tab-btn.active::after {
+    left: 0.9rem;
+    right: 0.9rem;
+  }
+
+  .lrn-tab-body .qna-avatar {
+    flex-shrink: 0;
+  }
+}
+
+/* Lesson title and "Mark as Complete" stack on phones */
+@media (max-width: 640px) {
+  .lrn-lesson-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 1rem !important;
+    margin-bottom: 1.5rem !important;
+  }
+  .lrn-complete-btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  .lrn-divider {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .lrn-main {
+    padding: 1rem !important;
+  }
+  .lrn-video {
+    margin-bottom: 1rem !important;
+  }
+  .lrn-tab-body {
+    padding: 1rem !important;
+  }
+  .lrn-header {
+    padding: 0.7rem 0.8rem !important;
+  }
+  /* Q&A replies lose their 3rem indent so the text has room */
+  .lrn-indent {
+    padding-left: 0 !important;
+  }
+}
+
+/* ===== CoursePage ===== */
+
+/* Hero text/image and the content/sidebar split stack (rs-split handles the grids) */
+@media (max-width: 768px) {
+  .cp-hero {
+    padding: 6.5rem 1.25rem 2.5rem !important;
+  }
+  .cp-content {
+    padding: 0 1.25rem 4rem !important;
+  }
+  .cp-card {
+    padding: 1.25rem !important;
+  }
+  .cp-module-head {
+    padding: 1rem !important;
+  }
+  .cp-module-body {
+    padding: 0 1rem 1rem !important;
+  }
+  .cp-sidebar-box {
+    padding: 1.25rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .cp-hero {
+    padding: 5.5rem 1rem 2rem !important;
+  }
+  .cp-content {
+    padding: 0 1rem 3rem !important;
+  }
+}
+
+/* ===== LoginModal ===== */
+
+/* rs-modal widens the card on tablets; keep the desktop 420px cap there */
+/* The decorative glow orb sits past the right edge; clip it instead of scrolling */
+@media (max-width: 768px) {
+  .rs-modal.lm-modal {
+    width: 100% !important;
+    max-width: 420px !important;
+    overflow-x: hidden !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .lm-name-row {
+    row-gap: 0 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .lm-modal {
+    padding: 1.5rem 1.25rem !important;
+  }
+}
+
+/* ===== PaymentSuccess ===== */
+
+@media (max-width: 480px) {
+  .pse-card {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 1.8rem 1.25rem !important;
+  }
+}
