@@ -4,49 +4,46 @@ import { PageHeader, Card, Input, Btn, Avatar, Select, T } from "./ui";
 import { getProfile, updateProfile, changePassword, uploadAvatar } from "../../services/studentService";
 
 export default function Profile() {
-  const [profile, setProfile] = useState({
-    firstname: "",
-    lastname: "",
-    usermail: "",
-    userphone: "",
-    dob: "",
-    collegename: "",
-    graduationcourse: "",
-    city: "",
-    edulevel: "UG",
-    avatar: "",
+  const [profile, setProfile] = useState(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem("user") || "{}");
+      return {
+        firstname: stored.firstname || "",
+        lastname: stored.lastname || "",
+        usermail: stored.usermail || "",
+        userphone: stored.userphone || "",
+        dob: stored.dob ? stored.dob.split("T")[0] : "",
+        collegename: stored.collegename || "",
+        graduationcourse: stored.graduationcourse || "",
+        city: stored.city || "",
+        edulevel: stored.edulevel || "UG",
+        avatar: stored.avatar || "",
+      };
+    } catch {
+      return {
+        firstname: "",
+        lastname: "",
+        usermail: "",
+        userphone: "",
+        dob: "",
+        collegename: "",
+        graduationcourse: "",
+        city: "",
+        edulevel: "UG",
+        avatar: "",
+      };
+    }
   });
   const [photo, setPhoto] = useState({ file: null, preview: "" });
   const [uploading, setUploading] = useState(false);
   const fileInput = useRef(null);
   const [passwords, setPasswords] = useState({ currentPassword: "", newPassword: "" });
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [passLoading, setPassLoading] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
 
   useEffect(() => {
-    // 1. Preload from localStorage if available
-    try {
-      const stored = JSON.parse(localStorage.getItem("user") || "{}");
-      if (stored.firstname || stored.usermail) {
-        setProfile((p) => ({
-          ...p,
-          firstname: stored.firstname || "",
-          lastname: stored.lastname || "",
-          usermail: stored.usermail || "",
-          userphone: stored.userphone || "",
-          collegename: stored.collegename || "",
-          graduationcourse: stored.graduationcourse || "",
-          city: stored.city || "",
-          edulevel: stored.edulevel || "UG",
-          avatar: stored.avatar || "",
-          dob: stored.dob ? stored.dob.split("T")[0] : "",
-        }));
-      }
-    } catch {}
-
-    // 2. Fetch fresh profile from API
+    // Fetch fresh profile from API
     getProfile()
       .then((res) => {
         if (res?.user) {
@@ -65,8 +62,7 @@ export default function Profile() {
           });
         }
       })
-      .catch((err) => console.warn("Failed to fetch profile:", err.message))
-      .finally(() => setLoading(false));
+      .catch((err) => console.warn("Failed to fetch profile:", err.message));
   }, []);
 
   const handleProfileSave = async () => {

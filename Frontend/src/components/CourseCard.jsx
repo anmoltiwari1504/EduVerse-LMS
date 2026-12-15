@@ -8,13 +8,13 @@ import { formatPrice } from "../data";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function CourseCard({ course, index = 0 }) {
-  if (!course) return null;
   const [hovered, setHovered] = useState(false);
   const cardRef = useRef(null);
   const price = formatPrice(course?.price || 0);
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!course) return;
     const ctx = gsap.context(() => {
       gsap.from(cardRef.current, {
         y: 50,
@@ -30,7 +30,9 @@ export default function CourseCard({ course, index = 0 }) {
       });
     });
     return () => ctx.revert();
-  }, [index]);
+  }, [index, course]);
+
+  if (!course) return null;
 
   const handleMouseEnter = () => {
     setHovered(true);
@@ -125,7 +127,7 @@ export default function CourseCard({ course, index = 0 }) {
             gap: "0.3rem",
           }}
         >
-          👤 {course.instructor?.name || "Instructor"}
+          👤 {course.instructor?.name || course.instructor || "Instructor"}
         </div>
         <div
           style={{

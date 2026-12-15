@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { PageHeader, Toolbar, SearchInput, Select, Table, Badge, Btn, Modal, Input, T } from "./ui";
 import { getAssignments, submitAssignment } from "../../services/studentService";
 import { assignments as fallbackAssignments } from "./studentData";
@@ -14,7 +14,7 @@ export default function Assignments() {
   const [submitting, setSubmitting] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState("");
 
-  const fetchAssignments = () => {
+  const fetchAssignments = useCallback(() => {
     const statusParam = statusFilter === "Pending" ? "pending" : statusFilter === "Submitted" ? "submitted" : statusFilter === "Missed" ? "missed" : "";
     getAssignments({ status: statusParam, search })
       .then((res) => {
@@ -25,11 +25,11 @@ export default function Assignments() {
         setList(fallbackAssignments);
       })
       .finally(() => setLoading(false));
-  };
+  }, [statusFilter, search]);
 
   useEffect(() => {
     fetchAssignments();
-  }, [statusFilter, search]);
+  }, [fetchAssignments]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

@@ -37,11 +37,9 @@ import FooterPrivacy from "./pages/info/PrivacyPolicy";
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);
-  const [navVisible, setNavVisible] = useState(false);
 
   const handlePreloaderDone = () => {
     setLoaded(true);
-    setTimeout(() => setNavVisible(true), 200);
   };
 
   return (

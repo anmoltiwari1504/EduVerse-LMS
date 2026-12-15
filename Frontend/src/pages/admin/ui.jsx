@@ -1,6 +1,7 @@
 // Shared admin UI primitives — same look as the public site (dark, glass cards, indigo→violet).
 import { useState } from "react";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const T = {
   bg: "#0a0a12",
   card: "rgba(255,255,255,0.035)",
@@ -133,18 +134,18 @@ const field = {
   color: T.text, fontFamily: "inherit", fontSize: "0.85rem", padding: "0.55rem 0.9rem", outline: "none",
 };
 
-export function SearchInput({ placeholder = "Search…" }) {
+export function SearchInput({ placeholder = "Search…", style, ...rest }) {
   return (
     <div style={{ position: "relative", flex: "1 1 220px", maxWidth: 340 }}>
       <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: T.muted, fontSize: "0.85rem" }}>🔍</span>
-      <input className="adm-input" placeholder={placeholder} style={{ ...field, width: "100%", paddingLeft: "2.2rem" }} />
+      <input className="adm-input" placeholder={placeholder} style={{ ...field, width: "100%", paddingLeft: "2.2rem", ...style }} {...rest} />
     </div>
   );
 }
 
-export function Select({ options, style }) {
+export function Select({ options, style, ...rest }) {
   return (
-    <select className="adm-input" style={{ ...field, cursor: "pointer", ...style }}>
+    <select className="adm-input" style={{ ...field, cursor: "pointer", ...style }} {...rest}>
       {options.map((o) => <option key={o} style={{ background: "#12121f" }}>{o}</option>)}
     </select>
   );

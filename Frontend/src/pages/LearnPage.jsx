@@ -52,7 +52,7 @@ export default function LearnPage() {
     );
   }
 
-  return <LearnContent />;
+  return <LearnContent key={slug} />;
 }
 
 function LearnContent() {
@@ -69,65 +69,60 @@ function LearnContent() {
   const [activeModule, setActiveModule] = useState(0);
   const [activeLesson, setActiveLesson] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // Interactive Tab States
   const [noteText, setNoteText] = useState("");
-  const [savedNotes, setSavedNotes] = useState({});
-  const [qnaList, setQnaList] = useState([]);
+  const [savedNotes, setSavedNotes] = useState(() => {
+    if (!course) return {};
+    try {
+      const raw = localStorage.getItem(`notes_${course.slug}`);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [qnaList, setQnaList] = useState(() => [
+    {
+      id: 1,
+      author: "Aman Verma",
+      initials: "AV",
+      avatarBg: "#4f46e5",
+      time: "2 days ago",
+      question: `How do we handle state updates asynchronously in the next lessons? I am getting a slight lag in re-rendering.`,
+      answers: [
+        {
+          author: "Bhavesh Joshi",
+          role: "Instructor",
+          initials: "BJ",
+          avatarBg: "#10b981",
+          text: `Hi Aman, in React, state updates are batched. In React 18, automatic batching is enabled by default. If you need immediate values, consider using useEffect or functional state updates.`,
+          time: "1 day ago",
+        },
+      ],
+    },
+    {
+      id: 2,
+      author: "Meera Nair",
+      initials: "MN",
+      avatarBg: "#7c3aed",
+      time: "5 days ago",
+      question: `Can you explain the key difference between using standard routing vs nested routes in production-level architecture?`,
+      answers: [],
+    },
+  ]);
   const [questionInput, setQuestionInput] = useState("");
-  const [completedLessons, setCompletedLessons] = useState({});
+  const [completedLessons, setCompletedLessons] = useState(() => {
+    if (!course) return {};
+    try {
+      const raw = localStorage.getItem(`progress_${course.slug}`);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
 
   // Refs for animation
   const videoRef = useRef(null);
-
-  // Set initial data
-  useEffect(() => {
-    if (!course) return;
-
-    // Load completed lessons from localStorage
-    const savedProgress = localStorage.getItem(`progress_${course.slug}`);
-    if (savedProgress) {
-      setCompletedLessons(JSON.parse(savedProgress));
-    }
-
-    // Load saved notes from localStorage
-    const savedNotesData = localStorage.getItem(`notes_${course.slug}`);
-    if (savedNotesData) {
-      setSavedNotes(JSON.parse(savedNotesData));
-    }
-
-    // Mock initial Q&A discussions
-    setQnaList([
-      {
-        id: 1,
-        author: "Aman Verma",
-        initials: "AV",
-        avatarBg: "#4f46e5",
-        time: "2 days ago",
-        question: `How do we handle state updates asynchronously in the next lessons? I am getting a slight lag in re-rendering.`,
-        answers: [
-          {
-            author: "Bhavesh Joshi",
-            role: "Instructor",
-            initials: "BJ",
-            avatarBg: "#10b981",
-            text: `Hi Aman, in React, state updates are batched. In React 18, automatic batching is enabled by default. If you need immediate values, consider using useEffect or functional state updates.`,
-            time: "1 day ago",
-          },
-        ],
-      },
-      {
-        id: 2,
-        author: "Meera Nair",
-        initials: "MN",
-        avatarBg: "#7c3aed",
-        time: "5 days ago",
-        question: `Can you explain the key difference between using standard routing vs nested routes in production-level architecture?`,
-        answers: [],
-      },
-    ]);
-  }, [course]);
 
   if (!course) {
     return (

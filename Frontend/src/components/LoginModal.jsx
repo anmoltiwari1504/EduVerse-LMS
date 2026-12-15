@@ -5,6 +5,7 @@ import { registerUser } from "../services/authService";
 import { loginUser } from "../services/authService";
 import { toast } from "react-toastify";
 import EmailCodeVerify from "./EmailCodeVerify";
+import { setStoredUser } from "../utils/session";
 
 function getStrength(pw) {
   if (!pw) return { level: 0, label: "", color: "" };
@@ -75,7 +76,7 @@ export default function LoginModal({ onClose, initialMode }) {
       const data = await registerUser(payload);
 
       localStorage.setItem("token", data.accessToken);
-      localStorage.setItem("user", JSON.stringify(data.visiter));
+      setStoredUser(data.visiter);
 
       handleCloseFunc();
     } catch (err) {
@@ -95,7 +96,7 @@ export default function LoginModal({ onClose, initialMode }) {
       const data = await loginUser(loginData);
       console.log(data);
       localStorage.setItem("token", data.accessToken);
-      localStorage.setItem("user", JSON.stringify(data.visiter));
+      setStoredUser(data.visiter);
 
       toast.success(data.message || "Login Successful");
 
@@ -175,7 +176,7 @@ export default function LoginModal({ onClose, initialMode }) {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [handleCloseFunc]);
+  }, [handleCloseFunc, initialMode]);
 
   function handleOverlayClick(e) {
     if (e.target === overlayRef.current) handleCloseFunc();

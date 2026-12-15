@@ -7,25 +7,27 @@ gsap.registerPlugin(ScrollTrigger);
 export function useScrollReveal(options = {}) {
   const ref = useRef(null);
 
+  const { y = 40, x = 0, duration = 0.7, delay = 0, ease = "power3.out", start = "top 88%" } = options;
+
   useEffect(() => {
     if (!ref.current) return;
     const ctx = gsap.context(() => {
       gsap.from(ref.current, {
-        y: options.y ?? 40,
-        x: options.x ?? 0,
+        y,
+        x,
         opacity: 0,
-        duration: options.duration ?? 0.7,
-        delay: options.delay ?? 0,
-        ease: options.ease ?? "power3.out",
+        duration,
+        delay,
+        ease,
         scrollTrigger: {
           trigger: ref.current,
-          start: options.start ?? "top 88%",
+          start,
           toggleActions: "play none none none",
         },
       });
     });
     return () => ctx.revert();
-  }, []);
+  }, [y, x, duration, delay, ease, start]);
 
   return ref;
 }
@@ -33,24 +35,26 @@ export function useScrollReveal(options = {}) {
 export function useStaggerReveal(selector, options = {}) {
   const containerRef = useRef(null);
 
+  const { y = 40, duration = 0.6, stagger = 0.12, ease = "power3.out", start = "top 85%" } = options;
+
   useEffect(() => {
     if (!containerRef.current) return;
     const ctx = gsap.context(() => {
       gsap.from(selector, {
-        y: options.y ?? 40,
+        y,
         opacity: 0,
-        duration: options.duration ?? 0.6,
-        stagger: options.stagger ?? 0.12,
-        ease: options.ease ?? "power3.out",
+        duration,
+        stagger,
+        ease,
         scrollTrigger: {
           trigger: containerRef.current,
-          start: options.start ?? "top 85%",
+          start,
           toggleActions: "play none none none",
         },
       });
     }, containerRef);
     return () => ctx.revert();
-  }, [selector]);
+  }, [selector, y, duration, stagger, ease, start]);
 
   return containerRef;
 }

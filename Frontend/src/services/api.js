@@ -1,6 +1,5 @@
 import axios from "axios";
-
-const BASE_URL = "http://localhost:1234/api/v1"; // adjust if needed
+const BASE_URL = import.meta.env.VITE_API_URL || "https://eduverse-lms-1-55g1.onrender.com/api/v1";// adjust if needed
 
 const API = axios.create({
   baseURL: BASE_URL,
@@ -44,7 +43,7 @@ API.interceptors.response.use(
     const expired = error.response?.status === 401 && error.response?.data?.code === "TOKEN_EXPIRED";
 
     // never try to refresh for the auth endpoints themselves
-    const isAuthCall = /\/(auth\/(refresh|login|register|logout)|admin-auth\/)/.test(original?.url || "");
+    const isAuthCall = /\/(auth\/(refresh|login|register|logout)|anmol-auth\/)/.test(original?.url || "");
 
     if (!expired || !original || original._retried || isAuthCall) {
       return Promise.reject(error);
@@ -59,7 +58,7 @@ API.interceptors.response.use(
       // session is really over
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      if (window.location.pathname.startsWith("/admin") && !window.location.pathname.startsWith("/anmol/login")) {
+      if (window.location.pathname.startsWith("/anmol") && !window.location.pathname.startsWith("/anmol/login")) {
         window.location.assign("/anmol/login");
       }
       return Promise.reject(error);

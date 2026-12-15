@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { USER_UPDATED_EVENT, fileUrl } from "../utils/session";
+import API from "../services/api";
 
 // Links shown in the profile menu, by account role.
 function getMenuLinks(role) {
@@ -24,10 +25,16 @@ function getMenuLinks(role) {
 }
 
 export default function Navbar({ visible }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    try {
+      const raw = localStorage.getItem("user");
+      return raw && raw !== "undefined" ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
   const [authMode, setAuthMode] = useState("login");
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -36,29 +43,22 @@ export default function Navbar({ visible }) {
   const profileMenuRef = useRef(null);
   const menuLinks = getMenuLinks(user?.role);
 
-  useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-
-    if (storedUser) {
-      if (storedUser == undefined){
-        return;
-      }
-      setUser(JSON.parse(storedUser));
-    }
-  }, [showAuthModal]);
-
-  // re-read the user whenever it is saved (profile page), so the name/photo update straight away
+  // re-read the user whenever it is saved (profile page or login modal), so the name/photo update straight away
   useEffect(() => {
     const sync = () => {
       try {
         const raw = localStorage.getItem("user");
-        setUser(raw ? JSON.parse(raw) : null);
+        setUser(raw && raw !== "undefined" ? JSON.parse(raw) : null);
       } catch {
         setUser(null);
       }
     };
     window.addEventListener(USER_UPDATED_EVENT, sync);
-    return () => window.removeEventListener(USER_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(USER_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   useEffect(() => {
@@ -114,7 +114,12 @@ export default function Navbar({ visible }) {
     setMobileOpen(false);
   }
 
-  function handleLogout() {
+  async function handleLogout() {
+    try {
+      await API.post("/auth/logout");
+    } catch {
+      // ignore network errors on logout and clear local session anyway
+    }
     // Remove auth data
     localStorage.removeItem("token");
     localStorage.removeItem("user");
