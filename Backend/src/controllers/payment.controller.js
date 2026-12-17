@@ -96,13 +96,29 @@ const createPendingEnrollment = async (user, course, paid = {}) => {
       link: `/course/${course.slug}`,
     });
 
-    const admins = await Visiter.find({ role: "admin", status: "active" }).select("_id").lean();
+    const admins = await Visiter.find({ role: "admin", status: "active" }).select("_id usermail").lean();
     for (const adm of admins) {
       notifyUser(adm._id, {
         type: "enrollment_pending",
         title: "New payment request",
         message: `${studentName} paid for “${course.title}”. Review and approve in Payment Requests.`,
         link: "/anmol/payment-requests",
+      });
+    }
+
+    const adminEmails = [...new Set([
+      ...admins.map((a) => a.usermail).filter(Boolean),
+      process.env.ADMIN_OTP_EMAIL,
+    ].filter(Boolean))];
+    if (adminEmails.length) {
+      const siteUrl = (process.env.CLIENT_URL || "http://localhost:5173").split(",")[0].trim();
+      sendMail({
+        to: adminEmails[0],
+        subject: `New Payment Request: ${course.title} (₹${data.amount})`,
+        text: `${studentName} (${user.usermail || "no email"}) paid ₹${data.amount} for "${course.title}". Review and approve: ${siteUrl}/anmol/payment-requests`,
+        html: `<p><strong>${studentName}</strong> (${user.usermail || ""}) submitted a payment of <strong>₹${data.amount}</strong> for <strong>${course.title}</strong>.</p><p><a href="${siteUrl}/anmol/payment-requests">Review Payment Requests →</a></p>`,
+      }).catch((err) => {
+        console.error("Admin payment alert email failed:", err.message);
       });
     }
 

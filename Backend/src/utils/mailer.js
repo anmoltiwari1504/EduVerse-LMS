@@ -1,41 +1,86 @@
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
+const logger = require("./logger");
 
-let transporter;
+const DEFAULT_FROM = "EduVerse <onboarding@resend.dev>";
 
-const smtpConfigured = () => !!(process.env.SMTP_HOST && process.env.MAIL_FROM);
+let resendClient = null;
+let cachedApiKey = null;
 
-const getTransporter = () => {
-  if (transporter) return transporter;
+const getApiKey = () => (process.env.RESEND_API_KEY || "").trim();
 
-  const port = Number(process.env.SMTP_PORT) || 587;
-  transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port,
-    // 465 = implicit TLS, 587 = STARTTLS (upgraded automatically when the server supports it)
-    secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465,
-    auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
-  });
-  return transporter;
+const resendConfigured = () => !!getApiKey();
+
+// Initialize Resend client once per API key
+const getResendClient = () => {
+  const apiKey = getApiKey();
+  if (!apiKey) return null;
+  if (!resendClient || cachedApiKey !== apiKey) {
+    resendClient = new Resend(apiKey);
+    cachedApiKey = apiKey;
+  }
+  return resendClient;
 };
 
-/*
-  Sends an email.
-  - SMTP configured (SMTP_HOST + MAIL_FROM)  -> real delivery.
-  - Not configured + NODE_ENV !== "production" -> prints the message in the server console (local development only).
-  - Not configured in production -> throws, so a missing mail setup is never silent.
-*/
-const sendMail = async ({ to, subject, text, html }) => {
-  if (!smtpConfigured()) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("Email is not configured (set SMTP_HOST, SMTP_USER, SMTP_PASS, MAIL_FROM)");
-    }
-    console.log(
-      `\n[mail:dev] SMTP not configured, email NOT sent.\n  To: ${to}\n  Subject: ${subject}\n  ${String(text).replace(/\n/g, "\n  ")}\n`
-    );
-    return { dev: true };
+/**
+ * Centralized email sender using Resend HTTPS API.
+ * - Configured (RESEND_API_KEY) -> sends via Resend HTTPS API.
+ * - Missing key + NODE_ENV !== "production" -> logs message to console (local dev fallback).
+ * - Missing key + NODE_ENV === "production" -> throws a safe error without leaking secrets.
+ */
+const sendEmail = async ({ to, subject, html, text, from }) => {
+  const sender = (from || process.env.EMAIL_FROM || DEFAULT_FROM).trim();
+  const recipients = Array.isArray(to) ? to : [to].filter(Boolean);
+
+  if (!recipients.length) {
+    throw new Error("Recipient email address (to) is required");
   }
 
-  return getTransporter().sendMail({ from: process.env.MAIL_FROM, to, subject, text, html });
+  const client = getResendClient();
+  if (!client) {
+    if (process.env.NODE_ENV === "production") {
+      logger.error({ to: recipients, subject }, "Email delivery skipped: RESEND_API_KEY is missing in production");
+      throw new Error("Email service is not configured (RESEND_API_KEY is missing)");
+    }
+    logger.warn({ to: recipients, subject }, "[mail:dev] RESEND_API_KEY not set; logging email to console");
+    console.log(
+      `\n[mail:dev] RESEND_API_KEY not configured, email NOT sent.\n  From: ${sender}\n  To: ${recipients.join(", ")}\n  Subject: ${subject}\n  ${String(text || "").replace(/\n/g, "\n  ")}\n`
+    );
+    return { success: true, dev: true, id: null, provider: "console" };
+  }
+
+  const payload = {
+    from: sender,
+    to: recipients,
+    subject,
+    ...(html ? { html } : {}),
+    ...(text ? { text } : {}),
+  };
+  if (!payload.html && !payload.text) {
+    payload.text = subject || "";
+  }
+
+  try {
+    const { data, error } = await client.emails.send(payload);
+    if (error) {
+      const msg = error.message || "Resend API rejected email request";
+      logger.error(
+        { statusCode: error.statusCode, name: error.name, to: recipients, subject, err: msg },
+        "Resend email delivery failed"
+      );
+      throw new Error(msg);
+    }
+
+    logger.info({ emailId: data?.id, to: recipients, subject }, "Email sent via Resend");
+    return { success: true, id: data?.id || null, provider: "resend" };
+  } catch (err) {
+    logger.error({ to: recipients, subject, err: err.message }, "Email send error");
+    throw err;
+  }
 };
 
-module.exports = { sendMail, smtpConfigured };  
+module.exports = {
+  sendEmail,
+  sendMail: sendEmail,
+  resendConfigured,
+  smtpConfigured: resendConfigured,
+};

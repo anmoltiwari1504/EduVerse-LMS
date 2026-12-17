@@ -19,6 +19,13 @@ const validateEnv = () => {
   if (process.env.PAYMENT_TEST_FREE === "true") {
     logger.warn("PAYMENT_TEST_FREE is enabled. Remove it before going live.");
   }
+  if (!process.env.RESEND_API_KEY || !String(process.env.RESEND_API_KEY).trim()) {
+    if (process.env.NODE_ENV === "production") {
+      logger.error("RESEND_API_KEY is missing in production; transactional emails will fail until set.");
+    } else {
+      logger.warn("RESEND_API_KEY is not set; emails will be logged to console in development.");
+    }
+  }
   if (process.env.NODE_ENV === "production" && !process.env.CLIENT_URL) {
     logger.warn("CLIENT_URL is not set; CORS falls back to http://localhost:5173");
   }
