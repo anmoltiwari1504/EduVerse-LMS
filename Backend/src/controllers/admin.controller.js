@@ -4,6 +4,8 @@ const EnrolledUser = require("../models/enrolledUser.model");
 const Activity = require("../models/activity.model");
 const AppError = require("../utils/AppError");
 const { logActivity } = require("../utils/activity");
+const { recordAudit } = require("../utils/audit");
+const { dashboardOperations } = require("../services/adminDashboard.service");
 const { sendMail } = require("../utils/mailer");
 const { notifyUser } = require("../services/notification.service");
 const { getSettings, updateSettings } = require("../utils/settings");
@@ -86,8 +88,10 @@ exports.getDashboard = async (req, res, next) => {
       if (b) b.amount += r.amount || 0;
     }
 
+    const operations = await dashboardOperations(now);
     res.status(200).json({
       success: true,
+      operations,
       stats: {
         students: { value: students, change: percentChange(students, students - studentsNew), unit: "percent" },
         instructors: { value: instructors, change: percentChange(instructors, instructors - instructorsNew), unit: "percent" },
@@ -189,7 +193,7 @@ exports.createUser = async (req, res, next) => {
       throw new AppError("firstname, lastname, usermail and password are required", 400);
     }
     if (!isEmail(data.usermail)) throw new AppError("Enter a valid email address", 400);
-    if (String(data.password).length < 5) throw new AppError("Password must be at least 5 characters", 400);
+    if (String(data.password).length < 8) throw new AppError("Password must be at least 8 characters", 400);
     if (data.role && !ROLES.includes(data.role)) throw new AppError("Invalid role", 400);
     if (data.status && !STATUSES.includes(data.status)) throw new AppError("Invalid status", 400);
 
@@ -257,6 +261,10 @@ const setStatus = (status, verb, tone) => async (req, res, next) => {
     await user.save();
 
     logActivity(status === "blocked" ? "user_blocked" : "user_unblocked", `${user.name} was ${verb}`, tone, req.user._id);
+    await recordAudit(req, {
+      action: status === "blocked" ? "user.blocked" : "user.unblocked", resourceType: "user", resourceId: user._id,
+      summary: `${user.name} was ${verb}`, details: { role: user.role, status: next_ },
+    });
 
     res.status(200).json({ success: true, message: `User ${verb} successfully`, user });
   } catch (error) {
@@ -346,6 +354,7 @@ exports.approveInstructor = async (req, res, next) => {
 
     logActivity("instructor_approved", `${user.name} was approved as an instructor`, "green", req.user._id);
     notifyApplicant(user, { approved: true });
+    await recordAudit(req, { action: "instructor.approved", resourceType: "user", resourceId: user._id, summary: `${user.name} approved as instructor` });
 
     res.status(200).json({ success: true, message: "Instructor approved successfully", user });
   } catch (error) {
@@ -365,6 +374,7 @@ exports.rejectInstructor = async (req, res, next) => {
 
     logActivity("instructor_rejected", `${user.name}'s instructor application was rejected`, "red", req.user._id);
     notifyApplicant(user, { approved: false });
+    await recordAudit(req, { action: "instructor.rejected", resourceType: "user", resourceId: user._id, summary: `${user.name}'s instructor application rejected` });
 
     res.status(200).json({ success: true, message: "Instructor application rejected", user });
   } catch (error) {
@@ -453,6 +463,66 @@ const changeEnrollment = (status) => async (req, res, next) => {
 };
 
 exports.cancelEnrollment = changeEnrollment("cancelled");
+
+exports.verifyEnrollment = async (req, res, next) => {
+  try {
+    assertId(req.params.id, "enrollment id");
+    const e = await EnrolledUser.findById(req.params.id)
+      .populate("userId", "firstname lastname usermail")
+      .populate("courseId", "title slug");
+    if (!e) throw new AppError("Enrollment not found", 404);
+    if (e.status === "cancelled") throw new AppError("Cancelled enrollments cannot be verified", 409);
+
+    e.status = "active";
+    await e.save();
+
+    const student = e.userId;
+    const course = e.courseId;
+    const studentName = student ? `${student.firstname || ""} ${student.lastname || ""}`.trim() || "Learner" : "Learner";
+    const courseTitle = course?.title || "your course";
+    const siteUrl = (process.env.CLIENT_URL || "http://localhost:5173").split(",")[0].trim();
+    const learnUrl = course?.slug ? `${siteUrl}/course/${course.slug}/learn` : `${siteUrl}/student/courses`;
+
+    if (student?._id) {
+      logActivity("enrollment", `${studentName} was verified for “${courseTitle}”`, "green", student._id);
+      notifyUser(student._id, {
+        type: "enrollment_verified",
+        title: "Course access granted",
+        message: `Your purchase for ${courseTitle} is verified. You can start learning now!`,
+        link: course?.slug ? `/course/${course.slug}/learn` : "/student/courses",
+      });
+    }
+
+    await recordAudit(req, {
+      action: "enrollment.verified",
+      resourceType: "enrollment",
+      resourceId: e._id,
+      summary: `Verified enrollment for ${student?.usermail || "student"} in “${courseTitle}”`,
+    });
+
+    if (student?.usermail) {
+      sendMail({
+        to: student.usermail,
+        subject: `Access granted: ${courseTitle} — EduVerse`,
+        text: [
+          `Hi ${studentName},`,
+          "",
+          `Great news! Your purchase for "${courseTitle}" has been verified by our admin team, and you now have full access to the course.`,
+          "",
+          `Start learning here: ${learnUrl}`,
+          "",
+          "EduVerse Team",
+        ].join("\n"),
+      }).catch((err) => {
+        console.error("Enrollment verified email failed:", err.message);
+      });
+    }
+
+    res.status(200).json({ success: true, message: "Enrollment verified and email sent to student", enrollment: e });
+  } catch (error) {
+    next(error);
+  }
+};
 
 exports.updateEnrollmentStatus = async (req, res, next) => {
   try {

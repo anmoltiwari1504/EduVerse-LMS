@@ -19,7 +19,7 @@ export function setStoredUser(user) {
 // Turns a server path such as /uploads/avatars/x.jpg into a full URL on the API host.
 export function fileUrl(path) {
   if (!path) return "";
-  if (/^(https?:|blob:|data:)/.test(path)) return path;
+  if (/^(https?:|blob:|data:|\/src\/|\/assets\/)/.test(path)) return path;
   const host = (API.defaults.baseURL || "").replace(/\/api\/v1\/?$/, "");
   return host + path;
 }

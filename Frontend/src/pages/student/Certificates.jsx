@@ -11,7 +11,7 @@ export default function Certificates() {
     let mounted = true;
     getCertificates()
       .then((res) => {
-        if (mounted && res?.certificates?.length) {
+        if (mounted && Array.isArray(res?.certificates)) {
           setCerts(res.certificates);
         } else if (mounted) {
           setCerts(fallbackCertificates);
@@ -26,13 +26,17 @@ export default function Certificates() {
     return () => { mounted = false; };
   }, []);
 
-  const handleShare = (c) => {
+  const handleShare = async (c) => {
     const text = `I just earned a certificate in ${c.courseTitle || c.title}! Verification Code: ${c.code}`;
-    if (navigator.share) {
-      navigator.share({ title: "My EduVerse Certificate", text });
-    } else {
-      navigator.clipboard.writeText(text);
-      alert("Certificate details copied to clipboard!");
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "My EduVerse Certificate", text });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        alert("Certificate details copied to clipboard!");
+      }
+    } catch {
+      // User cancelled share sheet or clipboard permission was denied
     }
   };
 

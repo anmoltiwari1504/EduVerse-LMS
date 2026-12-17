@@ -1,7 +1,9 @@
+const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError");
-const { isEmail } = require("../utils/helpers");
+const { isEmail, getCookie } = require("../utils/helpers");
 const { hit } = require("../utils/rateLimit");
 const svc = require("../services/adminAuth.service");
+const AdminSession = require("../models/adminSession.model");
 
 const RESEND_SECONDS = 60;
 
@@ -82,6 +84,39 @@ exports.login = async (req, res, next) => {
       accessToken: result.accessToken,
       visiter: result.visiter,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// POST /logout  (supports normal fetch + navigator.sendBeacon on tab close)
+exports.logout = async (req, res, next) => {
+  try {
+    let sid = null;
+    const header = req.headers.authorization;
+    const token = header && header.startsWith("Bearer") ? header.split(" ")[1] : req.body?.token;
+    if (token) {
+      try {
+        sid = jwt.verify(token, process.env.JWT_ACCESS_SECRET)?.sid;
+      } catch {
+        // ignore expired access token; fall back to refresh cookie
+      }
+    }
+    if (!sid) {
+      const refresh = getCookie(req, "refreshToken");
+      if (refresh) {
+        try {
+          sid = jwt.verify(refresh, process.env.JWT_REFRESH_SECRET)?.sid;
+        } catch {
+          // ignore
+        }
+      }
+    }
+    if (sid) {
+      await AdminSession.updateOne({ sessionId: sid, revokedAt: null }, { $set: { revokedAt: new Date() } }).catch(() => {});
+    }
+    res.clearCookie("refreshToken", { ...cookieOptions(), maxAge: undefined });
+    res.status(200).json({ success: true, message: "Admin logged out" });
   } catch (error) {
     next(error);
   }

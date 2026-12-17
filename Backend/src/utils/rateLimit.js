@@ -36,4 +36,17 @@ const limitByIp = (name, max, windowMs) => (req, res, next) => {
   next();
 };
 
-module.exports = { hit, limitByIp };
+// same as limitByIp, but the key comes from keyOf(req), e.g. the email being logged into.
+// Falls back to the IP when keyOf returns nothing, so a missing field can't skip the limit.
+const limitBy = (name, max, windowMs, keyOf) => (req, res, next) => {
+  let key = "";
+  try { key = String(keyOf(req) || "").trim().toLowerCase(); } catch { key = ""; }
+  const r = hit(`${name}:${key || req.ip}`, max, windowMs);
+  if (!r.ok) {
+    res.set("Retry-After", String(r.retryAfter));
+    return next(new AppError("Too many requests. Please try again later.", 429, "RATE_LIMITED"));
+  }
+  next();
+};
+
+module.exports = { hit, limitByIp, limitBy };

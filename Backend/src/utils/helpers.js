@@ -80,7 +80,7 @@ const csvCell = (v) => {
   if (v === undefined || v === null) return "";
   const s = v instanceof Date ? v.toISOString() : String(v);
   // guard against spreadsheet formula injection
-  const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 

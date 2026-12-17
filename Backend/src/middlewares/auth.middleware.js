@@ -1,5 +1,8 @@
 const jwt = require("jsonwebtoken");
 const Visiter = require("../models/Visiter.model");
+const AdminSession = require("../models/adminSession.model");
+
+const ADMIN_INACTIVITY_MS = (Number(process.env.ADMIN_INACTIVITY_MINUTES) || 30) * 60 * 1000;
 
 const readToken = (req) => {
   const h = req.headers.authorization;
@@ -35,6 +38,20 @@ exports.protect = async (req, res, next) => {
 
     if (user.status === "blocked") {
       return res.status(403).json({ success: false, message: "Your account has been blocked" });
+    }
+
+    if (user.role === "admin" && decoded.sid) {
+      const session = await AdminSession.findOne({ sessionId: decoded.sid, adminId: user._id });
+      if (!session || session.revokedAt || session.expiresAt < new Date()) {
+        return res.status(401).json({ success: false, message: "Admin session expired", code: "SESSION_REVOKED" });
+      }
+      if (Date.now() - new Date(session.lastActivityAt).getTime() > ADMIN_INACTIVITY_MS) {
+        session.revokedAt = new Date();
+        await session.save().catch(() => {});
+        return res.status(401).json({ success: false, message: "Session timed out due to inactivity", code: "SESSION_REVOKED" });
+      }
+      AdminSession.updateOne({ _id: session._id }, { $set: { lastActivityAt: new Date() } }).catch(() => {});
+      req.adminSessionId = decoded.sid;
     }
 
     req.user = user;

@@ -1,7 +1,7 @@
+/* eslint-disable react-refresh/only-export-components -- shared theme tokens and formatters are intentionally co-located with the admin UI primitives */
 // Shared admin UI primitives — same look as the public site (dark, glass cards, indigo→violet).
 import { useState } from "react";
 
-// eslint-disable-next-line react-refresh/only-export-components
 export const T = {
   bg: "#0a0a12",
   card: "rgba(255,255,255,0.035)",
@@ -119,7 +119,16 @@ export function StatCard({ label, value, delta, up, icon }) {
   );
 }
 
-export function Avatar({ name, size = 36 }) {
+export function Avatar({ name, size = 36, src }) {
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={name || "Avatar"}
+        style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+      />
+    );
+  }
   return (
     <div style={{
       width: size, height: size, borderRadius: "50%", background: T.grad, color: "#fff",
@@ -129,23 +138,23 @@ export function Avatar({ name, size = 36 }) {
   );
 }
 
-const field = {
+export const field = {
   background: "rgba(255,255,255,0.04)", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8,
   color: T.text, fontFamily: "inherit", fontSize: "0.85rem", padding: "0.55rem 0.9rem", outline: "none",
 };
 
-export function SearchInput({ placeholder = "Search…", style, ...rest }) {
+export function SearchInput({ placeholder = "Search…" }) {
   return (
     <div style={{ position: "relative", flex: "1 1 220px", maxWidth: 340 }}>
       <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: T.muted, fontSize: "0.85rem" }}>🔍</span>
-      <input className="adm-input" placeholder={placeholder} style={{ ...field, width: "100%", paddingLeft: "2.2rem", ...style }} {...rest} />
+      <input className="adm-input" placeholder={placeholder} style={{ ...field, width: "100%", paddingLeft: "2.2rem" }} />
     </div>
   );
 }
 
-export function Select({ options, style, ...rest }) {
+export function Select({ options, style }) {
   return (
-    <select className="adm-input" style={{ ...field, cursor: "pointer", ...style }} {...rest}>
+    <select className="adm-input" style={{ ...field, cursor: "pointer", ...style }}>
       {options.map((o) => <option key={o} style={{ background: "#12121f" }}>{o}</option>)}
     </select>
   );
@@ -191,25 +200,57 @@ export function Table({ columns, rows, minWidth = 720 }) {
           </tbody>
         </table>
       </div>
-      <Pagination />
     </Card>
   );
 }
 
-export function Pagination() {
+// Real pager: pass the page data from the API (pages, page, total) and a change handler.
+export function Pager({ page, pages, total, onChange }) {
+  if (!pages || pages < 1) return null;
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, padding: "0.9rem 1.2rem", borderTop: `1px solid ${T.border}` }}>
-      <span style={{ color: T.muted, fontSize: "0.8rem" }}>Showing 1–8 of 48</span>
+      <span style={{ color: T.muted, fontSize: "0.8rem" }}>Page {page} of {pages} · {total} in total</span>
       <div style={{ display: "flex", gap: 6 }}>
-        <Btn variant="ghost" small>← Prev</Btn>
-        {[1, 2, 3].map((n) => (
-          <Btn key={n} variant={n === 1 ? "primary" : "ghost"} small>{n}</Btn>
-        ))}
-        <Btn variant="ghost" small>Next →</Btn>
+        <Btn variant="ghost" small disabled={page <= 1} onClick={() => onChange(page - 1)}>← Prev</Btn>
+        <Btn variant="ghost" small disabled={page >= pages} onClick={() => onChange(page + 1)}>Next →</Btn>
       </div>
     </div>
   );
 }
+
+export function Notice({ tone = "error", children }) {
+  const c = { error: [T.red, "rgba(239,68,68,0.1)"], info: [T.accentSoft, "rgba(129,140,248,0.1)"], success: [T.green, "rgba(34,197,94,0.1)"], warn: [T.amber, "rgba(245,158,11,0.1)"] }[tone];
+  return (
+    <div role={tone === "error" ? "alert" : "status"} style={{ padding: "0.7rem 1rem", borderRadius: 10, background: c[1], border: `1px solid ${c[0]}44`, color: c[0], fontSize: "0.84rem", lineHeight: 1.5, marginBottom: "0.9rem" }}>
+      {children}
+    </div>
+  );
+}
+
+export function SelectField({ label, value, onChange, options, style, ...rest }) {
+  return (
+    <label style={{ display: "block" }}>
+      {label && <span style={{ display: "block", fontSize: "0.78rem", color: T.muted, marginBottom: 6, fontWeight: 500 }}>{label}</span>}
+      <select className="adm-input" value={value} onChange={(e) => onChange(e.target.value)} style={{ ...field, cursor: "pointer", width: "100%", ...style }} {...rest}>
+        {options.map((o) => <option key={o.value} value={o.value} style={{ background: "#12121f" }}>{o.label}</option>)}
+      </select>
+    </label>
+  );
+}
+
+export function TextArea({ label, rows = 3, ...rest }) {
+  return (
+    <label style={{ display: "block" }}>
+      {label && <span style={{ display: "block", fontSize: "0.78rem", color: T.muted, marginBottom: 6, fontWeight: 500 }}>{label}</span>}
+      <textarea className="adm-input" rows={rows} style={{ ...field, width: "100%", resize: "vertical" }} {...rest} />
+    </label>
+  );
+}
+
+export const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+export const fmtDate = (d) => (d ? new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
+// server message first, then the given fallback
+export const errMsg = (err, fallback = "Something went wrong") => err?.response?.data?.message || fallback;
 
 export function UserCell({ name, sub }) {
   return (
@@ -235,7 +276,7 @@ export function Modal({ title, children, footer, onClose }) {
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.2rem" }}>
           <h3 style={{ fontSize: "1.15rem", fontWeight: 700 }}>{title}</h3>
-          <span onClick={onClose} style={{ cursor: "pointer", color: T.muted, fontSize: "1.2rem" }}>✕</span>
+          <button type="button" aria-label="Close" onClick={onClose} style={{ background: "transparent", border: "none", cursor: "pointer", color: T.muted, fontSize: "1.2rem", lineHeight: 1, padding: "0.5rem", margin: "-0.5rem -0.5rem -0.5rem 0" }}>✕</button>
         </div>
         {children}
         {footer && <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: "1.4rem" }}>{footer}</div>}

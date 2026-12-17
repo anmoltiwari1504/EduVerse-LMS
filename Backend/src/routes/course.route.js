@@ -3,14 +3,17 @@ const express = require("express");
 const router = express.Router();
 
 const {
-  getCourses, getCategories, getCourse, enroll, getCourseAccess, getCourseLectures,
+  getCourses, getCategories, getCourse, enroll, getCourseAccess, getCourseLectures, getFreePreview,
 } = require("../controllers/course.controller.js");
 
+const learning = require("../controllers/learning.controller.js");
 const { protect, optionalAuth } = require("../middlewares/auth.middleware.js");
 const { authorizeRoles } = require("../middlewares/role.middleware.js");
 
 // ---- public ----
 router.get("/", getCourses);
+router.get("/:courseId/reviews", optionalAuth, learning.getCourseReviews);
+router.get("/:courseId/lectures/:lectureId/preview", getFreePreview);
 router.get("/categories", getCategories);
 
 // ---- logged in ----

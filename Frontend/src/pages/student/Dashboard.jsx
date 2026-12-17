@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Card, StatCard, Btn, Badge, T } from "./ui";
-import { getDashboard } from "../../services/studentService";
+import { getDashboard, getLearningSummary, getRecommendations } from "../../services/studentService";
+import { listMyTickets } from "../../services/supportService";
+
+const fmtTime = (sec = 0) => {
+  const t = Math.max(0, Math.floor(sec));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+};
 
 // assignment status from the API -> badge label + colour
 const ASSIGNMENT_BADGE = {
@@ -19,7 +25,31 @@ export function ProgressBar({ value = 0 }) {
   );
 }
 
+import AnnouncementBanner from "../../components/AnnouncementBanner";
+
 export default function StudentDashboard() {
+  const [learning, setLearning] = useState({ recentCourses: [], recentlyWatched: [], bookmarks: [] });
+  const [learningLoaded, setLearningLoaded] = useState(false);
+  const [recommended, setRecommended] = useState([]);
+  const [supportTickets, setSupportTickets] = useState([]);
+
+  // learning activity, recommendations, and support messages load separately so they never block the dashboard
+  useEffect(() => {
+    let mounted = true;
+    Promise.allSettled([getLearningSummary(), getRecommendations(4), listMyTickets({ limit: 5 })]).then(([sum, rec, sup]) => {
+      if (!mounted) return;
+      if (sum.status === "fulfilled") setLearning({
+        recentCourses: sum.value.recentCourses || [],
+        recentlyWatched: sum.value.recentlyWatched || [],
+        bookmarks: sum.value.bookmarks || [],
+      });
+      if (rec.status === "fulfilled") setRecommended(rec.value.courses || []);
+      if (sup.status === "fulfilled") setSupportTickets(sup.value.tickets || []);
+      setLearningLoaded(true);
+    });
+    return () => { mounted = false; };
+  }, []);
+
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -72,6 +102,7 @@ export default function StudentDashboard() {
 
   return (
     <>
+      <AnnouncementBanner />
       <div className="rs-st-hero" style={{
         borderRadius: 20, padding: "2.2rem 2rem", marginBottom: "1.4rem", position: "relative", overflow: "hidden",
         background: "radial-gradient(ellipse 80% 90% at 20% 0%,rgba(79,70,229,0.28),transparent 65%),rgba(255,255,255,0.035)",
@@ -203,6 +234,143 @@ export default function StudentDashboard() {
           </div>
         </Card>
       </div>
+
+      <div className="adm-grid-2" style={{ marginTop: "1rem", marginBottom: "1rem" }}>
+        <Card>
+          <div style={{ fontWeight: 700, marginBottom: "1rem" }}>Recently watched</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+            {learning.recentlyWatched.map((w) => (
+              <div key={`${w.courseId}-${w.lectureId}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, fontSize: "0.88rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{w.lectureTitle}</div>
+                  <div style={{ color: T.muted, fontSize: "0.76rem" }}>{w.courseTitle} · stopped at {fmtTime(w.position)}</div>
+                  <div style={{ marginTop: 6 }}><ProgressBar value={w.percent} /></div>
+                </div>
+                <Link to={`/course/${w.courseSlug}/learn`} style={{ textDecoration: "none", flexShrink: 0 }}><Btn small variant="ghost">Resume</Btn></Link>
+              </div>
+            ))}
+            {learningLoaded && !learning.recentlyWatched.length && (
+              <div style={{ color: T.muted, fontSize: "0.85rem" }}>Lectures you watch will appear here so you can pick up where you stopped.</div>
+            )}
+          </div>
+        </Card>
+
+        <Card>
+          <div style={{ fontWeight: 700, marginBottom: "1rem" }}>Bookmarks</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+            {learning.bookmarks.map((b) => (
+              <Link key={b.id} to={b.course ? `/course/${b.course.slug}/learn` : "#"} style={{ textDecoration: "none", color: "inherit" }}>
+                <div style={{ fontWeight: 600, fontSize: "0.88rem" }}>{b.lectureTitle ? `★ ${b.lectureTitle}` : `★ ${b.course?.title || "Course"}`}</div>
+                <div style={{ color: T.muted, fontSize: "0.76rem" }}>{b.lectureTitle ? b.course?.title : "Saved course"}</div>
+              </Link>
+            ))}
+            {learningLoaded && !learning.bookmarks.length && (
+              <div style={{ color: T.muted, fontSize: "0.85rem" }}>No bookmarks yet. Use ☆ on a lecture or course card to save it.</div>
+            )}
+          </div>
+        </Card>
+      </div>
+
+      <div className="adm-grid-2" style={{ marginBottom: "1rem" }}>
+        <Card>
+          <div style={{ fontWeight: 700, marginBottom: "1rem" }}>Recently accessed courses</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+            {learning.recentCourses.map((c) => (
+              <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                <div style={{ fontWeight: 600, fontSize: "0.88rem", minWidth: 0 }}>{c.title}</div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
+                  <span style={{ color: T.muted, fontSize: "0.74rem" }}>{new Date(c.lastWatchedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                  <Link to={`/course/${c.slug}/learn`} style={{ textDecoration: "none" }}><Btn small variant="ghost">Open</Btn></Link>
+                </div>
+              </div>
+            ))}
+            {learningLoaded && !learning.recentCourses.length && (
+              <div style={{ color: T.muted, fontSize: "0.85rem" }}>Courses you open will show up here.</div>
+            )}
+          </div>
+        </Card>
+
+        <Card>
+          <div style={{ fontWeight: 700, marginBottom: "1rem" }}>Recommended for you</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+            {recommended.map((c) => (
+              <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, fontSize: "0.88rem" }}>{c.title}</div>
+                  <div style={{ color: T.muted, fontSize: "0.76rem" }}>{c.reason}</div>
+                </div>
+                <Link to={`/course/${c.slug}`} style={{ textDecoration: "none", flexShrink: 0 }}><Btn small variant="ghost">View</Btn></Link>
+              </div>
+            ))}
+            {learningLoaded && !recommended.length && (
+              <div style={{ color: T.muted, fontSize: "0.85rem" }}>No new recommendations right now.</div>
+            )}
+          </div>
+        </Card>
+      </div>
+
+      <Card style={{ marginBottom: "1rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", gap: 10 }}>
+          <div>
+            <div style={{ fontWeight: 700 }}>Admin Support Messages</div>
+            <div style={{ color: T.muted, fontSize: "0.78rem" }}>Replies from the EduVerse support team</div>
+          </div>
+          <Link to="/student/support" style={{ color: T.accentSoft, fontSize: "0.8rem", textDecoration: "none" }}>
+            Open Support →
+          </Link>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+          {supportTickets.map((t) => {
+            const adminMsgs = (t.messages || []).filter((m) => m.fromSupport);
+            const latestAdmin = adminMsgs[adminMsgs.length - 1];
+            return (
+              <div
+                key={t.id}
+                style={{
+                  padding: "0.85rem 1rem",
+                  borderRadius: 12,
+                  background: latestAdmin ? "rgba(129,140,248,0.08)" : "rgba(255,255,255,0.025)",
+                  border: `1px solid ${t.status === "waiting_user" ? "rgba(245,158,11,0.35)" : T.border}`,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "flex-start",
+                  gap: 12,
+                  flexWrap: "wrap",
+                }}
+              >
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
+                    <span style={{ fontSize: "0.74rem", color: T.muted }}>{t.ticketNo}</span>
+                    <span style={{ fontWeight: 600, fontSize: "0.9rem" }}>{t.subject}</span>
+                    <Badge kind={t.status === "waiting_user" ? "pending" : t.status === "resolved" ? "completed" : "active"}>
+                      {t.status === "waiting_user" ? "Admin replied" : t.status}
+                    </Badge>
+                  </div>
+                  {latestAdmin ? (
+                    <div style={{ fontSize: "0.84rem", color: "#d6d4ec", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>
+                      <strong style={{ color: T.accentSoft }}>Admin:</strong> {latestAdmin.body}
+                    </div>
+                  ) : (
+                    <div style={{ fontSize: "0.82rem", color: T.muted }}>
+                      Waiting for support team response.
+                    </div>
+                  )}
+                </div>
+                <Link to={`/student/support?ticket=${t.id}`} style={{ textDecoration: "none", flexShrink: 0 }}>
+                  <Btn small variant={t.status === "waiting_user" ? "primary" : "ghost"}>
+                    {t.status === "waiting_user" ? "Reply" : "View"}
+                  </Btn>
+                </Link>
+              </div>
+            );
+          })}
+          {learningLoaded && !supportTickets.length && (
+            <div style={{ color: T.muted, fontSize: "0.85rem" }}>
+              No support tickets yet. Need help? Visit Support to send a message to admin.
+            </div>
+          )}
+        </div>
+      </Card>
     </>
   );
 }

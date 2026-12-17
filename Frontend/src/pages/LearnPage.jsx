@@ -1,17 +1,50 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { courseData } from "../data/courseData";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getCourseAccessBySlug } from "../services/paymentService";
+import { fileUrl } from "../utils/session";
+import {
+  getCourseBySlug, getMyCourseDetail, saveLecturePosition, getLectureNotes, getCourseNotes,
+  createLectureNote, updateNote, deleteNote, getBookmarks, addBookmark, removeBookmark,
+  getCourseReviews, submitReview, deleteReview, getCourseResources, downloadResource, completeLecture,
+} from "../services/studentService";
 
 // Only students who bought the course can open the lessons.
 // Everyone else is sent back to the course page to purchase it.
+const toastOpts = { autoClose: 1500, position: "bottom-left", theme: "dark" };
+const errorText = (err, fallback) => err?.response?.data?.message || err?.message || fallback;
+const formatTime = (s) => {
+  const t = Math.max(0, Math.floor(s || 0));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+};
+const formatSize = (bytes) =>
+  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+const smallBtn = {
+  background: "transparent", color: "#a5b4fc", border: "1px solid rgba(255,255,255,0.1)",
+  borderRadius: 8, padding: "0.35rem 0.8rem", cursor: "pointer", fontFamily: "inherit", fontSize: "0.8rem",
+};
+const textareaStyle = {
+  width: "100%", minHeight: 100, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)",
+  borderRadius: 12, color: "#f1f0ff", padding: "0.9rem", fontFamily: "inherit", fontSize: "0.9rem", resize: "vertical",
+};
+
+// Only students who bought the course can open the lessons.
+// The course and its lectures come from the database.
 export default function LearnPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const course = useMemo(() => courseData.find((item) => item.slug === slug), [slug]);
+  const [course, setCourse] = useState(null); // real course from the API
+  const [loadFailed, setLoadFailed] = useState(false);
   const [status, setStatus] = useState("checking"); // checking | allowed | denied
+
+  useEffect(() => {
+    let alive = true;
+    getCourseBySlug(slug)
+      .then((r) => { if (alive) setCourse(r.course); })
+      .catch(() => { if (alive) setLoadFailed(true); });
+    return () => { alive = false; };
+  }, [slug]);
 
   useEffect(() => {
     let alive = true;
@@ -23,20 +56,16 @@ export default function LearnPage() {
           setStatus("allowed");
         } else {
           setStatus("denied");
-          alert("Purchase this course to start learning.");
-          navigate(`/course/${slug}`, { replace: true });
         }
       })
       .catch(() => {
         if (!alive) return;
         setStatus("denied");
-        alert("Could not verify your enrollment. Please log in and try again.");
-        navigate(`/course/${slug}`, { replace: true });
       });
     return () => { alive = false; };
   }, [course, slug, navigate]);
 
-  if (!course) {
+  if (loadFailed) {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0a0a12", color: "#8b87a8" }}>
         Course not found. <Link to="/courses" style={{ marginLeft: 6, color: "#a5b4fc" }}>Browse courses</Link>
@@ -44,7 +73,26 @@ export default function LearnPage() {
     );
   }
 
-  if (status !== "allowed") {
+  if (status === "denied") {
+    return (
+      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#0a0a12", color: "#f1f0ff", padding: "1.5rem", textAlign: "center" }}>
+        <div style={{ maxWidth: 420, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 18, padding: "2rem" }}>
+          <div style={{ fontSize: "1.25rem", fontWeight: 700, marginBottom: 8 }}>Access Denied</div>
+          <p style={{ color: "#8b87a8", fontSize: "0.9rem", marginBottom: "1.25rem" }}>
+            Purchase this course and wait for admin verification to unlock the lessons.
+          </p>
+          <Link
+            to={`/course/${slug}`}
+            style={{ display: "inline-block", padding: "0.7rem 1.4rem", borderRadius: 10, background: "linear-gradient(135deg,#4f46e5,#7c3aed)", color: "#fff", textDecoration: "none", fontWeight: 600 }}
+          >
+            Go to Course Page
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!course || status !== "allowed") {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0a0a12", color: "#8b87a8" }}>
         Checking your access…
@@ -52,36 +100,39 @@ export default function LearnPage() {
     );
   }
 
-  return <LearnContent key={slug} />;
+  return <LearnContent apiCourse={course} />;
 }
 
-function LearnContent() {
-  const { slug } = useParams();
+function LearnContent({ apiCourse }) {
+  const courseId = apiCourse._id;
   const navigate = useNavigate();
 
-  // Find course
-  const course = useMemo(
-    () => courseData.find((item) => item.slug === slug),
-    [slug],
-  );
+  // lectures, progress and saved positions (database)
+  const [lectures, setLectures] = useState([]);
+  const [positions, setPositions] = useState({});
+  const [loadingLectures, setLoadingLectures] = useState(true);
+
+  // the layout reads one module that lists the real lectures
+  const course = useMemo(() => ({
+    slug: apiCourse.slug,
+    title: apiCourse.title,
+    instructor: apiCourse.instructor,
+    modules: [{ title: "Course lectures", lessons: lectures.map((l) => l.title) }],
+    tools: [],
+  }), [apiCourse, lectures]);
 
   // Active state
   const [activeModule, setActiveModule] = useState(0);
   const [activeLesson, setActiveLesson] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
 
-  // Interactive Tab States
+  // Interactive tab states
   const [noteText, setNoteText] = useState("");
-  const [savedNotes, setSavedNotes] = useState(() => {
-    if (!course) return {};
-    try {
-      const raw = localStorage.getItem(`notes_${course.slug}`);
-      return raw ? JSON.parse(raw) : {};
-    } catch {
-      return {};
-    }
-  });
-  const [qnaList, setQnaList] = useState(() => [
+  const [lectureNotes, setLectureNotes] = useState([]);
+  const [courseNotes, setCourseNotes] = useState([]);
+  const [editingNoteId, setEditingNoteId] = useState(null);
+  const [editingText, setEditingText] = useState("");
+  const [qnaList, setQnaList] = useState([
     {
       id: 1,
       author: "Aman Verma",
@@ -111,35 +162,116 @@ function LearnContent() {
     },
   ]);
   const [questionInput, setQuestionInput] = useState("");
-  const [completedLessons, setCompletedLessons] = useState(() => {
-    if (!course) return {};
-    try {
-      const raw = localStorage.getItem(`progress_${course.slug}`);
-      return raw ? JSON.parse(raw) : {};
-    } catch {
-      return {};
-    }
-  });
+  const [completedLessons, setCompletedLessons] = useState({});
+  const [bookmarks, setBookmarks] = useState([]);
+  const [reviewData, setReviewData] = useState({ ratingsAverage: 0, ratingsCount: 0, reviews: [], myReview: null });
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState("");
+  const [resources, setResources] = useState([]);
 
-  // Refs for animation
   const videoRef = useRef(null);
+  const lastSaveRef = useRef(0);
+  const currentLectureRef = useRef(null);
 
-  if (!course) {
-    return (
-      <div
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#0a0a12",
-          color: "#fff",
-        }}
-      >
-        Course not found.
-      </div>
-    );
-  }
+  const currentLecture = lectures[activeLesson] || null;
+  const currentLectureId = currentLecture ? currentLecture.id : null;
+  const currentLessonTitle = currentLecture ? currentLecture.title : "No lectures yet";
+  const activeVideoUrl = currentLecture?.videoUrl ? fileUrl(currentLecture.videoUrl) : "";
+  const lectureBookmark = bookmarks.find(
+    (b) => b.lectureId && String(b.courseId) === String(courseId) && String(b.lectureId) === String(currentLectureId),
+  );
+
+  // ----- load course content -----
+  useEffect(() => {
+    let alive = true;
+    getMyCourseDetail(courseId)
+      .then((r) => {
+        if (!alive) return;
+        const list = r.lectures || [];
+        setLectures(list);
+        setPositions(r.positions || {});
+        setCompletedLessons(Object.fromEntries(list.map((l, i) => [`0-${i}`, !!l.completed])));
+      })
+      .catch((err) => { if (alive) toast.error(errorText(err, "Could not load lectures"), toastOpts); })
+      .finally(() => { if (alive) setLoadingLectures(false); });
+    return () => { alive = false; };
+  }, [courseId]);
+
+  const refreshBookmarks = useCallback(
+    () => getBookmarks().then((r) => setBookmarks(r.bookmarks || [])).catch(() => {}),
+    [],
+  );
+  useEffect(() => { refreshBookmarks(); }, [refreshBookmarks]);
+
+  const refreshCourseNotes = useCallback(
+    () => getCourseNotes(courseId).then((r) => setCourseNotes(r.notes || [])).catch(() => {}),
+    [courseId],
+  );
+  useEffect(() => { refreshCourseNotes(); }, [refreshCourseNotes]);
+
+  const refreshLectureNotes = useCallback(() => {
+    if (!currentLectureId) return Promise.resolve();
+    return getLectureNotes(courseId, currentLectureId)
+      .then((r) => setLectureNotes(r.notes || []))
+      .catch(() => setLectureNotes([]));
+  }, [courseId, currentLectureId]);
+  useEffect(() => {
+    refreshLectureNotes();
+  }, [refreshLectureNotes]);
+
+  const refreshReviews = useCallback(() => getCourseReviews(courseId).then((r) => {
+    setReviewData({
+      ratingsAverage: r.ratingsAverage || 0,
+      ratingsCount: r.ratingsCount || 0,
+      reviews: r.reviews || [],
+      myReview: r.myReview,
+    });
+    setReviewRating(r.myReview ? r.myReview.rating : 0);
+    setReviewComment(r.myReview ? r.myReview.comment || "" : "");
+  }).catch(() => {}), [courseId]);
+  useEffect(() => { refreshReviews(); }, [refreshReviews]);
+
+  useEffect(() => {
+    getCourseResources(courseId)
+      .then((r) => setResources(r.resources || []))
+      .catch(() => setResources([]));
+  }, [courseId]);
+
+  // ----- video resume -----
+  useEffect(() => { currentLectureRef.current = currentLecture; }, [currentLecture]);
+
+  // saves the playback position at most every 5 seconds, or immediately when forced (pause, switch lesson, leave page)
+  const saveNow = useCallback((force = false) => {
+    const video = videoRef.current;
+    const lecture = currentLectureRef.current;
+    if (!video || !lecture || !video.duration || !isFinite(video.duration)) return;
+    const now = Date.now();
+    if (!force && now - lastSaveRef.current < 5000) return;
+    lastSaveRef.current = now;
+    const seconds = video.currentTime;
+    const duration = video.duration;
+    setPositions((p) => ({ ...p, [lecture.id]: { position: seconds, duration, lastWatchedAt: new Date().toISOString() } }));
+    saveLecturePosition(courseId, lecture.id, { seconds, duration }).catch(() => {});
+  }, [courseId]);
+
+  useEffect(() => {
+    const flush = () => saveNow(true);
+    window.addEventListener("beforeunload", flush);
+    return () => {
+      flush();
+      window.removeEventListener("beforeunload", flush);
+    };
+  }, [saveNow]);
+
+  const handleLoadedMetadata = () => {
+    const video = videoRef.current;
+    const lecture = currentLectureRef.current;
+    const saved = lecture ? positions[lecture.id]?.position || 0 : 0;
+    if (video && saved > 5 && saved < video.duration - 10) {
+      video.currentTime = saved;
+      toast.info(`Resumed at ${formatTime(saved)}`, { autoClose: 2000, position: "bottom-left", theme: "dark" });
+    }
+  };
 
   // Flatten lessons to calculate progress
   const totalLessonsCount = course.modules.reduce(
@@ -153,60 +285,124 @@ function LearnContent() {
 
   // Navigation handlers
   const handleLessonClick = (moduleIndex, lessonIndex) => {
+    saveNow(true); // store the position of the lecture being left
+    setNoteText("");
+    setEditingNoteId(null);
     setActiveModule(moduleIndex);
     setActiveLesson(lessonIndex);
-
-    // Reset notes input to existing note or blank
-    const noteKey = `${moduleIndex}-${lessonIndex}`;
-    setNoteText(savedNotes[noteKey] || "");
 
     // Smooth scroll to top of video
     window.scrollTo({ top: 0, behavior: "smooth" });
 
-    // Toast check
-    toast.info(`Playing: ${course.modules[moduleIndex].lessons[lessonIndex]}`, {
-      autoClose: 1500,
-      position: "bottom-left",
-      theme: "dark",
-    });
+    toast.info(`Playing: ${lectures[lessonIndex]?.title || "Lecture"}`, toastOpts);
   };
 
-  const toggleLessonCompletion = (moduleIndex, lessonIndex, e) => {
+  const toggleLessonCompletion = async (moduleIndex, lessonIndex, e) => {
     e.stopPropagation();
+    const lecture = lectures[lessonIndex];
+    if (!lecture) return;
     const key = `${moduleIndex}-${lessonIndex}`;
-    const updated = {
-      ...completedLessons,
-      [key]: !completedLessons[key],
-    };
-    setCompletedLessons(updated);
-    localStorage.setItem(`progress_${course.slug}`, JSON.stringify(updated));
-
-    if (updated[key]) {
-      toast.success("Lesson marked as completed", {
-        autoClose: 1200,
-        position: "bottom-left",
-        theme: "dark",
-      });
+    const next = !completedLessons[key];
+    setCompletedLessons((prev) => ({ ...prev, [key]: next })); // optimistic
+    try {
+      await completeLecture(courseId, lecture.id, next);
+      if (next) toast.success("Lesson marked as completed", { autoClose: 1200, position: "bottom-left", theme: "dark" });
+    } catch (err) {
+      setCompletedLessons((prev) => ({ ...prev, [key]: !next }));
+      toast.error(errorText(err, "Could not update progress"), toastOpts);
     }
   };
 
-  const handleSaveNote = () => {
-    if (!noteText.trim()) return;
-
-    const noteKey = `${activeModule}-${activeLesson}`;
-    const updatedNotes = {
-      ...savedNotes,
-      [noteKey]: noteText,
-    };
-    setSavedNotes(updatedNotes);
-    localStorage.setItem(`notes_${course.slug}`, JSON.stringify(updatedNotes));
-
-    toast.success("Note saved for this lesson", {
-      autoClose: 1500,
-      position: "bottom-left",
-      theme: "dark",
-    });
+  const toggleLectureBookmark = async () => {
+    if (!currentLecture) return;
+    try {
+      if (lectureBookmark) {
+        await removeBookmark(lectureBookmark.id);
+        toast.info("Bookmark removed", toastOpts);
+      } else {
+        await addBookmark({ courseId, lectureId: currentLecture.id });
+        toast.success("Lecture bookmarked", toastOpts);
+      }
+      await refreshBookmarks();
+    } catch (err) {
+      toast.error(errorText(err, "Could not update bookmark"), toastOpts);
+    }
   };
+
+  const handleSaveNote = async () => {
+    if (!noteText.trim() || !currentLectureId) return;
+    try {
+      await createLectureNote(courseId, currentLectureId, noteText);
+      setNoteText("");
+      await Promise.all([refreshLectureNotes(), refreshCourseNotes()]);
+      toast.success("Note saved", toastOpts);
+    } catch (err) {
+      toast.error(errorText(err, "Could not save note"), toastOpts);
+    }
+  };
+
+  const saveEditedNote = async (noteId) => {
+    if (!editingText.trim()) return;
+    try {
+      await updateNote(noteId, editingText);
+      setEditingNoteId(null);
+      setEditingText("");
+      await Promise.all([refreshLectureNotes(), refreshCourseNotes()]);
+      toast.success("Note updated", toastOpts);
+    } catch (err) {
+      toast.error(errorText(err, "Could not update note"), toastOpts);
+    }
+  };
+
+  const removeNote = async (noteId) => {
+    if (!window.confirm("Delete this note?")) return;
+    try {
+      await deleteNote(noteId);
+      await Promise.all([refreshLectureNotes(), refreshCourseNotes()]);
+      toast.info("Note deleted", toastOpts);
+    } catch (err) {
+      toast.error(errorText(err, "Could not delete note"), toastOpts);
+    }
+  };
+
+  const submitMyReview = async () => {
+    if (!reviewRating) { toast.error("Choose a rating first", toastOpts); return; }
+    try {
+      await submitReview(courseId, { rating: reviewRating, comment: reviewComment });
+      await refreshReviews();
+      toast.success(reviewData.myReview ? "Review updated" : "Thanks for your review!", toastOpts);
+    } catch (err) {
+      toast.error(errorText(err, "Could not save review"), toastOpts);
+    }
+  };
+
+  const removeMyReview = async () => {
+    try {
+      await deleteReview(courseId);
+      await refreshReviews();
+      toast.info("Review deleted", toastOpts);
+    } catch (err) {
+      toast.error(errorText(err, "Could not delete review"), toastOpts);
+    }
+  };
+
+  const downloadFile = async (res) => {
+    try {
+      const blob = await downloadResource(res.id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = res.fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      toast.error(errorText(err, "Download failed. You may not have access."), toastOpts);
+    }
+  };
+
+  // Q&A demo threads are initialized in state above
 
   const handleAddQuestion = () => {
     if (!questionInput.trim()) return;
@@ -230,15 +426,6 @@ function LearnContent() {
     });
   };
 
-  const currentLessonTitle = course.modules[activeModule].lessons[activeLesson];
-
-  // Mock videos based on module for visual variety
-  const videoUrls = [
-    "https://assets.mixkit.co/videos/preview/mixkit-software-developer-working-on-his-computer-34287-large.mp4",
-    "https://assets.mixkit.co/videos/preview/mixkit-coding-screen-of-a-computer-monitor-31899-large.mp4",
-    "https://assets.mixkit.co/videos/preview/mixkit-hand-of-a-developer-typing-on-a-keyboard-34288-large.mp4",
-  ];
-  const activeVideoUrl = videoUrls[(activeModule + activeLesson) % videoUrls.length];
 
   return (
     <div
@@ -528,20 +715,30 @@ function LearnContent() {
               marginBottom: "1.5rem",
             }}
           >
-            <video
-              ref={videoRef}
-              key={activeVideoUrl}
-              src={activeVideoUrl}
-              controls
-              autoPlay
-              muted
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                display: "block",
-              }}
-            />
+            {activeVideoUrl ? (
+              <video
+                ref={videoRef}
+                key={activeVideoUrl}
+                src={activeVideoUrl}
+                controls
+                autoPlay
+                muted
+                onLoadedMetadata={handleLoadedMetadata}
+                onTimeUpdate={() => saveNow(false)}
+                onPause={() => saveNow(true)}
+                onEnded={() => saveNow(true)}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  display: "block",
+                }}
+              />
+            ) : (
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem", textAlign: "center", color: "#8b87a8" }}>
+                {loadingLectures ? "Loading lecture…" : lectures.length ? "This lecture has no video yet." : "No lectures have been published for this course yet."}
+              </div>
+            )}
             {/* Ambient shadow glow overlay */}
             <div
               style={{
@@ -591,6 +788,27 @@ function LearnContent() {
               </h2>
             </div>
             
+            {/* Lecture bookmark */}
+            <button
+              onClick={toggleLectureBookmark}
+              disabled={!currentLecture}
+              style={{
+                background: lectureBookmark ? "rgba(251,191,36,0.12)" : "rgba(255,255,255,0.03)",
+                border: lectureBookmark ? "1px solid rgba(251,191,36,0.3)" : "1px solid rgba(255,255,255,0.08)",
+                color: lectureBookmark ? "#fbbf24" : "#c4c1da",
+                padding: "0.6rem 1.2rem",
+                borderRadius: 12,
+                cursor: currentLecture ? "pointer" : "not-allowed",
+                fontWeight: 600,
+                fontSize: "0.85rem",
+                fontFamily: "inherit",
+                transition: "0.2s",
+                marginRight: 8,
+              }}
+            >
+              {lectureBookmark ? "★ Bookmarked" : "☆ Bookmark lecture"}
+            </button>
+
             {/* Interactive Toggle Completion button */}
             <button
               className="lrn-complete-btn"
@@ -634,6 +852,7 @@ function LearnContent() {
               { id: "overview", label: "Overview" },
               { id: "qna", label: "Discussion Forum (Q&A)" },
               { id: "notes", label: "My Notes" },
+              { id: "reviews", label: "Reviews" },
               { id: "resources", label: "Resources" },
             ].map((tab) => (
               <button
@@ -824,141 +1043,173 @@ function LearnContent() {
             {/* NOTES TAB */}
             {activeTab === "notes" && (
               <div>
-                <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.5rem" }}>
-                  My Private Notes
-                </h3>
-                <p style={{ color: "#8b87a8", fontSize: "0.85rem", marginBottom: "1.5rem" }}>
-                  Write down thoughts, code snippets, or key pointers for this lesson. Saved notes will persist in your local storage.
+                <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.4rem" }}>My notes</h3>
+                <p style={{ color: "#8b87a8", fontSize: "0.85rem", marginBottom: "1rem" }}>
+                  Only you can see these notes. Current lecture: {currentLessonTitle}
                 </p>
-
                 <textarea
-                  className="notes-textarea"
-                  placeholder="Start typing your study notes here..."
                   value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
+                  maxLength={5000}
+                  placeholder="Write a note for this lecture…"
+                  disabled={!currentLecture}
+                  style={textareaStyle}
                 />
-                
-                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "1rem" }}>
-                  <button onClick={handleSaveNote} className="action-btn">
-                    Save Note
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.6rem", gap: 10, flexWrap: "wrap" }}>
+                  <span style={{ color: "#6b7280", fontSize: "0.75rem" }}>{noteText.length}/5000</span>
+                  <button onClick={handleSaveNote} className="action-btn" disabled={!noteText.trim() || !currentLecture}>
+                    Save note
                   </button>
                 </div>
 
-                {/* SHOW SAVED NOTES */}
-                {Object.keys(savedNotes).length > 0 && (
-                  <div style={{ marginTop: "2rem", borderTop: "1px solid rgba(255, 255, 255, 0.05)", paddingTop: "1.5rem" }}>
-                    <h4 style={{ fontSize: "0.95rem", fontWeight: 700, color: "#fff", marginBottom: "1rem" }}>
-                      Your saved notes from other lessons:
-                    </h4>
-                    
-                    <div className="rs-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-                      {Object.keys(savedNotes).map((key) => {
-                        const [mIdx, lIdx] = key.split("-");
-                        const lessonName = course.modules[Number(mIdx)].lessons[Number(lIdx)];
-                        // Don't show currently active note in the grid to avoid confusion
-                        if (Number(mIdx) === activeModule && Number(lIdx) === activeLesson) return null;
-
-                        return (
-                          <div
-                            key={key}
-                            onClick={() => handleLessonClick(Number(mIdx), Number(lIdx))}
-                            style={{
-                              background: "rgba(255, 255, 255, 0.01)",
-                              border: "1px solid rgba(255, 255, 255, 0.04)",
-                              borderRadius: 14,
-                              padding: "1rem",
-                              cursor: "pointer",
-                              transition: "0.2s",
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.borderColor = "rgba(99, 102, 241, 0.2)";
-                              e.currentTarget.style.background = "rgba(99, 102, 241, 0.02)";
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.04)";
-                              e.currentTarget.style.background = "rgba(255, 255, 255, 0.01)";
-                            }}
-                          >
-                            <div style={{ fontSize: "0.75rem", color: "#818cf8", fontWeight: 700 }}>
-                              Module {Number(mIdx) + 1} • Lesson {Number(lIdx) + 1}
-                            </div>
-                            <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#fff", margin: "0.2rem 0 0.5rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                              {lessonName}
-                            </div>
-                            <p style={{ fontSize: "0.8rem", color: "#8b87a8", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", lineHeight: 1.4 }}>
-                              {savedNotes[key]}
-                            </p>
+                <div style={{ marginTop: "1.5rem", display: "flex", flexDirection: "column", gap: "0.7rem" }}>
+                  {lectureNotes.length === 0 && (
+                    <p style={{ color: "#6b7280", fontSize: "0.85rem" }}>No notes for this lecture yet.</p>
+                  )}
+                  {lectureNotes.map((n) => (
+                    <div key={n.id} style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 12, padding: "0.9rem" }}>
+                      {editingNoteId === n.id ? (
+                        <>
+                          <textarea value={editingText} onChange={(e) => setEditingText(e.target.value)} maxLength={5000} style={textareaStyle} />
+                          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                            <button className="action-btn" onClick={() => saveEditedNote(n.id)}>Save</button>
+                            <button style={smallBtn} onClick={() => setEditingNoteId(null)}>Cancel</button>
                           </div>
-                        );
-                      })}
+                        </>
+                      ) : (
+                        <>
+                          <p style={{ whiteSpace: "pre-wrap", color: "#e5e7eb", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>{n.content}</p>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8, gap: 8, flexWrap: "wrap" }}>
+                            <span style={{ color: "#6b7280", fontSize: "0.72rem" }}>{new Date(n.createdAt).toLocaleString()}</span>
+                            <div style={{ display: "flex", gap: 8 }}>
+                              <button style={smallBtn} onClick={() => { setEditingNoteId(n.id); setEditingText(n.content); }}>Edit</button>
+                              <button style={{ ...smallBtn, color: "#f87171" }} onClick={() => removeNote(n.id)}>Delete</button>
+                            </div>
+                          </div>
+                        </>
+                      )}
                     </div>
+                  ))}
+                </div>
+
+                {courseNotes.length > 0 && (
+                  <div style={{ marginTop: "2rem" }}>
+                    <h4 style={{ fontSize: "1rem", fontWeight: 700, marginBottom: "0.8rem" }}>All your notes in this course</h4>
+                    {courseNotes.map((n) => (
+                      <button
+                        key={n.id}
+                        onClick={() => {
+                          const idx = lectures.findIndex((l) => String(l.id) === String(n.lectureId));
+                          if (idx >= 0) handleLessonClick(0, idx);
+                        }}
+                        style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 10, padding: "0.7rem 0.9rem", marginBottom: "0.5rem", color: "#c4c1da", cursor: "pointer", fontFamily: "inherit" }}
+                      >
+                        <div style={{ fontSize: "0.75rem", color: "#818cf8", fontWeight: 600, marginBottom: 4 }}>{n.lectureTitle}</div>
+                        <div style={{ fontSize: "0.85rem", whiteSpace: "pre-wrap" }}>
+                          {n.content.length > 160 ? `${n.content.slice(0, 160)}…` : n.content}
+                        </div>
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>
             )}
 
-            {/* RESOURCES TAB */}
-            {activeTab === "resources" && (
+            {activeTab === "reviews" && (
               <div>
-                <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "1rem" }}>
-                  Downloadable Attachments & Links
-                </h3>
-                <p style={{ color: "#8b87a8", fontSize: "0.85rem", marginBottom: "1.5rem" }}>
-                  Use these premium assets to speed up your learning curve and complete the projects.
+                <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.4rem" }}>Ratings & reviews</h3>
+                <p style={{ color: "#8b87a8", fontSize: "0.85rem", marginBottom: "1.2rem" }}>
+                  {reviewData.ratingsCount
+                    ? `★ ${Number(reviewData.ratingsAverage).toFixed(1)} average from ${reviewData.ratingsCount} review${reviewData.ratingsCount === 1 ? "" : "s"}`
+                    : "No reviews yet. Be the first to share your experience."}
                 </p>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.8rem" }}>
-                  {[
-                    { label: "Lesson Source Code (GitHub Repo)", size: "Link", type: "GitHub", url: "https://github.com" },
-                    { label: "Module Slidedeck & Presentation (PDF)", size: "8.4 MB", type: "PDF", url: "#" },
-                    { label: "Architecture Layout Sheet (PNG)", size: "2.1 MB", type: "Attachment", url: "#" },
-                    { label: "Cheatsheet & Syntax Guide (Markdown)", size: "240 KB", type: "Doc", url: "#" },
-                  ].map((res, idx) => (
-                    <a
-                      key={idx}
-                      href={res.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "1rem 1.2rem",
-                        background: "rgba(255, 255, 255, 0.01)",
-                        border: "1px solid rgba(255, 255, 255, 0.04)",
-                        borderRadius: 14,
-                        textDecoration: "none",
-                        color: "inherit",
-                        transition: "all 0.2s ease",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = "rgba(99, 102, 241, 0.25)";
-                        e.currentTarget.style.background = "rgba(255,255,255,0.03)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.04)";
-                        e.currentTarget.style.background = "rgba(255, 255, 255, 0.01)";
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: "0.8rem" }}>
-                        <span style={{ fontSize: "1.2rem" }}>
-                          {res.type === "GitHub" ? "💻" : res.type === "PDF" ? "📕" : "📁"}
+                <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 14, padding: "1.1rem", marginBottom: "1.5rem" }}>
+                  <div style={{ fontWeight: 700, marginBottom: 8, fontSize: "0.9rem" }}>
+                    {reviewData.myReview ? "Update your review" : "Rate this course"}
+                  </div>
+                  <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        onClick={() => setReviewRating(n)}
+                        aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                        style={{ background: "none", border: "none", cursor: "pointer", fontSize: "1.6rem", lineHeight: 1, color: n <= reviewRating ? "#fbbf24" : "#374151", padding: 0 }}
+                      >
+                        ★
+                      </button>
+                    ))}
+                  </div>
+                  <textarea
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    maxLength={1000}
+                    placeholder="What did you like? What could be better?"
+                    style={textareaStyle}
+                  />
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10, gap: 10, flexWrap: "wrap" }}>
+                    <span style={{ color: "#6b7280", fontSize: "0.75rem" }}>{reviewComment.length}/1000</span>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      {reviewData.myReview && (
+                        <button style={{ ...smallBtn, color: "#f87171" }} onClick={removeMyReview}>Delete review</button>
+                      )}
+                      <button className="action-btn" onClick={submitMyReview} disabled={!reviewRating}>
+                        {reviewData.myReview ? "Update review" : "Submit review"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}>
+                  {reviewData.reviews.map((r) => (
+                    <div key={r.id} style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 12, padding: "0.9rem" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                        <strong style={{ fontSize: "0.9rem" }}>{r.author}</strong>
+                        <span style={{ color: "#fbbf24", fontSize: "0.85rem" }}>
+                          {"★".repeat(r.rating)}
+                          <span style={{ color: "#374151" }}>{"★".repeat(5 - r.rating)}</span>
                         </span>
-                        <div>
-                          <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#fff" }}>
-                            {res.label}
-                          </div>
-                          <span style={{ fontSize: "0.75rem", color: "#818cf8", fontWeight: 600 }}>
-                            {res.type}
-                          </span>
-                        </div>
                       </div>
-                      <span style={{ fontSize: "0.8rem", color: "#8b87a8", background: "rgba(255,255,255,0.05)", padding: "0.25rem 0.65rem", borderRadius: 8 }}>
-                        {res.size}
-                      </span>
-                    </a>
+                      {r.comment && (
+                        <p style={{ color: "#c4c1da", fontSize: "0.88rem", lineHeight: 1.6, margin: "0.5rem 0 0", whiteSpace: "pre-wrap" }}>{r.comment}</p>
+                      )}
+                      <div style={{ color: "#6b7280", fontSize: "0.72rem", marginTop: 6 }}>{new Date(r.createdAt).toLocaleDateString()}</div>
+                    </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {activeTab === "resources" && (
+              <div>
+                <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.4rem" }}>Course resources</h3>
+                <p style={{ color: "#8b87a8", fontSize: "0.85rem", marginBottom: "1.5rem" }}>
+                  Downloads are available to enrolled students.
+                </p>
+                {resources.length === 0 ? (
+                  <p style={{ color: "#6b7280", fontSize: "0.9rem" }}>Your instructor has not added any resources yet.</p>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "0.8rem" }}>
+                    {resources.map((res) => (
+                      <div key={res.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "1rem 1.2rem", background: "rgba(255,255,255,0.01)", border: "1px solid rgba(255,255,255,0.04)", borderRadius: 14, flexWrap: "wrap" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.8rem", minWidth: 0 }}>
+                          <span style={{ fontSize: "1.2rem" }}>📄</span>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#fff" }}>{res.title}</div>
+                            {res.description && <div style={{ fontSize: "0.8rem", color: "#8b87a8", marginTop: 2 }}>{res.description}</div>}
+                            <span style={{ fontSize: "0.72rem", color: "#818cf8", fontWeight: 600, wordBreak: "break-all" }}>{res.fileName}</span>
+                          </div>
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <span style={{ fontSize: "0.8rem", color: "#8b87a8", background: "rgba(255,255,255,0.05)", padding: "0.25rem 0.65rem", borderRadius: 8 }}>
+                            {formatSize(res.size)}
+                          </span>
+                          <button className="action-btn" onClick={() => downloadFile(res)}>Download</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -1080,7 +1331,7 @@ function LearnContent() {
                             
                             <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginTop: 4 }}>
                               <span style={{ fontSize: "0.7rem", color: "#6b7280" }}>
-                                🎥 10 mins
+                                {lectures[lIdx]?.videoUrl ? "🎥 Video" : "📄 Lecture"}
                               </span>
                               {isActiveLesson && (
                                 <span style={{ fontSize: "0.65rem", color: "#818cf8", background: "rgba(129, 140, 248, 0.15)", padding: "0.1rem 0.35rem", borderRadius: 4, fontWeight: 700 }}>

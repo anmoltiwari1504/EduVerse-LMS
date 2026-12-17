@@ -24,11 +24,22 @@ const enrolledUserSchema = new mongoose.Schema(
             ],
             default: "active"
         },
+        approvalStatus: {
+            type: String,
+            enum: ["PENDING_ADMIN_APPROVAL", "APPROVED", "REJECTED"],
+            default: "PENDING_ADMIN_APPROVAL",
+            index: true
+        },
+        reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Visiter" },
+        reviewedAt: { type: Date },
+        rejectionReason: { type: String, trim: true, maxlength: 500 },
         // price paid at the time of enrollment (used for revenue stats)
         amount: {
             type: Number,
             default: 0
         },
+        couponCode: { type: String },
+        discountAmount: { type: Number, default: 0 },
         // Razorpay payment tracking
         razorpayOrderId: { type: String },
         razorpayPaymentId: { type: String },

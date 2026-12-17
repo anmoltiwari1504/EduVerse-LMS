@@ -10,6 +10,7 @@
 const dotenv = require("dotenv");
 dotenv.config();
 
+const dns = require("dns");
 const mongoose = require("mongoose");
 const Visiter = require("../models/Visiter.model");
 const Course = require("../models/course.model");
@@ -200,6 +201,9 @@ async function seedDemo() {
     process.exit(1);
   }
   try {
+    if (dns.getServers().every((s) => s === "127.0.0.1" || s === "::1")) {
+      dns.setServers(["8.8.8.8", "1.1.1.1"]);
+    }
     await mongoose.connect(process.env.MONGODB_CONN_URI);
     if (cmd === "admin") await seedAdmin();
     else await seedDemo();

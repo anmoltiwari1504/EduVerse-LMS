@@ -144,18 +144,18 @@ const field = {
   color: T.text, fontFamily: "inherit", fontSize: "0.85rem", padding: "0.55rem 0.9rem", outline: "none",
 };
 
-export function SearchInput({ placeholder = "Search…", style, ...rest }) {
+export function SearchInput({ placeholder = "Search…" }) {
   return (
     <div style={{ position: "relative", flex: "1 1 220px", maxWidth: 340 }}>
       <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: T.muted, fontSize: "0.85rem" }}>🔍</span>
-      <input className="adm-input" placeholder={placeholder} style={{ ...field, width: "100%", paddingLeft: "2.2rem", ...style }} {...rest} />
+      <input className="adm-input" placeholder={placeholder} style={{ ...field, width: "100%", paddingLeft: "2.2rem" }} />
     </div>
   );
 }
 
-export function Select({ options, style, ...rest }) {
+export function Select({ options, style }) {
   return (
-    <select className="adm-input" style={{ ...field, cursor: "pointer", ...style }} {...rest}>
+    <select className="adm-input" style={{ ...field, cursor: "pointer", ...style }}>
       {options.map((o) => <option key={o} style={{ background: "#12121f" }}>{o}</option>)}
     </select>
   );
@@ -245,7 +245,7 @@ export function Modal({ title, children, footer, onClose }) {
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.2rem" }}>
           <h3 style={{ fontSize: "1.15rem", fontWeight: 700 }}>{title}</h3>
-          <span onClick={onClose} style={{ cursor: "pointer", color: T.muted, fontSize: "1.2rem" }}>✕</span>
+          <button type="button" aria-label="Close" onClick={onClose} style={{ background: "transparent", border: "none", cursor: "pointer", color: T.muted, fontSize: "1.2rem", lineHeight: 1, padding: "0.5rem", margin: "-0.5rem -0.5rem -0.5rem 0" }}>✕</button>
         </div>
         {children}
         {footer && <div className="rs-st-modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: "1.4rem" }}>{footer}</div>}

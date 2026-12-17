@@ -22,12 +22,27 @@ export const adminLogin = async (otpToken, password) => {
 
 export const adminLogout = async () => {
   try {
-    await API.post("/auth/logout");
+    await API.post("/anmol-auth/logout");
   } catch {
     // clear the local session even if the request fails
   }
   localStorage.removeItem("token");
   localStorage.removeItem("user");
+  localStorage.removeItem("eduverse_admin_last_active");
+};
+
+export const adminLogoutBeacon = () => {
+  try {
+    const token = localStorage.getItem("token");
+    const base = (API.defaults.baseURL || "http://localhost:1234/api/v1").replace(/\/$/, "");
+    const payload = new Blob([JSON.stringify({ token })], { type: "application/json" });
+    navigator.sendBeacon?.(`${base}/anmol-auth/logout`, payload);
+  } catch {
+    // ignore
+  }
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  localStorage.removeItem("eduverse_admin_last_active");
 };
 
 export const getStoredAdmin = () => {

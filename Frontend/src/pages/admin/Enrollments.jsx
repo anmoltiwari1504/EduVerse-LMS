@@ -1,123 +1,84 @@
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { PageHeader, Toolbar, Card, Table, Badge, Btn, Input, SelectField, Notice, Pager, T, money, fmtDate, errMsg } from "./ui";
 import { toast } from "react-toastify";
-import { PageHeader, Toolbar, SearchInput, Select, Table, Badge, Btn, UserCell, Modal, T } from "./ui";
-import API from "../../services/api";
+import { listEnrollments, verifyEnrollment, cancelEnrollment, saveCsv } from "../../services/adminPhase5Service";
 
+// Enrolments from the database. Cancelling changes revenue totals, so it asks for confirmation first.
 export default function Enrollments() {
-  const [enrollments, setEnrollments] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All status");
-  const [selected, setSelected] = useState(null);
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState({ enrollments: [], pages: 1, total: 0 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [refresh, setRefresh] = useState(0);
 
-  const fetchEnrollments = useCallback(async () => {
+  const load = useCallback(() => {
     setLoading(true);
-    try {
-      const params = { limit: 50 };
-      if (search.trim()) params.search = search.trim();
-      if (statusFilter !== "All status") params.status = statusFilter.toLowerCase();
-
-      const { data } = await API.get("/anmol/enrollments", { params });
-      setEnrollments(data.enrollments || []);
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to load enrollments");
-    } finally {
-      setLoading(false);
-    }
-  }, [search, statusFilter]);
+    return listEnrollments({ search: search.trim() || undefined, status: status || undefined, page, limit: 12 })
+      .then((d) => { setData({ enrollments: d.enrollments || [], pages: d.pages || 1, total: d.total || 0 }); setError(""); })
+      .catch((e) => setError(errMsg(e, "Could not load enrolments")))
+      .finally(() => setLoading(false));
+  }, [search, status, page]);
 
   useEffect(() => {
-    fetchEnrollments();
-  }, [fetchEnrollments]);
+    const t = setTimeout(load, 250);
+    return () => clearTimeout(t);
+  }, [load, refresh]);
 
-  const handleCancel = async (e) => {
-    if (!window.confirm(`Cancel enrollment for ${e.student?.name || "this student"}?`)) return;
+  const verify = async (e) => {
     try {
-      await API.put(`/anmol/enrollments/${e.id}/cancel`);
-      toast.success("Enrollment cancelled");
-      fetchEnrollments();
+      await verifyEnrollment(e.id);
+      toast.success("Enrollment verified & email sent to student");
+      setRefresh((n) => n + 1);
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to cancel enrollment");
+      toast.error(errMsg(err, "Could not verify enrolment"));
     }
   };
 
-  const handleExportCSV = async () => {
+  const cancel = async (e) => {
+    if (!window.confirm(`Cancel ${e.student?.name || "this"}'s enrolment in ${e.course?.title || "this course"}? This removes it from revenue totals.`)) return;
     try {
-      const params = {};
-      if (search.trim()) params.search = search.trim();
-      if (statusFilter !== "All status") params.status = statusFilter.toLowerCase();
-      const res = await API.get("/anmol/enrollments/export", { params, responseType: "blob" });
-      const url = window.URL.createObjectURL(new Blob([res.data]));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "enrollments.csv";
-      a.click();
-      window.URL.revokeObjectURL(url);
-    } catch {
-      toast.error("Failed to export enrollments");
+      await cancelEnrollment(e.id);
+      toast.success("Enrolment cancelled");
+      setRefresh((n) => n + 1);
+    } catch (err) {
+      toast.error(errMsg(err, "Could not cancel enrolment"));
     }
   };
 
-  const rows = enrollments.map((e) => [
-    <UserCell name={e.student?.name || "Deleted user"} sub={e.student?.email || "—"} />,
+  const rows = data.enrollments.map((e) => [
+    <div><div style={{ fontWeight: 600 }}>{e.student?.name || "Deleted user"}</div><div style={{ fontSize: "0.75rem", color: T.muted }}>{e.student?.email}</div></div>,
     e.course?.title || "Deleted course",
-    <span style={{ color: T.muted }}>
-      {e.enrolledAt ? new Date(e.enrolledAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}
-    </span>,
+    <span style={{ color: T.muted }}>{fmtDate(e.enrolledAt)}</span>,
+    money(e.amount),
     <Badge>{e.status}</Badge>,
-    <div style={{ display: "flex", gap: 6 }}>
-      <Btn small variant="ghost" onClick={() => setSelected(e)}>Details</Btn>
-      {e.status !== "cancelled" && (
-        <Btn small variant="danger" onClick={() => handleCancel(e)}>Cancel</Btn>
-      )}
-    </div>,
+    e.status === "cancelled" ? (
+      <span style={{ color: T.muted }}>—</span>
+    ) : (
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {e.status === "pending" && (
+          <Btn small onClick={() => verify(e)}>Verify &amp; Grant Access</Btn>
+        )}
+        <Btn small variant="danger" onClick={() => cancel(e)}>Cancel</Btn>
+      </div>
+    ),
   ]);
 
   return (
     <>
-      <PageHeader
-        title="Enrollments"
-        subtitle="Track who joined which course."
-        actions={<Btn variant="ghost" onClick={handleExportCSV}>Export CSV</Btn>}
-      />
+      <PageHeader title="Enrollments" subtitle="Track who joined which course."
+        actions={<Btn variant="ghost" onClick={() => saveCsv("/anmol/enrollments/export", { search: search.trim() || undefined, status: status || undefined }, "enrollments.csv").catch((e) => toast.error(errMsg(e, "Export failed")))}>Export CSV</Btn>} />
       <Toolbar>
-        <SearchInput
-          placeholder="Search student or course…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <Select
-          options={["All status", "Active", "Pending", "Completed", "Cancelled"]}
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        />
+        <Input placeholder="Search student or course" value={search} onChange={(e) => { setPage(1); setSearch(e.target.value); }} />
+        <SelectField value={status} onChange={(v) => { setPage(1); setStatus(v); }}
+          options={[{ value: "", label: "All status" }, { value: "pending", label: "Pending" }, { value: "active", label: "Active" }, { value: "completed", label: "Completed" }, { value: "cancelled", label: "Cancelled" }]} />
       </Toolbar>
-
-      {loading ? (
-        <div style={{ color: T.muted, padding: "2rem", textAlign: "center" }}>Loading enrollments…</div>
-      ) : (
-        <Table columns={["Student", "Course", "Enrolled on", "Status", "Actions"]} rows={rows} minWidth={760} />
-      )}
-
-      {selected && (
-        <Modal
-          title="Enrollment details"
-          onClose={() => setSelected(null)}
-          footer={<Btn variant="ghost" onClick={() => setSelected(null)}>Close</Btn>}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", fontSize: "0.9rem" }}>
-            <div><span style={{ color: T.muted }}>Student:</span> {selected.student?.name || "Deleted user"}</div>
-            <div><span style={{ color: T.muted }}>Email:</span> {selected.student?.email || "—"}</div>
-            <div><span style={{ color: T.muted }}>Course:</span> {selected.course?.title || "Deleted course"}</div>
-            <div><span style={{ color: T.muted }}>Amount:</span> ₹{(Number(selected.amount) || 0).toLocaleString("en-IN")}</div>
-            <div><span style={{ color: T.muted }}>Status:</span> <Badge>{selected.status}</Badge></div>
-            <div>
-              <span style={{ color: T.muted }}>Enrolled on:</span>{" "}
-              {selected.enrolledAt ? new Date(selected.enrolledAt).toLocaleString("en-IN") : "—"}
-            </div>
-          </div>
-        </Modal>
-      )}
+      {error && <Notice>{error}</Notice>}
+      {loading ? <Card><div style={{ color: T.muted }}>Loading enrolments…</div></Card>
+        : data.enrollments.length === 0 ? <Card><div style={{ color: T.muted }}>No enrolments match these filters.</div></Card>
+        : <Table columns={["Student", "Course", "Enrolled on", "Amount", "Status", ""]} rows={rows} minWidth={820} />}
+      <div style={{ marginTop: 12 }}><Pager page={page} pages={data.pages} total={data.total} onChange={setPage} /></div>
     </>
   );
 }

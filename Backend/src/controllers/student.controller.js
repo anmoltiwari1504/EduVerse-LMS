@@ -1,3 +1,4 @@
+const { lectureVideoUrl } = require("../utils/mediaToken");
 const EnrolledUser = require("../models/enrolledUser.model");
 const Lecture = require("../models/lecture.model");
 const Course = require("../models/course.model");
@@ -11,6 +12,7 @@ const AppError = require("../utils/AppError");
 const { logActivity } = require("../utils/activity");
 const { lecturesByCourse, progressOf, issueCertificate } = require("../services/course.service");
 const { notifyUser } = require("../services/notification.service");
+const { positionsFor } = require("../services/learning.service");
 const { removeAvatarFile } = require("../utils/avatarUpload");
 const {
   assertId, escapeRegex, safeTz, dayKey, addDays, startOfMonth,
@@ -220,16 +222,22 @@ exports.getMyCourse = async (req, res, next) => {
 
     const lectures = (await lecturesByCourse([item.courseId])).get(String(item.courseId)) || [];
     const done = progressOf(item._enrollment, lectures).doneIds;
+    const positions = await positionsFor(req.user._id, item.courseId);
 
     res.status(200).json({
       success: true,
       course: strip(item),
+      // saved video positions per lecture id (used to resume playback)
+      positions,
       lectures: lectures.map((l) => ({
         id: l._id,
         title: l.title,
-        videoUrl: l.videoUrl,
+        // uploaded videos come back as a short-lived signed URL; external links are returned as stored
+        videoUrl: lectureVideoUrl(l),
         notes: l.notes,
         order: l.lectureOrder,
+        section: l.section || "General",
+        isFreePreview: !!l.isFreePreview,
         completed: done.has(String(l._id)),
       })),
     });
@@ -274,16 +282,18 @@ exports.completeLecture = async (req, res, next) => {
         enrollment.completedAt = new Date();
       }
       const course = await Course.findById(courseId);
-      const issued = await issueCertificate(req.user, course);
-      if (issued.created) {
-        notifyUser(req.user._id, {
-          type: "certificate",
-          title: "Certificate issued",
-          message: `Congratulations! Your certificate for ${course.title} is ready.`,
-          link: "/student/certificates",
-        });
+      if (course) {
+        const issued = await issueCertificate(req.user, course);
+        if (issued.created) {
+          notifyUser(req.user._id, {
+            type: "certificate",
+            title: "Certificate issued",
+            message: `Congratulations! Your certificate for ${course.title} is ready.`,
+            link: "/student/certificates",
+          });
+        }
+        certificate = issued.certificate;
       }
-      certificate = issued.certificate;
       if (issued.created) {
         logActivity("certificate", `${req.user.name} completed “${course.title}”`, "green", req.user._id);
       }
@@ -482,8 +492,8 @@ exports.changePassword = async (req, res, next) => {
     if (!currentPassword || !newPassword) {
       throw new AppError("Current and new passwords are required", 400);
     }
-    if (newPassword.length < 5) {
-      throw new AppError("New password must be at least 5 characters", 400);
+    if (newPassword.length < 8) {
+      throw new AppError("New password must be at least 8 characters", 400);
     }
 
     const user = await Visiter.findById(req.user._id).select("+password");

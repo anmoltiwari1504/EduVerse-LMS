@@ -2,24 +2,24 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import CourseCard from "../components/CourseCard";
 import SkeletonCard from "../components/SkeletonCard";
-import API from "../services/api";
+import { fetchPublishedCourses, getCachedCoursesSync } from "../utils/courseListCache";
 import { COURSES } from "../assets/assets";
 
 // Full course catalogue, opened from "View All Courses".
 export default function AllCourses() {
-  const [courses, setCourses] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initial = getCachedCoursesSync();
+  const [courses, setCourses] = useState(() => initial || []);
+  const [loading, setLoading] = useState(() => !initial);
   const pageRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
-    API.get("/course", { params: { limit: 50 } })
-      .then((res) => {
-        const list = (res.data.courses || []).filter((c) => c.isPublished !== false);
+    fetchPublishedCourses(50)
+      .then((list) => {
         if (!cancelled) setCourses(list);
       })
       .catch(() => {
-        if (!cancelled) setCourses(COURSES);
+        if (!cancelled) setCourses((prev) => (prev.length ? prev : COURSES));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -29,17 +29,18 @@ export default function AllCourses() {
     };
   }, []);
 
-  // GSAP: header rises in on open, then the course grid staggers in
+  // GSAP: header rises in on open, then the course grid staggers in quickly
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.from(".ac-header > *", {
-        y: 30,
+        y: 18,
         opacity: 0,
-        duration: 0.7,
-        stagger: 0.12,
-        ease: "power3.out",
+        duration: 0.35,
+        stagger: 0.06,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
       });
-      gsap.from(".ac-bar", { scaleX: 0, transformOrigin: "left center", duration: 0.9, ease: "power2.out", delay: 0.2 });
+      gsap.from(".ac-bar", { scaleX: 0, transformOrigin: "left center", duration: 0.4, ease: "power2.out" });
     }, pageRef);
     return () => ctx.revert();
   }, []);
@@ -48,11 +49,11 @@ export default function AllCourses() {
     if (loading || courses.length === 0) return;
     const ctx = gsap.context(() => {
       gsap.from(".ac-item", {
-        y: 50,
+        y: 20,
         opacity: 0,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: "power3.out",
+        duration: 0.28,
+        stagger: 0.03,
+        ease: "power2.out",
         clearProps: "transform,opacity",
       });
     }, pageRef);

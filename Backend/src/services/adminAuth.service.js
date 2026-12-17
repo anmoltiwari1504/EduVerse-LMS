@@ -3,6 +3,7 @@ const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const Visiter = require("../models/Visiter.model");
 const AdminOtp = require("../models/adminOtp.model");
+const AdminSession = require("../models/adminSession.model");
 const AppError = require("../utils/AppError");
 const { sendMail } = require("../utils/mailer");
 const buildOtpEmail = require("../utils/otpEmail");
@@ -149,11 +150,20 @@ const loginWithPassword = async (otpToken, password) => {
   record.consumedAt = new Date();
   await record.save();
 
+  const sessionId = crypto.randomBytes(24).toString("hex");
+  const refreshMaxAgeMs = ADMIN_SESSION_HOURS * 60 * 60 * 1000;
+  await AdminSession.create({
+    adminId: admin._id,
+    sessionId,
+    expiresAt: new Date(Date.now() + refreshMaxAgeMs),
+    lastActivityAt: new Date(),
+  });
+
   const sessionExpiresIn = `${ADMIN_SESSION_HOURS}h`;
   return {
-    accessToken: generateAccessToken(admin),
-    refreshToken: generateRefreshToken(admin, sessionExpiresIn),
-    refreshMaxAgeMs: ADMIN_SESSION_HOURS * 60 * 60 * 1000,
+    accessToken: generateAccessToken(admin, { sid: sessionId }),
+    refreshToken: generateRefreshToken(admin, sessionExpiresIn, { sid: sessionId }),
+    refreshMaxAgeMs,
     visiter: admin.toJSON(),
   };
 };

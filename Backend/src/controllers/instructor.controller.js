@@ -3,8 +3,8 @@ const Visiter = require("../models/Visiter.model.js");
 const AppError = require("../utils/AppError.js");
 const { pick, isEmail } = require("../utils/helpers.js");
 const { registerVisiter } = require("../services/auth.service.js");
-const { notifyRole } = require("../services/notification.service.js");
 const { studentCounts } = require("../services/course.service.js");
+const { notifyRole } = require("../services/notification.service.js");
 
 const cookieOptions = () => ({
   httpOnly: true,
@@ -16,7 +16,9 @@ const cookieOptions = () => ({
 // fields an instructor applicant may fill in on the "Start Teaching" form
 const APPLY_FIELDS = ["firstname", "lastname", "usermail", "password", "userphone", "city", "expertise", "emailVerificationToken"];
 // fields an approved instructor may edit later from their dashboard
-const PROFILE_FIELDS = ["firstname", "lastname", "userphone", "city", "expertise"];
+const PROFILE_FIELDS = ["firstname", "lastname", "userphone", "city", "expertise", "bio"];
+const SOCIAL_KEYS = ["website", "linkedin", "github", "youtube", "twitter"];
+const { removeAvatarFile } = require("../utils/avatarUpload.js");
 
 // ================= APPLY (public) =================
 // Creates an instructor account in "pending" state unless Admin > Settings auto-approves instructors.
@@ -94,6 +96,14 @@ exports.updateProfile = async (req, res, next) => {
     if (!user) throw new AppError("User not found", 404);
 
     user.set(data);
+    if (req.body.socialLinks) {
+      // merge: only the keys sent are changed
+      const current = user.socialLinks ? user.socialLinks.toObject() : {};
+      for (const k of SOCIAL_KEYS) {
+        if (req.body.socialLinks[k] !== undefined) current[k] = req.body.socialLinks[k];
+      }
+      user.socialLinks = current;
+    }
     await user.save();
 
     res.status(200).json({ success: true, message: "Profile updated", visiter: user });
@@ -102,17 +112,19 @@ exports.updateProfile = async (req, res, next) => {
   }
 };
 
-// ================= MY COURSES =================
-exports.getCourses = async (req, res, next) => {
+// POST /instructor/profile/avatar   (multipart, field "avatar"; type and size checked by the route)
+exports.updateAvatar = async (req, res, next) => {
   try {
-    const courses = await Course.find({ instructorId: req.user._id }).sort({ createdAt: -1 }).lean();
-    const students = await studentCounts(courses.map((c) => c._id));
-
-    res.status(200).json({
-      success: true,
-      courses: courses.map((c) => ({ ...c, students: students.get(String(c._id)) || 0 })),
-    });
+    if (!req.file) throw new AppError("Choose an image to upload", 400);
+    const user = await Visiter.findById(req.user._id);
+    if (!user) throw new AppError("User not found", 404);
+    const old = user.avatar;
+    user.avatar = `/uploads/avatars/${req.file.filename}`;
+    await user.save();
+    if (old && old !== user.avatar) removeAvatarFile(old);
+    res.status(200).json({ success: true, message: "Profile photo updated", visiter: user });
   } catch (error) {
+    if (req.file) removeAvatarFile(`/uploads/avatars/${req.file.filename}`);
     next(error);
   }
 };

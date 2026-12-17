@@ -2,12 +2,20 @@ const Course = require("../models/course.model");
 const Lecture = require("../models/lecture.model");
 const Assignment = require("../models/assignment.model");
 const Submission = require("../models/submission.model");
+const CourseResource = require("../models/courseResource.model");
+const CourseReview = require("../models/courseReview.model");
+const LectureProgress = require("../models/lectureProgress.model");
+const LectureNote = require("../models/lectureNote.model");
+const Bookmark = require("../models/bookmark.model");
 const EnrolledUser = require("../models/enrolledUser.model");
 const Visiter = require("../models/Visiter.model");
 const AppError = require("../utils/AppError");
 const { logActivity } = require("../utils/activity");
 const { notifyUser } = require("../services/notification.service");
+const { recordAudit } = require("../utils/audit");
 const { studentCounts, lectureCounts, uniqueSlug } = require("../services/course.service");
+const { deleteCourseFiles } = require("../services/instructor.service");
+const { removeThumbnailFile } = require("../utils/thumbnailUpload");
 const { assertId, escapeRegex, pick, parsePagination, pageMeta } = require("../utils/helpers");
 
 const LEVELS = ["Beginner", "Intermediate", "Advanced"];
@@ -120,6 +128,10 @@ exports.updateCourse = async (req, res, next) => {
     const data = cleanCourseData(req.body);
     await applyInstructor(data);
 
+    // a suspended course cannot be published again until it is restored
+    if (data.isPublished === true && course.moderationStatus === "suspended") {
+      throw new AppError("This course is suspended. Restore it before publishing.", 409);
+    }
     // slug stays the same on edit so existing /course/:slug links keep working
     course.set(data);
     await course.save();
@@ -133,8 +145,16 @@ exports.updateCourse = async (req, res, next) => {
 const setPublished = (value) => async (req, res, next) => {
   try {
     const course = await findCourse(req.params.id);
+    if (value && course.moderationStatus === "suspended") {
+      throw new AppError("This course is suspended. Restore it before publishing.", 409);
+    }
     course.isPublished = value;
     await course.save();
+
+    await recordAudit(req, {
+      action: value ? "course.published" : "course.unpublished", resourceType: "course", resourceId: course._id,
+      summary: `${value ? "Published" : "Unpublished"} “${course.title}”`,
+    });
 
     logActivity(
       value ? "course_published" : "course_unpublished",
@@ -152,6 +172,22 @@ const setPublished = (value) => async (req, res, next) => {
 exports.publishCourse = setPublished(true);
 exports.unpublishCourse = setPublished(false);
 
+// POST /anmol/courses/:id/thumbnail
+exports.uploadThumbnail = async (req, res, next) => {
+  try {
+    if (!req.file) throw new AppError("Choose an image to upload", 400);
+    const course = await findCourse(req.params.id);
+    const old = course.thumbnail;
+    course.thumbnail = `/uploads/thumbnails/${req.file.filename}`;
+    await course.save();
+    if (old && old !== course.thumbnail) removeThumbnailFile(old);
+    res.status(200).json({ success: true, message: "Thumbnail updated", course });
+  } catch (error) {
+    if (req.file) removeThumbnailFile(`/uploads/thumbnails/${req.file.filename}`);
+    next(error);
+  }
+};
+
 exports.deleteCourse = async (req, res, next) => {
   try {
     const course = await findCourse(req.params.id);
@@ -161,9 +197,15 @@ exports.deleteCourse = async (req, res, next) => {
       throw new AppError(`This course has ${enrolled} enrollment(s). Unpublish it instead of deleting.`, 409);
     }
 
+    await deleteCourseFiles(course);
     const assignments = await Assignment.find({ courseId: course._id }).select("_id").lean();
     await Submission.deleteMany({ assignmentId: { $in: assignments.map((a) => a._id) } });
     await Assignment.deleteMany({ courseId: course._id });
+    await CourseResource.deleteMany({ courseId: course._id });
+    await CourseReview.deleteMany({ courseId: course._id });
+    await LectureProgress.deleteMany({ courseId: course._id });
+    await LectureNote.deleteMany({ courseId: course._id });
+    await Bookmark.deleteMany({ courseId: course._id });
     await Lecture.deleteMany({ courseId: course._id });
     await course.deleteOne();
 
@@ -288,8 +330,9 @@ exports.updateAssignment = async (req, res, next) => {
     const a = await Assignment.findById(req.params.assignmentId);
     if (!a) throw new AppError("Assignment not found", 404);
 
-    a.set(pick(req.body, ["title", "description", "maxScore"]));
-    if (req.body.dueDate !== undefined) a.dueDate = parseDue(req.body.dueDate);
+    const body = req.body || {};
+    a.set(pick(body, ["title", "description", "maxScore"]));
+    if (body.dueDate !== undefined) a.dueDate = parseDue(body.dueDate);
     await a.save();
     res.status(200).json({ success: true, message: "Assignment updated", assignment: a });
   } catch (error) {
@@ -337,14 +380,15 @@ exports.gradeSubmission = async (req, res, next) => {
     const sub = await Submission.findById(req.params.submissionId);
     if (!sub) throw new AppError("Submission not found", 404);
 
-    const grade = Number(req.body.grade);
+    const body = req.body || {};
+    const grade = Number(body.grade);
     if (!Number.isFinite(grade) || grade < 0) throw new AppError("grade must be a non-negative number", 400);
 
     const assignment = await Assignment.findById(sub.assignmentId).select("maxScore").lean();
     if (assignment && grade > assignment.maxScore) throw new AppError(`grade cannot exceed ${assignment.maxScore}`, 400);
 
     sub.grade = grade;
-    sub.feedback = req.body.feedback;
+    sub.feedback = body.feedback;
     sub.status = "graded";
     await sub.save();
     notifyUser(sub.studentId, {

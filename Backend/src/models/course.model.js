@@ -53,9 +53,19 @@ const courseSchema = new mongoose.Schema(
         duration: {
             type: String
         },
+        // rating summary, recalculated from CourseReview after every review change (additive, defaults to 0)
+        ratingsAverage: { type: Number, default: 0, min: 0, max: 5 },
+        ratingsCount: { type: Number, default: 0, min: 0 },
         isPublished: {
             type: Boolean,
             default: true,
+            index: true
+        },
+        // set by platform moderation; a suspended course cannot be published by its instructor or an admin
+        moderationStatus: {
+            type: String,
+            enum: ["active", "suspended"],
+            default: "active",
             index: true
         }
     },

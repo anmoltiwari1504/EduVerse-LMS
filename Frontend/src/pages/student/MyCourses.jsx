@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { PageHeader, Toolbar, SearchInput, Select, Card, Badge, Btn, T } from "./ui";
 import { getMyCourses } from "../../services/studentService";
+import { fileUrl } from "../../utils/session";
 import { ProgressBar } from "./Dashboard";
 import { myCourses as fallbackCourses } from "./studentData";
 
 export default function MyCourses() {
   const [tab, setTab] = useState("All");
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("Sort: Recent");
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -36,11 +38,18 @@ export default function MyCourses() {
     return () => { mounted = false; };
   }, [tab, search]);
 
-  const list = courses.filter((c) => {
-    if (tab === "In progress") return c.status === "active";
-    if (tab === "Completed") return c.status === "completed";
-    return true;
-  });
+  const list = courses
+    .filter((c) => {
+      if (tab === "In progress") return c.status === "active";
+      if (tab === "Completed") return c.status === "completed";
+      return true;
+    })
+    .slice()
+    .sort((a, b) => {
+      if (sort === "Progress") return (b.progress || 0) - (a.progress || 0);
+      if (sort === "Title") return (a.title || "").localeCompare(b.title || "");
+      return 0;
+    });
 
   return (
     <>
@@ -96,7 +105,7 @@ export default function MyCourses() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <Select options={["Sort: Recent", "Progress", "Title"]} />
+        <Select options={["Sort: Recent", "Progress", "Title"]} value={sort} onChange={(e) => setSort(e.target.value)} />
       </Toolbar>
 
       {loading ? (
@@ -128,7 +137,7 @@ export default function MyCourses() {
               >
                 {c.thumbnail ? (
                   <img
-                    src={c.thumbnail}
+                    src={fileUrl(c.thumbnail)}
                     alt={c.title}
                     loading="lazy"
                     onError={(e) => { e.currentTarget.style.display = "none"; }}

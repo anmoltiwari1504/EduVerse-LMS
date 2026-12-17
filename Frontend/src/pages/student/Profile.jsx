@@ -2,39 +2,22 @@ import { useState, useEffect, useRef } from "react";
 import { setStoredUser, fileUrl } from "../../utils/session";
 import { PageHeader, Card, Input, Btn, Avatar, Select, T } from "./ui";
 import { getProfile, updateProfile, changePassword, uploadAvatar } from "../../services/studentService";
+import ImageCropModal from "../../components/ImageCropModal";
 
 export default function Profile() {
-  const [profile, setProfile] = useState(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem("user") || "{}");
-      return {
-        firstname: stored.firstname || "",
-        lastname: stored.lastname || "",
-        usermail: stored.usermail || "",
-        userphone: stored.userphone || "",
-        dob: stored.dob ? stored.dob.split("T")[0] : "",
-        collegename: stored.collegename || "",
-        graduationcourse: stored.graduationcourse || "",
-        city: stored.city || "",
-        edulevel: stored.edulevel || "UG",
-        avatar: stored.avatar || "",
-      };
-    } catch {
-      return {
-        firstname: "",
-        lastname: "",
-        usermail: "",
-        userphone: "",
-        dob: "",
-        collegename: "",
-        graduationcourse: "",
-        city: "",
-        edulevel: "UG",
-        avatar: "",
-      };
-    }
+  const [profile, setProfile] = useState({
+    firstname: "",
+    lastname: "",
+    usermail: "",
+    userphone: "",
+    dob: "",
+    collegename: "",
+    graduationcourse: "",
+    city: "",
+    edulevel: "UG",
+    avatar: "",
   });
-  const [photo, setPhoto] = useState({ file: null, preview: "" });
+  const [cropFile, setCropFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const fileInput = useRef(null);
   const [passwords, setPasswords] = useState({ currentPassword: "", newPassword: "" });
@@ -43,11 +26,34 @@ export default function Profile() {
   const [message, setMessage] = useState({ type: "", text: "" });
 
   useEffect(() => {
-    // Fetch fresh profile from API
+    // 1. Preload from localStorage if available
+    try {
+      const stored = JSON.parse(localStorage.getItem("user") || "{}");
+      if (stored.firstname || stored.usermail) {
+        setProfile((p) => ({
+          ...p,
+          firstname: stored.firstname || "",
+          lastname: stored.lastname || "",
+          usermail: stored.usermail || "",
+          userphone: stored.userphone || "",
+          collegename: stored.collegename || "",
+          graduationcourse: stored.graduationcourse || "",
+          city: stored.city || "",
+          edulevel: stored.edulevel || "UG",
+          avatar: stored.avatar || "",
+          dob: stored.dob ? stored.dob.split("T")[0] : "",
+        }));
+      }
+    } catch {
+      /* ignore malformed cached user */
+    }
+
+    // 2. Fetch fresh profile from API
     getProfile()
       .then((res) => {
         if (res?.user) {
           const u = res.user;
+          setStoredUser(u);
           setProfile({
             firstname: u.firstname || "",
             lastname: u.lastname || "",
@@ -89,31 +95,24 @@ export default function Profile() {
       setMessage({ type: "error", text: "Please choose an image file." });
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setMessage({ type: "error", text: "Image must be 2 MB or smaller." });
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage({ type: "error", text: "Image must be 5 MB or smaller." });
       return;
     }
-    if (photo.preview) URL.revokeObjectURL(photo.preview);
-    setPhoto({ file, preview: URL.createObjectURL(file) });
+    setCropFile(file);
   };
 
-  const cancelPhoto = () => {
-    if (photo.preview) URL.revokeObjectURL(photo.preview);
-    setPhoto({ file: null, preview: "" });
-  };
-
-  const handlePhotoUpload = async () => {
-    if (!photo.file) return;
+  const handleCroppedPhotoUpload = async (croppedFile) => {
+    setCropFile(null);
     setUploading(true);
     setMessage({ type: "", text: "" });
     try {
-      const res = await uploadAvatar(photo.file);
+      const res = await uploadAvatar(croppedFile);
       if (res?.user) {
         setProfile((p) => ({ ...p, avatar: res.user.avatar || "" }));
         setStoredUser(res.user);
       }
-      cancelPhoto();
-      setMessage({ type: "success", text: "Profile photo updated!" });
+      setMessage({ type: "success", text: "Profile photo updated permanently!" });
     } catch (err) {
       setMessage({ type: "error", text: err.response?.data?.message || err.message || "Failed to upload photo" });
     } finally {
@@ -174,7 +173,7 @@ export default function Profile() {
             <Avatar
               name={profile.firstname || "Student"}
               size={88}
-              src={photo.preview || (profile.avatar ? fileUrl(profile.avatar) : undefined)}
+              src={profile.avatar ? fileUrl(profile.avatar) : undefined}
             />
           </div>
           <div style={{ fontWeight: 700, fontSize: "1.1rem", marginTop: "0.9rem" }}>{fullName}</div>
@@ -188,21 +187,10 @@ export default function Profile() {
             style={{ display: "none" }}
           />
 
-          {photo.file ? (
-            <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center", flexWrap: "wrap" }}>
-              <Btn small onClick={handlePhotoUpload} disabled={uploading}>
-                {uploading ? "Uploading…" : "Upload photo"}
-              </Btn>
-              <Btn variant="ghost" small onClick={cancelPhoto} disabled={uploading}>
-                Cancel
-              </Btn>
-            </div>
-          ) : (
-            <Btn variant="ghost" small onClick={() => fileInput.current?.click()}>
-              Change photo
-            </Btn>
-          )}
-          <div style={{ color: T.muted, fontSize: "0.75rem", marginTop: "0.6rem" }}>JPG, PNG, WEBP or GIF · max 2 MB</div>
+          <Btn variant="ghost" small onClick={() => fileInput.current?.click()} disabled={uploading}>
+            {uploading ? "Uploading…" : "Change & adjust photo"}
+          </Btn>
+          <div style={{ color: T.muted, fontSize: "0.75rem", marginTop: "0.6rem" }}>JPG, PNG, WEBP or GIF · zoom &amp; crop before saving</div>
         </Card>
 
         <Card>
@@ -291,6 +279,16 @@ export default function Profile() {
           </div>
         </Card>
       </div>
+      {cropFile && (
+        <ImageCropModal
+          file={cropFile}
+          aspect={1}
+          round
+          title="Adjust profile photo"
+          onCancel={() => setCropFile(null)}
+          onConfirm={handleCroppedPhotoUpload}
+        />
+      )}
     </>
   );
 }
