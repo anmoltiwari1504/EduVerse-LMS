@@ -3,8 +3,14 @@ import { useParams, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { courseData } from "../data/courseData";
-import { initiatePayment, findCourseIdBySlug, getCourseAccessBySlug, dbSlugFor } from "../services/paymentService";
+import { formatPrice } from "../data";
+import { findCourseIdBySlug, getCourseAccessBySlug, applyCouponCode, dbSlugFor } from "../services/paymentService";
+import { getCourseBySlug } from "../services/studentService";
+import { getFreePreview } from "../services/instructorService";
+import { fileUrl, readStoredUser } from "../utils/session";
+import InstructorCard from "../components/InstructorCard";
 import PaymentSuccess from "../components/PaymentSuccess";
+import LoginModal from "../components/LoginModal";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,80 +18,151 @@ export default function CoursePage() {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  const course = useMemo(
+  const staticCourse = useMemo(
     () => courseData.find((item) => item.slug === slug),
     [slug],
   );
 
   const [openModule, setOpenModule] = useState(0);
-  const [enrolling, setEnrolling] = useState(false);
   const [access, setAccess] = useState(null); // null = checking, true = enrolled, false = not enrolled
+  const [enrollmentStatus, setEnrollmentStatus] = useState(null);
   const [paidOpen, setPaidOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null); // { code, price, discount, finalPrice }
+  const [couponError, setCouponError] = useState("");
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const currentUser = readStoredUser();
+  const isLoggedIn = !!localStorage.getItem("token");
+  const isAdmin = currentUser?.role === "admin";
+  // live course data from the database: instructor card and free-preview lectures (static courseData stays for layout)
+  const [dbDetail, setDbDetail] = useState(null);
+  const [loadedSlug, setLoadedSlug] = useState(null);
+  const loadingCourse = !staticCourse && loadedSlug !== slug;
+  const [preview, setPreview] = useState(null); // { title, videoUrl } of the free preview being played
+  const [previewError, setPreviewError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    getCourseBySlug(dbSlugFor(slug))
+      .then((r) => { if (alive) setDbDetail(r); })
+      .catch(() => { if (alive) setDbDetail(null); })
+      .finally(() => { if (alive) setLoadedSlug(slug); });
+    return () => { alive = false; };
+  }, [slug]);
+
+  const course = useMemo(() => {
+    if (staticCourse) return staticCourse;
+    const db = dbDetail?.course;
+    if (!db) return null;
+    const outline = dbDetail?.outline || [];
+    const grouped = new Map();
+    for (const l of outline) {
+      const sec = l.section || "Course Curriculum";
+      if (!grouped.has(sec)) grouped.set(sec, []);
+      grouped.get(sec).push(l.title);
+    }
+    const modules = grouped.size
+      ? Array.from(grouped.entries()).map(([title, lessons]) => ({ title, lessons }))
+      : [{ title: "Course Curriculum", lessons: ["Course content will be available after enrollment"] }];
+
+    return {
+      slug: db.slug || db._id,
+      title: db.title,
+      description: db.description,
+      level: db.level || "Beginner",
+      duration: db.duration || "Self-paced",
+      instructor: db.instructor || dbDetail?.instructor?.name || "Instructor",
+      students: `${db.students || 0} Learners`,
+      rating: (db.ratingsAverage || 4.8).toFixed(1),
+      thumbnail: db.thumbnail ? fileUrl(db.thumbnail) : "",
+      price: db.price ?? 0,
+      benefits: [
+        "Full lifetime access to all lessons",
+        "Certificate of completion",
+        "Assignments, quizzes & practical projects",
+        "Instructor guidance and Q&A support",
+      ],
+      modules,
+      tools: [db.category || "Core Skills", db.level || "All Levels"],
+    };
+  }, [staticCourse, dbDetail]);
+
+  const playFreePreview = async (lecture) => {
+    if (!dbDetail?.course?._id) return;
+    setPreviewError("");
+    try {
+      const r = await getFreePreview(dbDetail.course._id, lecture.id);
+      setPreview({ title: lecture.title, videoUrl: r?.lecture?.videoUrl || r?.videoUrl || "" });
+    } catch (err) {
+      setPreviewError(err?.response?.data?.message || "This preview is not available.");
+    }
+  };
 
   // does this student already own the course?
   useEffect(() => {
     if (!course) return;
     let alive = true;
     getCourseAccessBySlug(course.slug)
-      .then((r) => { if (alive) setAccess(r.hasAccess); })
-      .catch(() => { if (alive) setAccess(false); });
+      .then((r) => {
+        if (!alive) return;
+        setAccess(r.hasAccess);
+        setEnrollmentStatus(r.enrollmentStatus || null);
+      })
+      .catch(() => {
+        if (alive) {
+          setAccess(false);
+          setEnrollmentStatus(null);
+        }
+      });
     return () => { alive = false; };
   }, [course]);
 
   const handleContinue = useCallback(() => {
     setPaidOpen(false);
-    navigate(`/course/${course.slug}/learn`);
-  }, [navigate, course]);
-
-  // enrolled -> open the lesson page; not enrolled -> start the purchase
-  const handlePrimary = () => {
-    if (access === null) return;
     if (access) navigate(`/course/${course.slug}/learn`);
-    else handleEnroll();
+  }, [navigate, course, access]);
+
+  // enrolled -> open the lesson page; not logged in -> open login modal; pending -> wait; not enrolled -> go to checkout page
+  const handlePrimary = () => {
+    if (!isLoggedIn) {
+      setLoginOpen(true);
+      return;
+    }
+    if (access === null || enrollmentStatus === "pending") return;
+    if (access) navigate(`/course/${course.slug}/learn`);
+    else navigate(`/course/${course.slug}/checkout`);
+  };
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    setCouponError("");
+    if (!isLoggedIn) {
+      setLoginOpen(true);
+      return;
+    }
+    setApplyingCoupon(true);
+    try {
+      const courseId = dbDetail?.course?._id || (await findCourseIdBySlug(course.slug));
+      if (!courseId) {
+        setCouponError("Course is not available for online checkout yet.");
+        return;
+      }
+      const res = await applyCouponCode(courseId, code);
+      setAppliedCoupon(res);
+      setCouponInput(res.code);
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponError(err?.response?.data?.message || "Invalid coupon code");
+    } finally {
+      setApplyingCoupon(false);
+    }
   };
 
   const heroRef = useRef(null);
   const contentRef = useRef(null);
   const sidebarRef = useRef(null);
-
-  const handleEnroll = async () => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      alert("Please login first to enroll in this course.");
-      return;
-    }
-    setEnrolling(true);
-
-    let courseId = null;
-    try {
-      courseId = await findCourseIdBySlug(course.slug);
-    } catch (err) {
-      setEnrolling(false);
-      const reason = err?.response
-        ? err?.response?.data?.message || "The server returned an error."
-        : "Could not reach the server. Check that the backend is running.";
-      alert(reason);
-      return;
-    }
-    if (!courseId) {
-      setEnrolling(false);
-      alert(`"${course.title}" is not in the database as a published course. Add a published course with the slug "${dbSlugFor(course.slug)}" (Compass or admin panel), then try again.`);
-      return;
-    }
-
-    await initiatePayment(
-      courseId,
-      () => {
-        setEnrolling(false);
-        setAccess(true);
-        setPaidOpen(true);
-      },
-      (err) => {
-        setEnrolling(false);
-        alert(err.message || "Payment could not be completed.");
-      }
-    );
-  };
 
   useEffect(() => {
     if (!course) return;
@@ -135,7 +212,7 @@ export default function CoursePage() {
           color: "#fff",
         }}
       >
-        Course not found.
+        {loadingCourse ? "Loading course…" : "Course not found."}
       </div>
     );
   }
@@ -254,18 +331,29 @@ export default function CoursePage() {
 
             <button
               onClick={handlePrimary}
+              disabled={(isLoggedIn && access === null) || enrollmentStatus === "pending"}
               style={{
-                background: "linear-gradient(135deg,#4f46e5,#7c3aed)",
-                border: "none",
-                color: "white",
+                background: enrollmentStatus === "pending"
+                  ? "rgba(245,158,11,0.18)"
+                  : "linear-gradient(135deg,#4f46e5,#7c3aed)",
+                border: enrollmentStatus === "pending" ? "1px solid rgba(245,158,11,0.4)" : "none",
+                color: enrollmentStatus === "pending" ? "#fcd34d" : "white",
                 padding: "1rem 2rem",
                 borderRadius: 14,
-                cursor: "pointer",
+                cursor: enrollmentStatus === "pending" ? "default" : "pointer",
                 fontWeight: 700,
                 fontSize: "0.95rem",
               }}
             >
-              {access === null ? "Checking…" : access ? "Start Learning →" : "Enroll Now"}
+              {!isLoggedIn
+                ? "Login to Enroll"
+                : access === null
+                  ? "Checking…"
+                  : access
+                    ? (isAdmin ? "Preview Course →" : "Start Learning →")
+                    : enrollmentStatus === "pending"
+                      ? "Pending Admin Verification"
+                      : "Enroll Now"}
             </button>
           </div>
 
@@ -279,8 +367,9 @@ export default function CoursePage() {
                 boxShadow: "0 30px 80px rgba(0,0,0,0.45)",
               }}
             >
+            {course.thumbnail ? (
               <img
-                src={course.thumbnail}
+                src={fileUrl(course.thumbnail)}
                 alt={course.title}
                 style={{
                   width: "100%",
@@ -288,6 +377,11 @@ export default function CoursePage() {
                   objectFit: "cover",
                 }}
               />
+            ) : (
+              <div style={{ aspectRatio: "16/9", display: "grid", placeItems: "center", fontSize: "3rem", opacity: 0.4 }}>
+                📚
+              </div>
+            )}
             </div>
           </div>
         </div>
@@ -514,29 +608,113 @@ export default function CoursePage() {
               style={{
                 fontSize: "2rem",
                 fontWeight: 800,
-                marginBottom: "1.5rem",
+                marginBottom: "1rem",
               }}
             >
-              {course.price}
+              {appliedCoupon ? (
+                <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
+                  <span>{formatPrice(appliedCoupon.finalPrice)}</span>
+                  <span style={{ fontSize: "1rem", color: "#8b87a8", textDecoration: "line-through", fontWeight: 500 }}>
+                    {formatPrice(appliedCoupon.price)}
+                  </span>
+                  <span style={{ fontSize: "0.82rem", color: "#22c55e", fontWeight: 600 }}>
+                    -{formatPrice(appliedCoupon.discount)} off
+                  </span>
+                </div>
+              ) : (
+                formatPrice(dbDetail?.course?.price ?? course.price ?? 0)
+              )}
             </div>
+
+            {!access && enrollmentStatus !== "pending" && !isAdmin && (
+              <div style={{ marginBottom: "1rem" }}>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    placeholder="Coupon code"
+                    disabled={!!appliedCoupon || applyingCoupon}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      padding: "0.6rem 0.8rem",
+                      borderRadius: 10,
+                      border: "1px solid rgba(255,255,255,0.12)",
+                      background: "rgba(255,255,255,0.04)",
+                      color: "#f1f0ff",
+                      fontSize: "0.85rem",
+                      outline: "none",
+                    }}
+                  />
+                  {appliedCoupon ? (
+                    <button
+                      type="button"
+                      onClick={() => { setAppliedCoupon(null); setCouponInput(""); setCouponError(""); }}
+                      style={{
+                        padding: "0.6rem 0.9rem",
+                        borderRadius: 10,
+                        border: "1px solid rgba(255,255,255,0.15)",
+                        background: "transparent",
+                        color: "#fca5a5",
+                        fontSize: "0.82rem",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Remove
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleApplyCoupon}
+                      disabled={applyingCoupon || !couponInput.trim()}
+                      style={{
+                        padding: "0.6rem 0.9rem",
+                        borderRadius: 10,
+                        border: "1px solid rgba(129,140,248,0.35)",
+                        background: "rgba(79,70,229,0.2)",
+                        color: "#a5b4fc",
+                        fontSize: "0.82rem",
+                        fontWeight: 600,
+                        cursor: applyingCoupon || !couponInput.trim() ? "not-allowed" : "pointer",
+                      }}
+                    >
+                      {applyingCoupon ? "…" : "Apply"}
+                    </button>
+                  )}
+                </div>
+                {couponError && <div style={{ color: "#fca5a5", fontSize: "0.78rem", marginTop: 6 }}>{couponError}</div>}
+                {appliedCoupon && <div style={{ color: "#86efac", fontSize: "0.78rem", marginTop: 6 }}>Coupon {appliedCoupon.code} applied!</div>}
+              </div>
+            )}
 
             <button
               onClick={handlePrimary}
-              disabled={enrolling || access === null}
+              disabled={(isLoggedIn && access === null) || enrollmentStatus === "pending"}
               style={{
                 width: "100%",
                 padding: "1rem",
                 borderRadius: 14,
-                border: "none",
-                cursor: enrolling || access === null ? "wait" : "pointer",
-                opacity: enrolling || access === null ? 0.7 : 1,
-                background: "linear-gradient(135deg,#4f46e5,#7c3aed)",
-                color: "white",
+                border: enrollmentStatus === "pending" ? "1px solid rgba(245,158,11,0.4)" : "none",
+                cursor: (isLoggedIn && access === null) ? "wait" : enrollmentStatus === "pending" ? "default" : "pointer",
+                opacity: (isLoggedIn && access === null) ? 0.7 : 1,
+                background: enrollmentStatus === "pending"
+                  ? "rgba(245,158,11,0.18)"
+                  : "linear-gradient(135deg,#4f46e5,#7c3aed)",
+                color: enrollmentStatus === "pending" ? "#fcd34d" : "white",
                 fontWeight: 700,
                 marginBottom: "1.5rem",
               }}
             >
-              {enrolling ? "Processing…" : access === null ? "Checking…" : access ? "Start Learning" : "Enroll Now"}
+              {!isLoggedIn
+                ? "Login to Enroll"
+                : access === null
+                  ? "Checking…"
+                  : access
+                    ? (isAdmin ? "Preview Course" : "Start Learning")
+                    : enrollmentStatus === "pending"
+                      ? "Pending Admin Verification"
+                      : "Enroll Now"}
             </button>
 
             <div
@@ -570,7 +748,70 @@ export default function CoursePage() {
         </div>
       </section>
 
-      {paidOpen && <PaymentSuccess title={course.title} onContinue={handleContinue} />}
+      {dbDetail && (dbDetail.instructor || dbDetail.outline?.some((l) => l.isFreePreview)) && (
+        <section style={{ maxWidth: 1100, margin: "0 auto", padding: "0 1.5rem 3rem", display: "grid", gap: "1.5rem" }}>
+          <InstructorCard instructor={dbDetail.instructor} />
+          {dbDetail.outline?.some((l) => l.isFreePreview) && (
+            <div style={{ background: "rgba(255,255,255,0.035)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 16, padding: "1.25rem" }}>
+              <h3 style={{ margin: "0 0 0.75rem", fontSize: "1.05rem" }}>Free preview lessons</h3>
+              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+                {dbDetail.outline.filter((l) => l.isFreePreview).map((l) => (
+                  <li key={l.id}>
+                    <button
+                      type="button"
+                      onClick={() => playFreePreview(l)}
+                      style={{ width: "100%", textAlign: "left", padding: "0.7rem 0.9rem", borderRadius: 10, border: "1px solid rgba(255,255,255,0.08)", background: "transparent", color: "#f1f0ff", cursor: "pointer", display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}
+                    >
+                      <span>{l.title}</span>
+                      <span style={{ color: "#818cf8", fontSize: "0.85rem" }}>{l.section}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {previewError && <p style={{ color: "#fca5a5", marginTop: 10 }}>{previewError}</p>}
+              {preview && (
+                <div style={{ marginTop: "1rem" }}>
+                  <div style={{ marginBottom: 6, color: "#c4c1da" }}>{preview.title}</div>
+                  {preview.videoUrl ? (
+                    <video key={preview.videoUrl} controls preload="metadata" src={fileUrl(preview.videoUrl)} style={{ width: "100%", borderRadius: 12, background: "#000" }} />
+                  ) : (
+                    <p style={{ color: "#8b87a8" }}>This preview has no video yet.</p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {paidOpen && (
+        <PaymentSuccess
+          title={course.title}
+          pending={enrollmentStatus === "pending" && !access}
+          onContinue={handleContinue}
+        />
+      )}
+
+      {loginOpen && (
+        <LoginModal
+          initialMode="login"
+          onClose={() => {
+            setLoginOpen(false);
+            if (localStorage.getItem("token") && course) {
+              setAccess(null);
+              getCourseAccessBySlug(course.slug)
+                .then((r) => {
+                  setAccess(r.hasAccess);
+                  setEnrollmentStatus(r.enrollmentStatus || null);
+                })
+                .catch(() => {
+                  setAccess(false);
+                  setEnrollmentStatus(null);
+                });
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,28 +1,129 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
 import { T, Avatar } from "./ui";
-import { adminLogout, getStoredAdmin } from "../../services/adminAuthService";
+import { adminLogout, adminLogoutBeacon, getStoredAdmin } from "../../services/adminAuthService";
+import { USER_UPDATED_EVENT, fileUrl } from "../../utils/session";
 import NotificationBell from "../../components/NotificationBell";
 
+const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+
 const NAV = [
-  { to: "anmol", label: "Dashboard", icon: "📊", end: true },
+  { to: "/anmol", label: "Dashboard", icon: "📊", end: true },
   { to: "/anmol/users", label: "Users", icon: "👥" },
   { to: "/anmol/instructors", label: "Instructors", icon: "🧑‍🏫" },
   { to: "/anmol/courses", label: "Courses", icon: "📚" },
+  { to: "/anmol/payment-requests", label: "Payment Requests", icon: "💳" },
   { to: "/anmol/enrollments", label: "Enrollments", icon: "🧾" },
-  { to: "/anmol/settings", label: "Settings", icon: "⚙️" },
+  { to: "/anmol/course-review", label: "Course review", icon: "🛡️" },
+  { to: "/anmol/review-queue", label: "Review queue", icon: "🗂️" },
+  { to: "/anmol/coupons", label: "Coupons", icon: "🏷️" },
+  { to: "/anmol/refunds", label: "Refunds", icon: "↩️" },
+  { to: "/anmol/support", label: "Support", icon: "🎧" },
+  { to: "/anmol/announcements", label: "Announcements", icon: "📢" },
+  { to: "/anmol/revenue", label: "Revenue", icon: "💹" },
+  { to: "/anmol/reports", label: "Reports", icon: "📈" },
+  { to: "/anmol/audit-logs", label: "Audit logs", icon: "🧾" },
+  { to: "/anmol/notes", label: "My Notepad", icon: "📝" },
+  { to: "/anmol/settings", label: "Profile & Settings", icon: "⚙️" },
 ];
 
 export default function AdminLayout() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const admin = getStoredAdmin();
+  const [admin, setAdmin] = useState(getStoredAdmin);
   const adminName = admin ? `${admin.firstname || ""} ${admin.lastname || ""}`.trim() || "Admin" : "Admin";
 
-  const signOut = async () => {
+  useEffect(() => {
+    const sync = () => setAdmin(getStoredAdmin());
+    window.addEventListener(USER_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(USER_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const signOut = useCallback(async () => {
+    try {
+      const ch = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("eduverse_admin_tabs") : null;
+      ch?.postMessage({ type: "LOGOUT" });
+      ch?.close();
+    } catch {
+      // ignore
+    }
     await adminLogout();
     navigate("/anmol/login", { replace: true });
-  };
+  }, [navigate]);
+
+  // Automatic admin logout on tab/window close (when last admin tab closes), multi-tab sync, and inactivity timeout
+  useEffect(() => {
+    const TAB_COUNT_KEY = "eduverse_admin_tab_count";
+    const tabId = Math.random().toString(36).slice(2);
+    const ch = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("eduverse_admin_tabs") : null;
+
+    const bumpTabs = (delta) => {
+      const current = Math.max(0, Number(localStorage.getItem(TAB_COUNT_KEY) || "0"));
+      const next = Math.max(0, current + delta);
+      localStorage.setItem(TAB_COUNT_KEY, String(next));
+      return next;
+    };
+    bumpTabs(1);
+
+    let lastActive = Date.now();
+    const touch = () => {
+      lastActive = Date.now();
+      localStorage.setItem("eduverse_admin_last_active", String(lastActive));
+    };
+    touch();
+
+    const events = ["mousemove", "keydown", "click", "scroll"];
+    events.forEach((ev) => window.addEventListener(ev, touch, { passive: true }));
+
+    const idleTimer = setInterval(() => {
+      if (Date.now() - lastActive >= INACTIVITY_TIMEOUT_MS) {
+        signOut();
+      }
+    }, 30000);
+
+    const onStorage = (e) => {
+      if (e.key === "token" && !e.newValue) {
+        navigate("/anmol/login", { replace: true });
+      }
+    };
+    window.addEventListener("storage", onStorage);
+
+    if (ch) {
+      ch.onmessage = (e) => {
+        if (e.data?.type === "LOGOUT" && e.data?.sender !== tabId) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+          navigate("/anmol/login", { replace: true });
+        }
+      };
+    }
+
+    let closedHandled = false;
+    const onTabClose = () => {
+      if (closedHandled) return;
+      closedHandled = true;
+      const remaining = bumpTabs(-1);
+      if (remaining <= 0) {
+        adminLogoutBeacon();
+      }
+    };
+    window.addEventListener("pagehide", onTabClose);
+    window.addEventListener("beforeunload", onTabClose);
+
+    return () => {
+      clearInterval(idleTimer);
+      events.forEach((ev) => window.removeEventListener(ev, touch));
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pagehide", onTabClose);
+      window.removeEventListener("beforeunload", onTabClose);
+      ch?.close();
+      if (!closedHandled) bumpTabs(-1);
+    };
+  }, [navigate, signOut]);
 
   return (
     <div style={{ minHeight: "100vh", background: T.bg, color: T.text, fontFamily: "'DM Sans', sans-serif" }}>
@@ -122,13 +223,13 @@ export default function AdminLayout() {
 
           <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "1rem" }}>
             <NotificationBell />
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <Avatar name={adminName} size={38} />
+            <Link to="/anmol/settings" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }} title="Edit Admin Profile">
+              <Avatar name={adminName} size={38} src={admin?.avatar ? fileUrl(admin.avatar) : undefined} />
               <div className="adm-hide-sm" style={{ lineHeight: 1.25 }}>
                 <div style={{ fontSize: "0.85rem", fontWeight: 600 }}>{adminName}</div>
                 <div style={{ fontSize: "0.72rem", color: T.muted }}>{admin?.usermail || ""}</div>
               </div>
-            </div>
+            </Link>
           </div>
         </header>
 

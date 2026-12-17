@@ -6,35 +6,41 @@ export default function PreLoader({ onDone }) {
   const logoRef = useRef(null);
   const ringRef = useRef(null);
   const barRef  = useRef(null);
-  const preRef  = useRef(null); 
-``
+  const preRef  = useRef(null);
+
   useEffect(() => {
     // Entrance sequence
     const tl = gsap.timeline();
-    tl.from(logoRef.current, { opacity: 0, y: 20, duration: 0.6, ease: "power3.out" })
-      .from(ringRef.current, { opacity: 0, scale: 0.6, duration: 0.4, ease: "back.out(1.7)" }, "-=0.2")
-      .from(barRef.current,  { opacity: 0, scaleX: 0, duration: 0.3, transformOrigin: "left" }, "-=0.1");
+    tl.from(logoRef.current, { opacity: 0, y: 16, duration: 0.35, ease: "power3.out" })
+      .from(ringRef.current, { opacity: 0, scale: 0.7, duration: 0.25, ease: "back.out(1.7)" }, "-=0.15")
+      .from(barRef.current,  { opacity: 0, scaleX: 0, duration: 0.2, transformOrigin: "left" }, "-=0.1");
 
     // Progress fill
     const iv = setInterval(() => {
       setProgress((p) => {
         if (p >= 95) { clearInterval(iv); return 95; }
-        return Math.min(p + Math.random() * 20, 95);
+        return Math.min(p + 25, 95);
       });
-    }, 200);
+    }, 100);
 
-    // Exit
+    // Exit quickly so the app stays snappy
+    let fadeTimer;
     const t = setTimeout(() => {
       setProgress(100);
-      setTimeout(() => {
+      fadeTimer = setTimeout(() => {
         gsap.to(preRef.current, {
-          opacity: 0, y: -20, duration: 0.5, ease: "power2.in",
+          opacity: 0, y: -16, duration: 0.3, ease: "power2.in",
           onComplete: onDone,
         });
-      }, 400);
-    }, 1800);
+      }, 150);
+    }, 550);
 
-    return () => { clearInterval(iv); clearTimeout(t); };
+    return () => {
+      clearInterval(iv);
+      clearTimeout(t);
+      if (fadeTimer) clearTimeout(fadeTimer);
+      tl.kill();
+    };
   }, [onDone]);
 
   return (

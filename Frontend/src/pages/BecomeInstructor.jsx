@@ -87,7 +87,8 @@ export default function BecomeInstructor() {
   function validate() {
     if (!form.firstname.trim() || !form.lastname.trim()) return "Enter your first and last name.";
     if (!/^\S+@\S+\.\S+$/.test(form.usermail.trim())) return "Enter a valid email address.";
-    if (form.password.length < 5) return "Password must be at least 5 characters.";
+    if (form.password.length < 8) return "Password must be at least 8 characters.";
+    if (!/[A-Za-z]/.test(form.password) || !/\d/.test(form.password)) return "Password must contain at least one letter and one number.";
     if (form.password !== form.confirmPassword) return "Passwords do not match.";
     if (!emailToken) return "Verify your email address first.";
     if (!form.expertise.trim()) return "Tell us what you teach.";

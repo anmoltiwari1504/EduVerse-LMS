@@ -1,12 +1,20 @@
-node_modules/
+# secrets: never commit real values
 .env
 .env.*
 !.env.example
+
+# dependencies and build output
+node_modules/
 dist/
 build/
-.vercel/
-.DS_Store
-coverage/
 
-Backend/testMail.js
-Frontend/src/ccc
+# runtime files
+uploads/
+private-uploads/
+*.log
+npm-debug.log*
+
+# editor and OS files
+.DS_Store
+.vscode/
+.idea/

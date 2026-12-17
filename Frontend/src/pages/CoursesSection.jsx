@@ -32,7 +32,10 @@ export default function CoursesSection() {
         setCourses(list.slice(0, 6));
       })
       .catch(() => setCourses(COURSES.slice(0, 6)))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setLoading(false);
+        requestAnimationFrame(() => ScrollTrigger.refresh());
+      });
   }, []);
 
   return (

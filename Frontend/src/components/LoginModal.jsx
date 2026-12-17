@@ -5,6 +5,8 @@ import { registerUser } from "../services/authService";
 import { loginUser } from "../services/authService";
 import { toast } from "react-toastify";
 import EmailCodeVerify from "./EmailCodeVerify";
+import GoogleAuthButton from "./GoogleAuthButton";
+import { USER_UPDATED_EVENT } from "../utils/session";
 
 function getStrength(pw) {
   if (!pw) return { level: 0, label: "", color: "" };
@@ -43,15 +45,24 @@ export default function LoginModal({ onClose, initialMode }) {
     setMode(initialMode);
   }, [initialMode]);
 
-  // the register form grows when the verification step or an error appears; keep the wrapper in step
+  // Keep wrapper height synced whenever login/register panel height changes (e.g. EmailCodeVerify expands)
   useEffect(() => {
-    if (!registerRef.current || !wrapperRef.current) return;
-    gsap.to(wrapperRef.current, {
-      height: registerRef.current.offsetHeight,
-      duration: 0.3,
-      ease: "power2.out",
-    });
-  }, [emailToken, registerError, confirmPassword, registerData.usermail]);
+    const activePanel = mode === "register" ? registerRef.current : loginRef.current;
+    if (!activePanel || !wrapperRef.current) return;
+    const updateHeight = () => {
+      if (!wrapperRef.current) return;
+      gsap.to(wrapperRef.current, {
+        height: activePanel.offsetHeight,
+        duration: 0.25,
+        ease: "power2.out",
+      });
+    };
+    updateHeight();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(activePanel);
+    return () => ro.disconnect();
+  }, [mode, emailToken, registerError, confirmPassword, registerData.usermail]);
 
   const handleRegister = async () => {
     setRegisterError("");
@@ -76,6 +87,7 @@ export default function LoginModal({ onClose, initialMode }) {
 
       localStorage.setItem("token", data.accessToken);
       localStorage.setItem("user", JSON.stringify(data.visiter));
+      window.dispatchEvent(new Event(USER_UPDATED_EVENT));
 
       handleCloseFunc();
     } catch (err) {
@@ -90,12 +102,26 @@ export default function LoginModal({ onClose, initialMode }) {
     });
   };
 
+  const handleGoogleSuccess = (data) => {
+    if (data?.pendingApproval) {
+      toast.info(data.message || "Application submitted for admin approval.");
+      handleCloseFunc();
+      return;
+    }
+    localStorage.setItem("token", data.accessToken);
+    localStorage.setItem("user", JSON.stringify(data.visiter));
+    window.dispatchEvent(new Event(USER_UPDATED_EVENT));
+    toast.success(data.message || "Signed in with Google");
+    handleCloseFunc();
+  };
+
   const handleLogin = async () => {
     try {
       const data = await loginUser(loginData);
       console.log(data);
       localStorage.setItem("token", data.accessToken);
       localStorage.setItem("user", JSON.stringify(data.visiter));
+      window.dispatchEvent(new Event(USER_UPDATED_EVENT));
 
       toast.success(data.message || "Login Successful");
 
@@ -247,6 +273,8 @@ export default function LoginModal({ onClose, initialMode }) {
         style={{
           width: "100%",
           maxWidth: 420,
+          maxHeight: "90vh",
+          overflowY: "auto",
           background: "rgba(18,18,32,0.85)",
           backdropFilter: "blur(24px)",
           WebkitBackdropFilter: "blur(24px)",
@@ -463,36 +491,7 @@ export default function LoginModal({ onClose, initialMode }) {
               />
             </div>
 
-            <button
-              style={{
-                width: "100%",
-                padding: "10px",
-                borderRadius: 10,
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                color: "#8b87a8",
-                fontFamily: "inherit",
-                fontSize: "0.85rem",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 8,
-              }}
-            >
-              <span
-                style={{
-                  width: 16,
-                  height: 16,
-                  borderRadius: "50%",
-                  background:
-                    "linear-gradient(135deg,#4285f4,#ea4335,#fbbc04,#34a853)",
-                  flexShrink: 0,
-                  display: "inline-block",
-                }}
-              />
-              Continue with Google
-            </button>
+            <GoogleAuthButton label="Continue with Google" onSuccess={handleGoogleSuccess} />
 
             <p
               style={{
@@ -570,8 +569,9 @@ export default function LoginModal({ onClose, initialMode }) {
             <input
               name="usermail"
               style={inp}
-              type="usermail"
+              type="email"
               placeholder="usermail address"
+              value={registerData.usermail}
               onChange={handleRegisterChange}
             />
 
@@ -647,6 +647,13 @@ export default function LoginModal({ onClose, initialMode }) {
             >
               Create Account →
             </button>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "14px 0" }}>
+              <span style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.07)" }} />
+              <span style={{ color: "#3e3b56", fontSize: "0.75rem" }}>or sign up with</span>
+              <span style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.07)" }} />
+            </div>
+            <GoogleAuthButton label="Sign up with Google" onSuccess={handleGoogleSuccess} />
 
             <p style={{ textAlign: "center", marginTop: 16 }}>
               Already have an account?{" "}

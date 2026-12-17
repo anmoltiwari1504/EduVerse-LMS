@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Card, PageHeader, StatCard, Btn, Badge, UserCell, T } from "./ui";
+import { Card, PageHeader, StatCard, Btn, Badge, UserCell, T, money, fmtDate } from "./ui";
 import { toast } from "react-toastify";
 import API from "../../services/api";
 
@@ -147,6 +147,46 @@ export default function Dashboard() {
           : stats.map((st) => <StatCard key={st.label} {...st} />)
         }
       </div>
+
+      {/* Operations */}
+      {!loading && data?.operations && (() => {
+        const o = data.operations;
+        const items = [
+          { label: "Courses suspended", value: o.moderation.suspended, to: "/anmol/course-review" },
+          { label: "Drafts awaiting publish", value: o.moderation.drafts, to: "/anmol/courses" },
+          { label: "Open tickets", value: o.tickets.open + o.tickets.inProgress + o.tickets.waitingUser, to: "/anmol/support" },
+          { label: "Urgent open tickets", value: o.tickets.urgentOpen, to: "/anmol/support" },
+          { label: "Unassigned tickets", value: o.tickets.unassignedOpen, to: "/anmol/support" },
+          { label: "Refunds to decide", value: o.refunds.requested, to: "/anmol/refunds", sub: money(o.refunds.requestedAmount) },
+          { label: "Approved, not settled", value: o.refunds.approved - o.refunds.settlementRecorded, to: "/anmol/refunds" },
+          { label: "Live announcements", value: o.announcements.live, to: "/anmol/announcements", sub: `${o.announcements.scheduled} scheduled` },
+        ];
+        return (
+          <Card style={{ marginBottom: "1rem" }}>
+            <div style={{ fontWeight: 700, color: T.text, marginBottom: "0.9rem" }}>Operations</div>
+            <div className="adm-grid-4">
+              {items.map((it) => (
+                <Link key={it.label} to={it.to} style={{ textDecoration: "none", color: "inherit" }}>
+                  <div style={{ padding: "0.9rem", borderRadius: 12, background: T.card, border: `1px solid ${T.border}` }}>
+                    <div style={{ fontSize: "1.4rem", fontWeight: 700, color: T.text }}>{it.value}</div>
+                    <div style={{ fontSize: "0.78rem", color: T.muted }}>{it.label}</div>
+                    {it.sub && <div style={{ fontSize: "0.72rem", color: T.muted, marginTop: 2 }}>{it.sub}</div>}
+                  </div>
+                </Link>
+              ))}
+            </div>
+            {o.recentActivity?.length > 0 && (
+              <div style={{ marginTop: "1rem", display: "grid", gap: 6 }}>
+                {o.recentActivity.map((a) => (
+                  <div key={a.id} style={{ fontSize: "0.82rem", color: T.muted }}>
+                    <span style={{ color: T.text }}>{a.actor || "System"}</span> · {a.summary || a.action} · {fmtDate(a.createdAt)}
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        );
+      })()}
 
       <div className="adm-grid-2" style={{ marginBottom: "1rem" }}>
         {/* Revenue Chart */}

@@ -5,6 +5,29 @@ const AppError = require("../utils/AppError");
 const { logActivity } = require("../utils/activity");
 const { studentCounts, lectureCounts } = require("../services/course.service");
 const { assertId, isObjectId, escapeRegex, parsePagination, pageMeta } = require("../utils/helpers");
+const Visiter = require("../models/Visiter.model");
+const { lectureVideoUrl } = require("../utils/mediaToken");
+
+// never send the stored video filename to clients; send the playable URL instead
+const publicLecture = (l) => {
+  const { videoFile, ...rest } = l;
+  return { ...rest, videoUrl: lectureVideoUrl({ _id: l._id, videoFile, videoUrl: l.videoUrl }) };
+};
+
+// public instructor card for course detail pages (approved instructors only, no contact details)
+const instructorCard = async (course) => {
+  if (!course.instructorId) return null;
+  const u = await Visiter.findOne({ _id: course.instructorId, role: "instructor", status: "active" })
+    .select("firstname lastname avatar expertise bio socialLinks").lean();
+  if (!u) return null;
+  return {
+    name: `${u.firstname || ""} ${u.lastname || ""}`.trim(),
+    avatar: u.avatar || "",
+    expertise: u.expertise || "",
+    bio: u.bio || "",
+    socialLinks: u.socialLinks || {},
+  };
+};
 
 const SORTS = {
   newest: { createdAt: -1 },
@@ -75,16 +98,20 @@ exports.getCategories = async (req, res, next) => {
 exports.getCourse = async (req, res, next) => {
   try {
     const course = await findPublicCourse(req.params.idOrSlug, req.user);
-    const [students, lectures, enrolled] = await Promise.all([
+    const [students, lectures, enrolled, instructor] = await Promise.all([
       studentCounts([course._id]),
-      Lecture.find({ courseId: course._id }).sort({ lectureOrder: 1, createdAt: 1 }).select("title lectureOrder").lean(),
+      Lecture.find({ courseId: course._id }).sort({ lectureOrder: 1, createdAt: 1 }).select("title lectureOrder section isFreePreview").lean(),
       hasAccess(req.user, course._id),
+      instructorCard(course),
     ]);
 
     res.status(200).json({
       success: true,
       course: { ...course.toObject(), students: students.get(String(course._id)) || 0, lessons: lectures.length },
-      outline: lectures.map((l) => ({ id: l._id, title: l.title, order: l.lectureOrder })),
+      outline: lectures.map((l) => ({
+        id: l._id, title: l.title, order: l.lectureOrder, section: l.section || "General", isFreePreview: !!l.isFreePreview,
+      })),
+      instructor,
       enrolled,
     });
   } catch (error) {
@@ -135,7 +162,15 @@ exports.enroll = async (req, res, next) => {
 exports.getCourseAccess = async (req, res, next) => {
   try {
     assertId(req.params.courseId, "course id");
-    res.status(200).json({ success: true, hasAccess: await hasAccess(req.user, req.params.courseId) });
+    const access = await hasAccess(req.user, req.params.courseId);
+    let status = null;
+    if (req.user && req.user.role !== "admin") {
+      const enr = await EnrolledUser.findOne({ userId: req.user._id, courseId: req.params.courseId }).select("status").lean();
+      status = enr?.status || null;
+    } else if (req.user?.role === "admin") {
+      status = "active";
+    }
+    res.status(200).json({ success: true, hasAccess: access, status });
   } catch (error) {
     next(error);
   }
@@ -147,8 +182,25 @@ exports.getCourseLectures = async (req, res, next) => {
     if (!(await hasAccess(req.user, req.params.courseId))) {
       throw new AppError("You are not enrolled in this course", 403);
     }
-    const lectures = await Lecture.find({ courseId: req.params.courseId }).sort({ lectureOrder: 1, createdAt: 1 });
-    res.status(200).json({ success: true, count: lectures.length, lectures });
+    const lectures = await Lecture.find({ courseId: req.params.courseId }).sort({ lectureOrder: 1, createdAt: 1 }).lean();
+    res.status(200).json({ success: true, count: lectures.length, lectures: lectures.map(publicLecture) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /course/:courseId/lectures/:lectureId/preview  (public)
+// Only lectures marked as free previews, and only for published courses. Everything else needs enrollment.
+exports.getFreePreview = async (req, res, next) => {
+  try {
+    assertId(req.params.courseId, "course id");
+    assertId(req.params.lectureId, "lecture id");
+    const course = await Course.exists({ _id: req.params.courseId, isPublished: true });
+    if (!course) throw new AppError("Course not found", 404);
+    const lecture = await Lecture.findOne({ _id: req.params.lectureId, courseId: req.params.courseId }).lean();
+    if (!lecture) throw new AppError("Lecture not found", 404);
+    if (!lecture.isFreePreview) throw new AppError("This lecture is not a free preview. Enroll to watch it.", 403);
+    res.status(200).json({ success: true, lecture: { id: lecture._id, title: lecture.title }, videoUrl: lectureVideoUrl(lecture) });
   } catch (error) {
     next(error);
   }

@@ -7,7 +7,7 @@ export const stats = [
 ];
 
 export const users = [
-  { id: 1, name: "Aman Verma", email: "aman@mail.com", role: "student", college: "IIT Delhi", city: "Delhi", status: "active", joined: "12 Aug 2026" },
+  { id: 1, name: "Anmol tiwari", email: "anmol@mail.com", role: "student", college: "IIT Indore", city: "indore", status: "active", joined: "12 Aug 2026" },
   { id: 2, name: "Bhavesh Joshi", email: "bhavesh@mail.com", role: "student", college: "NIT Jaipur", city: "Jaipur", status: "active", joined: "03 Sep 2026" },
   { id: 3, name: "Riya Sharma", email: "riya@mail.com", role: "student", college: "DU", city: "Delhi", status: "blocked", joined: "21 Jul 2026" },
   { id: 4, name: "Kunal Mehta", email: "kunal@mail.com", role: "instructor", college: "BITS Pilani", city: "Pilani", status: "pending", joined: "28 Sep 2026" },

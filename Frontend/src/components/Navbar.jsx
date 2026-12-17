@@ -4,6 +4,7 @@ import LoginModal from "../components/LoginModal";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import API from "../services/api";
 import { USER_UPDATED_EVENT, fileUrl } from "../utils/session";
 
 // Links shown in the profile menu, by account role.
@@ -23,11 +24,20 @@ function getMenuLinks(role) {
   return [];
 }
 
+function readStoredUser() {
+  try {
+    const raw = localStorage.getItem("user");
+    if (!raw || raw === "undefined" || raw === "null") return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
 export default function Navbar({ visible }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(readStoredUser);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
   const [authMode, setAuthMode] = useState("login");
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -37,28 +47,13 @@ export default function Navbar({ visible }) {
   const menuLinks = getMenuLinks(user?.role);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-
-    if (storedUser) {
-      if (storedUser == undefined){
-        return;
-      }
-      setUser(JSON.parse(storedUser));
-    }
-  }, [showAuthModal]);
-
-  // re-read the user whenever it is saved (profile page), so the name/photo update straight away
-  useEffect(() => {
-    const sync = () => {
-      try {
-        const raw = localStorage.getItem("user");
-        setUser(raw ? JSON.parse(raw) : null);
-      } catch {
-        setUser(null);
-      }
-    };
+    const sync = () => setUser(readStoredUser());
     window.addEventListener(USER_UPDATED_EVENT, sync);
-    return () => window.removeEventListener(USER_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(USER_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   useEffect(() => {
@@ -79,7 +74,7 @@ export default function Navbar({ visible }) {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -115,6 +110,7 @@ export default function Navbar({ visible }) {
   }
 
   function handleLogout() {
+    API.post("/auth/logout").catch(() => {});
     // Remove auth data
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -373,6 +369,7 @@ export default function Navbar({ visible }) {
           className="hamburger-btn"
           onClick={() => setMobileOpen(true)}
           style={{
+            visibility: mobileOpen ? "hidden" : "visible",
             display: "none",
             flexDirection: "column",
             gap: 5,
@@ -410,19 +407,30 @@ export default function Navbar({ visible }) {
             backdropFilter: "blur(20px)",
           }}
         >
-          <span
+          <button
+            type="button"
+            aria-label="Close menu"
             onClick={() => setMobileOpen(false)}
             style={{
               position: "absolute",
-              top: "1.5rem",
-              right: "1.5rem",
-              fontSize: "1.5rem",
-              cursor: "pointer",
+              top: "0.6rem",
+              right: "0.6rem",
+              width: 44,
+              height: 44,
+              zIndex: 101,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "transparent",
+              border: "none",
               color: "#8b87a8",
+              fontSize: "1.5rem",
+              lineHeight: 1,
+              cursor: "pointer",
             }}
           >
             ✕
-          </span>
+          </button>
           {user && menuLinks.map((link) => (
             <Link
               key={link.to}
@@ -483,7 +491,10 @@ export default function Navbar({ visible }) {
 
       {showAuthModal && (
         <LoginModal
-          onClose={() => setShowAuthModal(false)}
+          onClose={() => {
+            setShowAuthModal(false);
+            setUser(readStoredUser());
+          }}
           initialMode={authMode} // 🔥 KEY PART
         />
       )}

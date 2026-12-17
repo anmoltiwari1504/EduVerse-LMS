@@ -18,10 +18,16 @@ function loadRazorpayScript() {
   });
 }
 
-export const initiatePayment = async (courseId, onSuccess, onFailure) => {
+export const applyCouponCode = (courseId, code) =>
+  API.post("/payment/apply-coupon", { courseId, code }).then((r) => r.data);
+
+export const initiatePayment = async (courseId, onSuccess, onFailure, couponCode) => {
   try {
     // 1. Create order on backend
-    const { data } = await API.post("/payment/order", { courseId });
+    const { data } = await API.post("/payment/order", {
+      courseId,
+      ...(couponCode ? { couponCode } : {}),
+    });
 
     // testing mode on the server: already enrolled, no checkout needed
     if (data.free) {
@@ -38,15 +44,7 @@ export const initiatePayment = async (courseId, onSuccess, onFailure) => {
       return;
     }
 
-    const storedUser = (() => {
-      try {
-        return JSON.parse(localStorage.getItem("user") || "{}");
-      } catch {
-        return {};
-      }
-    })();
-
-    // 3. Open Razorpay checkout
+    // 3. Open Razorpay checkout (do not prefill or remember customer phone/email)
     const options = {
       key,
       amount,
@@ -54,6 +52,7 @@ export const initiatePayment = async (courseId, onSuccess, onFailure) => {
       name: "EduVerse",
       description: courseName || "Course Enrollment",
       order_id: orderId,
+      remember_customer: false,
       handler: async (response) => {
         try {
           // 4. Verify payment on backend
@@ -72,14 +71,10 @@ export const initiatePayment = async (courseId, onSuccess, onFailure) => {
           if (onFailure) onFailure(new Error(errorMessage(err, "Payment verification failed.")));
         }
       },
-      prefill: {
-        name: storedUser.firstname ? `${storedUser.firstname} ${storedUser.lastname || ""}`.trim() : undefined,
-        email: storedUser.usermail || undefined,
-        contact: storedUser.userphone || undefined,
-      },
       theme: { color: "#4f46e5" },
       modal: {
         ondismiss: () => {
+          API.post("/payment/failed", { razorpay_order_id: orderId, reason: "Payment cancelled by user" }).catch(() => {});
           if (onFailure) onFailure(new Error("Payment cancelled by user."));
         },
       },
@@ -87,7 +82,9 @@ export const initiatePayment = async (courseId, onSuccess, onFailure) => {
 
     const rzp = new window.Razorpay(options);
     rzp.on("payment.failed", (resp) => {
-      if (onFailure) onFailure(new Error(resp?.error?.description || "Payment failed. Please try again."));
+      const desc = resp?.error?.description || "Payment failed. Please try again.";
+      API.post("/payment/failed", { razorpay_order_id: orderId, reason: desc }).catch(() => {});
+      if (onFailure) onFailure(new Error(desc));
     });
     rzp.open();
   } catch (err) {
@@ -113,11 +110,11 @@ export const findCourseIdBySlug = async (staticSlug) => {
 
 // Whether the logged-in student owns the course. Anonymous visitors get false.
 export const getCourseAccessBySlug = async (staticSlug) => {
-  if (!localStorage.getItem("token")) return { courseId: null, hasAccess: false };
+  if (!localStorage.getItem("token")) return { courseId: null, hasAccess: false, enrollmentStatus: null };
   const courseId = await findCourseIdBySlug(staticSlug);
-  if (!courseId) return { courseId: null, hasAccess: false };
+  if (!courseId) return { courseId: null, hasAccess: false, enrollmentStatus: null };
   const { data } = await API.get(`/course/${courseId}/access`);
-  return { courseId, hasAccess: !!data?.hasAccess };
+  return { courseId, hasAccess: !!data?.hasAccess, enrollmentStatus: data?.status || null };
 };
 
 export const getPaymentHistory = () =>

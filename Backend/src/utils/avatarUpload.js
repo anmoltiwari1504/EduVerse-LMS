@@ -35,10 +35,38 @@ const avatarUpload = (req, res, next) =>
     return next(err instanceof AppError ? err : new AppError(err.message || "Upload failed", 400));
   });
 
+// Magic-number checks: the first bytes of the file must match the image type it claims to be.
+const SIGNATURES = {
+  "image/jpeg": (b) => b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  "image/png": (b) => b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  "image/gif": (b) => b.length >= 6 && ["GIF87a", "GIF89a"].includes(b.subarray(0, 6).toString("ascii")),
+  "image/webp": (b) => b.length >= 12 && b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP",
+};
+
+// runs after avatarUpload; deletes the stored file and rejects it when the content is not really an image
+const verifyAvatarContent = async (req, res, next) => {
+  if (!req.file) return next();
+  const check = SIGNATURES[req.file.mimetype];
+  let head = Buffer.alloc(0);
+  try {
+    const handle = await fs.promises.open(req.file.path, "r");
+    const { buffer, bytesRead } = await handle.read(Buffer.alloc(16), 0, 16, 0);
+    await handle.close();
+    head = buffer.subarray(0, bytesRead);
+  } catch {
+    head = Buffer.alloc(0);
+  }
+  if (!check || !check(head)) {
+    fs.promises.unlink(req.file.path).catch(() => {});
+    return next(new AppError("The file is not a valid JPG, PNG, WEBP or GIF image", 400));
+  }
+  next();
+};
+
 const removeAvatarFile = (avatarUrl) => {
   if (!avatarUrl || !avatarUrl.startsWith("/uploads/avatars/")) return;
   const file = path.join(AVATAR_DIR, path.basename(avatarUrl));
   fs.promises.unlink(file).catch(() => {});
 };
 
-module.exports = { avatarUpload, removeAvatarFile, AVATAR_DIR };
+module.exports = { avatarUpload, verifyAvatarContent, removeAvatarFile, AVATAR_DIR, SIGNATURES, EXT_BY_TYPE };

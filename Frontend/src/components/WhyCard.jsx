@@ -45,7 +45,7 @@ export default function WhyCard({ icon, bg, title, desc, index = 0 }) {
         transition: "border-color 0.3s",
       }}
     >
-      <div ref={iconRef} style={{ width: 48, height: 48, borderRadius: 12, background: bg, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.25rem", fontSize: "1.4rem", display: "inline-flex" }}>
+      <div ref={iconRef} style={{ width: 48, height: 48, borderRadius: 12, background: bg, alignItems: "center", justifyContent: "center", marginBottom: "1.25rem", fontSize: "1.4rem", display: "inline-flex" }}>
         {icon}
       </div>
       <div style={{ fontWeight: 600, fontSize: "1rem", marginBottom: "0.5rem" }}>{title}</div>

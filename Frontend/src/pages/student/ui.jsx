@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const T = {
   bg: "#0a0a12",
   card: "rgba(255,255,255,0.035)",
@@ -244,7 +245,7 @@ export function Modal({ title, children, footer, onClose }) {
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.2rem" }}>
           <h3 style={{ fontSize: "1.15rem", fontWeight: 700 }}>{title}</h3>
-          <span onClick={onClose} style={{ cursor: "pointer", color: T.muted, fontSize: "1.2rem" }}>✕</span>
+          <button type="button" aria-label="Close" onClick={onClose} style={{ background: "transparent", border: "none", cursor: "pointer", color: T.muted, fontSize: "1.2rem", lineHeight: 1, padding: "0.5rem", margin: "-0.5rem -0.5rem -0.5rem 0" }}>✕</button>
         </div>
         {children}
         {footer && <div className="rs-st-modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: "1.4rem" }}>{footer}</div>}

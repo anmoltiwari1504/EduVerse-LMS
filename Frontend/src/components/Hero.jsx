@@ -42,7 +42,7 @@ export default function Hero() {
       <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 80% 60% at 50% 0%,rgba(79,70,229,0.15) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 80% 80%,rgba(124,58,237,0.1) 0%,transparent 60%)" }} />
 
       {orbs.map((orb, i) => (
-        <div key={i} style={{ position: "absolute", borderRadius: "50%", filter: "blur(80px)", animation: "float 8s ease-in-out infinite", animationDelay: orb.delay, width: orb.w, height: orb.h, background: orb.bg, top: orb.top, left: orb.left, bottom: orb.bottom, right: orb.right }} />
+        <div key={i} style={{ position: "absolute", borderRadius: "50%", filter: "blur(80px)", willChange: "transform", transform: "translateZ(0)", pointerEvents: "none", animation: "float 8s ease-in-out infinite", animationDelay: orb.delay, width: orb.w, height: orb.h, background: orb.bg, top: orb.top, left: orb.left, bottom: orb.bottom, right: orb.right }} />
       ))}
 
       <div style={{ position: "relative", textAlign: "center", maxWidth: 860, width: "100%", zIndex: 2 }}>

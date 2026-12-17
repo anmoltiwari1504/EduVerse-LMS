@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { PageHeader, Card, Badge, Btn, Avatar, Toolbar, SearchInput, Select, T } from "./ui";
 import { toast } from "react-toastify";
 import API from "../../services/api";
-import { instructors as fallbackInstructors } from "./adminData";
 
 export default function Instructors() {
   const [instructorsList, setInstructorsList] = useState([]);
@@ -21,8 +20,8 @@ export default function Instructors() {
         setInstructorsList(res.data.instructors);
       }
     } catch (err) {
-      console.warn("Using local fallback instructors:", err.message);
-      setInstructorsList(fallbackInstructors);
+      toast.error(err?.response?.data?.message || "Could not load instructors");
+      setInstructorsList([]);
     } finally {
       setLoading(false);
     }

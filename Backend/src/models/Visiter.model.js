@@ -27,9 +27,21 @@ const visiterSchema = new mongoose.Schema(
         },
         password: {
             type: String,
-            required: true,
+            required: function () {
+                return this.authProvider !== "google";
+            },
             minlength: 5,
             select: false
+        },
+        authProvider: {
+            type: String,
+            enum: ["local", "google"],
+            default: "local"
+        },
+        googleId: {
+            type: String,
+            index: true,
+            sparse: true
         },
 
         // ---- access control ----
@@ -57,7 +69,15 @@ const visiterSchema = new mongoose.Schema(
         avatar: { type: String },
 
         // ---- instructor only ----
-        expertise: { type: String, trim: true }
+        expertise: { type: String, trim: true },
+        bio: { type: String, trim: true, maxlength: 1000 },
+        socialLinks: {
+            website: { type: String, trim: true, maxlength: 300 },
+            linkedin: { type: String, trim: true, maxlength: 300 },
+            github: { type: String, trim: true, maxlength: 300 },
+            youtube: { type: String, trim: true, maxlength: 300 },
+            twitter: { type: String, trim: true, maxlength: 300 }
+        }
     },
     { timestamps: true }
 )
@@ -77,12 +97,13 @@ visiterSchema.set("toJSON", {
 });
 
 visiterSchema.pre('save', async function (){
-    if (!this.isModified("password")) return;
+    if (!this.isModified("password") || !this.password) return;
 
     this.password = await bcrypt.hash(this.password, 10);
 })
 
 visiterSchema.methods.comparePassword = async function (enteredPass){
+    if (!this.password) return false;
     return await bcrypt.compare(enteredPass, this.password);
 };
 

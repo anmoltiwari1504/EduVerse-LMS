@@ -3,13 +3,20 @@ const mongoose = require("mongoose");
 const Razorpay = require("razorpay");
 
 const Course = require("../models/course.model.js");
+const Coupon = require("../models/coupon.model.js");
 const EnrolledUser = require("../models/enrolledUser.model.js");
+const PaymentTransaction = require("../models/paymentTransaction.model.js");
+const Visiter = require("../models/Visiter.model.js");
 const AppError = require("../utils/AppError.js");
 const asyncHandler = require("../middlewares/asyncHandler.js");
+const { logActivity } = require("../utils/activity.js");
+const { notifyUser } = require("../services/notification.service.js");
+const { normalizeCode, evaluateCoupon, round2 } = require("../services/coupon.service.js");
+const { sendMail } = require("../utils/mailer.js");
+const { buildPaymentReceivedEmail } = require("../utils/paymentEmails.js");
 
 const ACTIVE = ["active", "completed"];
 
-// Razorpay keys come only from the environment (never hard-coded)
 let razorpayClient = null;
 const getRazorpay = () => {
   const key_id = process.env.RAZORPAY_KEY_ID;
@@ -21,7 +28,6 @@ const getRazorpay = () => {
   return razorpayClient;
 };
 
-// Course by Mongo ID or slug; must be published for students to buy it
 const findPayableCourse = async (identifier) => {
   let course = null;
   if (identifier && mongoose.Types.ObjectId.isValid(identifier)) {
@@ -37,28 +43,84 @@ const findPayableCourse = async (identifier) => {
 };
 
 const priceOf = (course) => Number(course.price) || 0;
-const toPaise = (course) => Math.round(priceOf(course) * 100);
+const toPaise = (amount) => Math.round((Number(amount) || 0) * 100);
 
-// Testing shortcut: PAYMENT_TEST_FREE=true skips the real charge.
-// It works only with Razorpay TEST keys (rzp_test_...), so it can never run with live keys.
-const isTestFree = () =>
-  process.env.PAYMENT_TEST_FREE === "true" && /^rzp_test_/.test(process.env.RAZORPAY_KEY_ID || "");
+const resolveCouponPricing = async (course, rawCode) => {
+  const basePrice = round2(priceOf(course));
+  if (!rawCode || !String(rawCode).trim()) {
+    return { basePrice, discount: 0, finalPrice: basePrice, coupon: null };
+  }
+  const code = normalizeCode(rawCode);
+  const coupon = await Coupon.findOne({ code });
+  const result = evaluateCoupon(coupon, { price: basePrice, courseId: course._id });
+  if (!result.valid) {
+    throw new AppError(result.reason || "Invalid coupon code", 400);
+  }
+  return { basePrice, discount: result.discount, finalPrice: result.finalPrice, coupon };
+};
 
-// Creates the enrollment, or re-activates a cancelled/pending one. Returns { enrollment, created }.
-const activateEnrollment = async (userId, course, paid = {}) => {
+// Creates a pending enrollment awaiting admin verification. Returns { enrollment, created }.
+const createPendingEnrollment = async (user, course, paid = {}) => {
+  const userId = user._id;
   const existing = await EnrolledUser.findOne({ userId, courseId: course._id });
-  if (existing && ACTIVE.includes(existing.status)) {
+  if (existing && (ACTIVE.includes(existing.status) || existing.status === "pending")) {
     return { enrollment: existing, created: false };
   }
 
-  const data = { status: "active", amount: priceOf(course), lastAccessedAt: new Date(), ...paid };
+  const data = {
+    status: "pending",
+    approvalStatus: "PENDING_ADMIN_APPROVAL",
+    reviewedBy: undefined,
+    reviewedAt: undefined,
+    rejectionReason: undefined,
+    amount: paid.amount ?? priceOf(course),
+    lastAccessedAt: new Date(),
+    ...paid,
+  };
+
   try {
     const enrollment = existing
       ? await EnrolledUser.findByIdAndUpdate(existing._id, data, { new: true })
       : await EnrolledUser.create({ userId, courseId: course._id, ...data });
+
+    if (paid.couponCode) {
+      await Coupon.updateOne({ code: paid.couponCode }, { $inc: { usageCount: 1 } }).catch(() => {});
+    }
+
+    const studentName = `${user.firstname || ""} ${user.lastname || ""}`.trim() || user.usermail || "A student";
+    logActivity("enrollment_pending", `${studentName} purchased “${course.title}” (pending approval)`, "amber", userId);
+    notifyUser(userId, {
+      type: "enrollment_pending",
+      title: "Payment received — awaiting admin approval",
+      message: `Your payment for ${course.title} was received. You will get an email once an admin approves your enrollment.`,
+      link: `/course/${course.slug}`,
+    });
+
+    const admins = await Visiter.find({ role: "admin", status: "active" }).select("_id").lean();
+    for (const adm of admins) {
+      notifyUser(adm._id, {
+        type: "enrollment_pending",
+        title: "New payment request",
+        message: `${studentName} paid for “${course.title}”. Review and approve in Payment Requests.`,
+        link: "/anmol/payment-requests",
+      });
+    }
+
+    if (user.usermail) {
+      const mail = buildPaymentReceivedEmail({
+        studentName,
+        courseTitle: course.title,
+        amount: data.amount,
+        paymentId: paid.razorpayPaymentId,
+        orderId: paid.razorpayOrderId,
+      });
+      sendMail({ to: user.usermail, ...mail }).catch((err) => {
+        console.error("Payment received email failed:", err.message);
+      });
+    }
+
     return { enrollment, created: true };
   } catch (err) {
-    // two requests raced: the unique (userId, courseId) index rejected the second one
     if (err.code === 11000) {
       const winner = await EnrolledUser.findOne({ userId, courseId: course._id });
       return { enrollment: winner, created: false };
@@ -67,9 +129,26 @@ const activateEnrollment = async (userId, course, paid = {}) => {
   }
 };
 
+// POST /api/v1/payment/apply-coupon
+const applyCoupon = asyncHandler(async (req, res) => {
+  const { courseId, code } = req.body || {};
+  if (!courseId || !code) {
+    throw new AppError("courseId and coupon code are required", 400);
+  }
+  const course = await findPayableCourse(courseId);
+  const pricing = await resolveCouponPricing(course, code);
+  res.status(200).json({
+    success: true,
+    code: pricing.coupon.code,
+    price: pricing.basePrice,
+    discount: pricing.discount,
+    finalPrice: pricing.finalPrice,
+  });
+});
+
 // POST /api/v1/payment/order
 const createOrder = asyncHandler(async (req, res) => {
-  const { courseId } = req.body;
+  const { courseId, couponCode } = req.body || {};
   if (!courseId) {
     throw new AppError("courseId is required", 400);
   }
@@ -79,29 +158,52 @@ const createOrder = asyncHandler(async (req, res) => {
   const existing = await EnrolledUser.findOne({
     userId: req.user._id,
     courseId: course._id,
-    status: { $in: ACTIVE },
+    status: { $in: [...ACTIVE, "pending"] },
   });
   if (existing) {
-    throw new AppError("You are already enrolled in this course", 409);
+    throw new AppError(
+      existing.status === "pending"
+        ? "Your payment is already pending admin approval"
+        : "You are already enrolled in this course",
+      409
+    );
   }
 
-  // testing: enroll straight away, no Razorpay charge
-  if (isTestFree()) {
-    const { enrollment } = await activateEnrollment(req.user._id, course, { razorpayPaymentId: "test_free" });
+  const pricing = await resolveCouponPricing(course, couponCode);
+
+  if (pricing.finalPrice === 0) {
+    const { enrollment } = await createPendingEnrollment(req.user, course, {
+      amount: 0,
+      couponCode: pricing.coupon?.code,
+      discountAmount: pricing.discount,
+      razorpayPaymentId: "free_coupon_or_course",
+    });
+    await PaymentTransaction.create({
+      userId: req.user._id,
+      courseId: course._id,
+      enrollmentId: enrollment._id,
+      amount: 0,
+      currency: "INR",
+      couponCode: pricing.coupon?.code,
+      discountAmount: pricing.discount,
+      paymentStatus: "PAYMENT_VERIFIED",
+      approvalStatus: "PENDING_ADMIN_APPROVAL",
+      verifiedAt: new Date(),
+    });
     return res.status(201).json({
       success: true,
       free: true,
-      message: "Enrolled (test mode, no payment taken)",
+      pendingVerification: true,
+      message: "Payment successful! Your enrollment is awaiting admin approval.",
       enrollment,
     });
   }
 
-  const amount = toPaise(course);
+  const amount = toPaise(pricing.finalPrice);
   if (amount < 100) {
     throw new AppError("This course cannot be purchased online", 400);
   }
 
-  // notes are stored on the Razorpay order by the server, so verify can check them later
   const order = await getRazorpay().orders.create({
     amount,
     currency: "INR",
@@ -109,7 +211,21 @@ const createOrder = asyncHandler(async (req, res) => {
     notes: {
       courseId: String(course._id),
       userId: String(req.user._id),
+      couponCode: pricing.coupon?.code || "",
+      discountAmount: String(pricing.discount || 0),
     },
+  });
+
+  await PaymentTransaction.create({
+    userId: req.user._id,
+    courseId: course._id,
+    razorpayOrderId: order.id,
+    amount: pricing.finalPrice,
+    currency: order.currency || "INR",
+    couponCode: pricing.coupon?.code,
+    discountAmount: pricing.discount,
+    paymentStatus: "CREATED",
+    approvalStatus: "PENDING_ADMIN_APPROVAL",
   });
 
   res.status(200).json({
@@ -119,7 +235,7 @@ const createOrder = asyncHandler(async (req, res) => {
     currency: order.currency,
     courseId: course._id,
     courseName: course.title,
-    coursePrice: priceOf(course),
+    coursePrice: pricing.finalPrice,
     key: process.env.RAZORPAY_KEY_ID,
   });
 });
@@ -131,15 +247,28 @@ const verifyPayment = asyncHandler(async (req, res) => {
     razorpay_payment_id,
     razorpay_signature,
     courseId,
-  } = req.body;
+  } = req.body || {};
 
   if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !courseId) {
     throw new AppError("Missing required payment fields", 400);
   }
 
-  const rzp = getRazorpay(); // also makes sure the secret is configured
+  // Idempotency: if already verified, return immediately without duplicate emails/enrollments
+  const existingTx = await PaymentTransaction.findOne({ razorpayOrderId: razorpay_order_id, userId: req.user._id });
+  if (existingTx && existingTx.paymentStatus === "PAYMENT_VERIFIED") {
+    const existingEnr = await EnrolledUser.findById(existingTx.enrollmentId);
+    return res.status(200).json({
+      success: true,
+      pendingVerification: existingTx.approvalStatus === "PENDING_ADMIN_APPROVAL",
+      message: "Payment successful! Your enrollment is awaiting admin approval.",
+      transaction: existingTx,
+      enrollment: existingEnr,
+    });
+  }
 
-  // 1. signature must match this order + payment (constant-time compare)
+  const rzp = getRazorpay();
+
+  // 1. Verify HMAC signature
   const expected = crypto
     .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
     .update(`${razorpay_order_id}|${razorpay_payment_id}`)
@@ -149,42 +278,89 @@ const verifyPayment = asyncHandler(async (req, res) => {
     expected.length === given.length &&
     crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(given));
   if (!signatureOk) {
+    if (existingTx) {
+      existingTx.paymentStatus = "PAYMENT_FAILED";
+      existingTx.failureReason = "Invalid payment signature";
+      await existingTx.save().catch(() => {});
+    }
     throw new AppError("Payment verification failed", 400);
   }
 
   const course = await findPayableCourse(courseId);
-  const amount = toPaise(course);
 
-  // 2. the order must have been created for THIS course, by THIS student, at THIS price
+  // 2. Verify order belongs to this course + student + expected discounted amount
   const order = await rzp.orders.fetch(razorpay_order_id);
+  const couponCode = order.notes?.couponCode || "";
+  const discountAmount = Number(order.notes?.discountAmount) || 0;
+  const expectedAmount = toPaise(Math.max(0, priceOf(course) - discountAmount));
+
   if (
     order.notes?.courseId !== String(course._id) ||
     order.notes?.userId !== String(req.user._id) ||
-    order.amount !== amount
+    order.amount !== expectedAmount
   ) {
     throw new AppError("Payment does not match this course", 400);
   }
 
-  // 3. the money must actually be captured
+  // 3. Verify payment captured in Razorpay
   const payment = await rzp.payments.fetch(razorpay_payment_id);
-  if (payment.order_id !== razorpay_order_id || payment.amount !== amount || payment.status !== "captured") {
+  if (payment.order_id !== razorpay_order_id || payment.amount !== expectedAmount || payment.status !== "captured") {
+    if (existingTx) {
+      existingTx.paymentStatus = "PAYMENT_FAILED";
+      existingTx.failureReason = `Unexpected payment status: ${payment.status}`;
+      await existingTx.save().catch(() => {});
+    }
     throw new AppError("Payment is not completed", 400);
   }
 
-  // 4. idempotent: a repeated verify (retry / double click) never creates a second enrollment
-  const { enrollment, created } = await activateEnrollment(req.user._id, course, {
+  const finalAmount = round2(expectedAmount / 100);
+  const { enrollment } = await createPendingEnrollment(req.user, course, {
+    amount: finalAmount,
+    couponCode: couponCode || undefined,
+    discountAmount,
     razorpayOrderId: razorpay_order_id,
     razorpayPaymentId: razorpay_payment_id,
   });
-  if (!created) {
-    return res.status(200).json({ success: true, message: "Already enrolled in this course", enrollment });
-  }
+
+  const tx = await PaymentTransaction.findOneAndUpdate(
+    { razorpayOrderId: razorpay_order_id },
+    {
+      userId: req.user._id,
+      courseId: course._id,
+      enrollmentId: enrollment._id,
+      razorpayOrderId: razorpay_order_id,
+      razorpayPaymentId: razorpay_payment_id,
+      razorpaySignature: razorpay_signature,
+      amount: finalAmount,
+      currency: order.currency || "INR",
+      couponCode: couponCode || undefined,
+      discountAmount,
+      paymentStatus: "PAYMENT_VERIFIED",
+      approvalStatus: "PENDING_ADMIN_APPROVAL",
+      verifiedAt: new Date(),
+    },
+    { upsert: true, new: true }
+  );
 
   res.status(201).json({
     success: true,
-    message: "Enrollment successful",
+    pendingVerification: true,
+    message: "Payment successful! Your enrollment is awaiting admin approval.",
+    transaction: tx,
     enrollment,
   });
+});
+
+// POST /api/v1/payment/failed
+const markPaymentFailed = asyncHandler(async (req, res) => {
+  const { razorpay_order_id, reason } = req.body || {};
+  if (razorpay_order_id) {
+    await PaymentTransaction.updateOne(
+      { razorpayOrderId: razorpay_order_id, userId: req.user._id, paymentStatus: { $ne: "PAYMENT_VERIFIED" } },
+      { $set: { paymentStatus: "PAYMENT_FAILED", failureReason: String(reason || "Payment failed or cancelled").slice(0, 500) } }
+    );
+  }
+  res.status(200).json({ success: true, message: "Payment failure recorded" });
 });
 
 // GET /api/v1/payment/history
@@ -198,6 +374,7 @@ const getPaymentHistory = asyncHandler(async (req, res) => {
     enrollmentId: e._id,
     course: e.courseId,
     status: e.status,
+    approvalStatus: e.approvalStatus,
     amount: e.amount,
     razorpayOrderId: e.razorpayOrderId,
     razorpayPaymentId: e.razorpayPaymentId,
@@ -211,4 +388,4 @@ const getPaymentHistory = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { createOrder, verifyPayment, getPaymentHistory };
+module.exports = { createOrder, verifyPayment, markPaymentFailed, getPaymentHistory, applyCoupon };

@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { PageHeader, Toolbar, SearchInput, Select, Table, Badge, Btn, UserCell, Modal, Input, T } from "./ui";
 import { toast } from "react-toastify";
 import API from "../../services/api";
-import { users as fallbackUsers } from "./adminData";
 
 export default function Users() {
   const [usersList, setUsersList] = useState([]);
@@ -34,8 +33,8 @@ export default function Users() {
         setUsersList(res.data.users);
       }
     } catch (err) {
-      console.warn("Using local fallback users:", err.message);
-      setUsersList(fallbackUsers);
+      toast.error(err?.response?.data?.message || "Could not load users");
+      setUsersList([]);
     } finally {
       setLoading(false);
     }
@@ -108,9 +107,20 @@ export default function Users() {
     }
   };
 
-  const handleExportCSV = () => {
-    const token = localStorage.getItem("token");
-    window.open(`http://localhost:1234/api/v1/anmol/users/export?token=${token}`, "_blank");
+  const handleExportCSV = async () => {
+    try {
+      const res = await API.get("/anmol/users/export", { responseType: "blob" });
+      const url = window.URL.createObjectURL(res.data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "users.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to export users");
+    }
   };
 
   const rows = usersList.map((u) => {

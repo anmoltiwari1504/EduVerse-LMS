@@ -25,3 +25,14 @@ export const verifyEmailCode = async (usermail, code) => {
   const res = await API.post("/auth/email/verify-code", { usermail, code });
   return res.data;
 };
+
+// GOOGLE AUTH: login or register with Google ID token
+export const getGoogleConfig = async () => {
+  const res = await API.get("/auth/google/config");
+  return res.data;
+};
+
+export const googleAuth = async (credential, role) => {
+  const res = await API.post("/auth/google", { credential, role });
+  return res.data;
+};

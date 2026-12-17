@@ -12,11 +12,12 @@ const PIECES = Array.from({ length: 36 }, (_, i) => ({
 
 // Shown after a successful Razorpay payment (or a test-mode enrollment).
 // Plays a checkmark + confetti animation, then calls onContinue.
-export default function PaymentSuccess({ title, onContinue, autoContinueMs = 3200 }) {
+export default function PaymentSuccess({ title, onContinue, autoContinueMs = 3200, pending = false }) {
   useEffect(() => {
+    if (pending) return undefined;
     const t = setTimeout(onContinue, autoContinueMs);
     return () => clearTimeout(t);
-  }, [onContinue, autoContinueMs]);
+  }, [onContinue, autoContinueMs, pending]);
 
   return (
     <div
@@ -76,9 +77,19 @@ export default function PaymentSuccess({ title, onContinue, autoContinueMs = 320
         </svg>
 
         <div style={{ animation: "ps-fade .5s ease-out .9s both" }}>
-          <div style={{ fontSize: "1.5rem", fontWeight: 800, marginBottom: 6 }}>Payment successful!</div>
+          <div style={{ fontSize: "1.5rem", fontWeight: 800, marginBottom: 6 }}>
+            {pending ? "Payment received!" : "Payment successful!"}
+          </div>
           <div style={{ color: "#8b87a8", fontSize: "0.95rem", lineHeight: 1.6, marginBottom: "1.5rem" }}>
-            You're now enrolled in <span style={{ color: "#a5b4fc", fontWeight: 600 }}>{title}</span>.
+            {pending ? (
+              <>
+                Your payment for <span style={{ color: "#a5b4fc", fontWeight: 600 }}>{title}</span> is pending admin verification. You will receive an email once access is granted.
+              </>
+            ) : (
+              <>
+                You're now enrolled in <span style={{ color: "#a5b4fc", fontWeight: 600 }}>{title}</span>.
+              </>
+            )}
           </div>
           <button
             onClick={onContinue}
@@ -87,7 +98,7 @@ export default function PaymentSuccess({ title, onContinue, autoContinueMs = 320
               background: "linear-gradient(135deg,#4f46e5,#7c3aed)", color: "#fff", fontWeight: 700, fontSize: "0.98rem",
             }}
           >
-            Start learning →
+            {pending ? "Done" : "Start learning →"}
           </button>
         </div>
       </div>

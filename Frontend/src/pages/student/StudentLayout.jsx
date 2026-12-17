@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { fileUrl, readStoredUser, USER_UPDATED_EVENT } from "../../utils/session";
+import { fileUrl, readStoredUser, setStoredUser, USER_UPDATED_EVENT } from "../../utils/session";
 import { NavLink, Outlet, Link } from "react-router-dom";
+import API from "../../services/api";
 import { T, Avatar } from "./ui";
 import NotificationBell from "../../components/NotificationBell";
 
@@ -8,7 +9,10 @@ const NAV = [
   { to: "/student", label: "Dashboard", icon: "🏠", end: true },
   { to: "/student/courses", label: "My Courses", icon: "📚" },
   { to: "/student/assignments", label: "Assignments", icon: "📝" },
+  { to: "/student/exams", label: "Exams", icon: "🧪" },
   { to: "/student/certificates", label: "Certificates", icon: "🏅" },
+  { to: "/student/refunds", label: "Refunds", icon: "↩️" },
+  { to: "/student/support", label: "Support", icon: "🎧" },
   { to: "/student/profile", label: "Profile", icon: "👤" },
 ];
 
@@ -18,7 +22,20 @@ export default function StudentLayout() {
   useEffect(() => {
     const sync = () => setUser(readStoredUser());
     window.addEventListener(USER_UPDATED_EVENT, sync);
-    return () => window.removeEventListener(USER_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+
+    if (localStorage.getItem("token")) {
+      API.get("/auth/me")
+        .then((res) => {
+          if (res.data?.visiter) setStoredUser(res.data.visiter);
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      window.removeEventListener(USER_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
   const studentName = user.firstname ? `${user.firstname} ${user.lastname || ""}`.trim() : "Student";
   const studentEmail = user.usermail || "student@eduverse.com";
