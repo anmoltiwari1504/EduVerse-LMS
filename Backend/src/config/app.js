@@ -36,7 +36,7 @@ if (process.env.TRUST_PROXY) server.set("trust proxy", Number(process.env.TRUST_
 //   .filter(Boolean);
 
 
-<<<<<<< HEAD
+
 server.use(cors({
   origin: origins,
   credentials: true,
@@ -49,7 +49,7 @@ server.use(requestLogger);
 =======
 server.use(express.json());
 server.use(morgan("dev"));
->>>>>>> cca1939 (API Changes)
+
 
 server.use(express.json({ limit: "1mb" }));
 server.use(sanitizeRequest); // strips MongoDB operators from body and query
