@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 const cors = require("cors");
 const helmet = require("helmet");
+const morgan = require("morgan");
 const mongoose = require("mongoose");
 const morgan = require("morgan");
 const requestLogger = require("../middlewares/requestLogger.middleware.js");
@@ -23,7 +24,7 @@ const { errorHandler } = require("../middlewares/error.middleware.js");
 
 const server = express();
 server.use(cors({
-  origin: "https://edu-verse-lms-liard.vercel.app/  ",
+  origin: "https://edu-verse-lms-liard.vercel.app",
   credentials: true
 }));
 
@@ -36,7 +37,8 @@ if (process.env.TRUST_PROXY) server.set("trust proxy", Number(process.env.TRUST_
 //   .map((o) => o.trim())
 //   .filter(Boolean);
 
-
+server.use(express.json());
+server.use(morgan("dev"));
 
 
 server.use(express.json());
