@@ -1,70 +1,122 @@
+
 import axios from "axios";
 
+// Backend API URL
+const BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://eduverse-lms-1-55g1.onrender.com/api/v1";
 
-const BASE_URL = "https://eduverse-lms-1-55g1.onrender.com/api/v1"; // adjust if needed
-
-
+// Axios instance
 const API = axios.create({
   baseURL: BASE_URL,
-  withCredentials: true // VERY IMPORTANT (for cookies)
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
-// Optional: attach access token automatically
-API.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+// Attach access token automatically
+API.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
 
-// ---- silent token refresh -------------------------------------------------
-// Access tokens live 15 minutes. When the API answers 401 TOKEN_EXPIRED we call /auth/refresh once
-// (httpOnly cookie), store the new token and replay the original request.
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Refresh token handling
 let refreshing = null;
 
 const refreshAccessToken = () => {
   if (!refreshing) {
     refreshing = axios
-      .post(`${BASE_URL}/auth/refresh`, null, { withCredentials: true })
+      .post(
+        `${BASE_URL}/auth/refresh`,
+        null,
+        { withCredentials: true }
+      )
       .then((res) => {
-        localStorage.setItem("token", res.data.accessToken);
-        if (res.data.visiter) localStorage.setItem("user", JSON.stringify(res.data.visiter));
-        return res.data.accessToken;
+        const accessToken = res.data.accessToken;
+
+        if (!accessToken) {
+          throw new Error("Access token missing from refresh response");
+        }
+
+        localStorage.setItem("token", accessToken);
+
+        if (res.data.visiter) {
+          localStorage.setItem(
+            "user",
+            JSON.stringify(res.data.visiter)
+          );
+        }
+
+        return accessToken;
       })
       .finally(() => {
         refreshing = null;
       });
   }
+
   return refreshing;
 };
 
+// Response interceptor
 API.interceptors.response.use(
-  (res) => res,
+  (response) => response,
+
   async (error) => {
     const original = error.config;
-    const expired = error.response?.status === 401 && error.response?.data?.code === "TOKEN_EXPIRED";
 
-    // never try to refresh for the auth endpoints themselves
-    const isAuthCall = /\/(auth\/(refresh|login|register|logout)|anmol-auth\/)/.test(original?.url || "");
+    if (!original) {
+      return Promise.reject(error);
+    }
 
-    if (!expired || !original || original._retried || isAuthCall) {
+    const expired =
+      error.response?.status === 401 &&
+      error.response?.data?.code === "TOKEN_EXPIRED";
+
+    // Do not refresh authentication requests
+    const isAuthCall =
+      /\/auth\/(refresh|login|register|logout|email\/request-code|email\/verify-code|google)/.test(
+        original.url || ""
+      );
+
+    if (
+      !expired ||
+      !original ||
+      original._retried ||
+      isAuthCall
+    ) {
       return Promise.reject(error);
     }
 
     original._retried = true;
+
     try {
       const token = await refreshAccessToken();
+
+      original.headers = original.headers || {};
       original.headers.Authorization = `Bearer ${token}`;
+
       return API(original);
-    } catch {
-      // session is really over
+    } catch (refreshError) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      if (window.location.pathname.startsWith("/anmol") && !window.location.pathname.startsWith("/anmol/login")) {
+
+      if (
+        window.location.pathname.startsWith("/anmol") &&
+        !window.location.pathname.startsWith("/anmol/login")
+      ) {
         window.location.assign("/anmol/login");
       }
-      return Promise.reject(error);
+
+      return Promise.reject(refreshError);
     }
   }
 );

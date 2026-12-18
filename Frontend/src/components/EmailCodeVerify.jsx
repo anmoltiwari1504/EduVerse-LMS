@@ -46,7 +46,12 @@ export default function EmailCodeVerify({ email, onVerified }) {
       setInfo(res.message || "Code sent. Check your inbox.");
       setCooldown(60);
     } catch (err) {
-      setError(err.response?.data?.message || "Could not send the code. Try again.");
+      const msg =
+        err.response?.data?.message ||
+        (err.response?.status >= 500
+          ? `Server error (${err.response.status}). Check backend logs.`
+          : "Cannot reach the server. Check that the backend is running.");
+      setError(msg);
       if (err.response?.status === 429) setCooldown(60);
     } finally {
       setBusy(false);

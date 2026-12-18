@@ -1,79 +1,88 @@
-const { Resend } = require("resend");
+const nodemailer = require("nodemailer");
 const logger = require("./logger");
 
-const DEFAULT_FROM = "EduVerse <onboarding@resend.dev>";
+let transporter = null;
+let cachedKey = "";
 
-let resendClient = null;
-let cachedApiKey = null;
+const getSender = () =>
+  (process.env.EMAIL_FROM || process.env.MAIL_FROM || process.env.SMTP_USER || "").trim();
 
-const getApiKey = () => (process.env.RESEND_API_KEY || "").trim();
+const smtpConfigured = () =>
+  !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && getSender());
 
-const resendConfigured = () => !!getApiKey();
+const getTransporter = () => {
+  const host = (process.env.SMTP_HOST || "smtp.gmail.com").trim();
+  const port = Number(process.env.SMTP_PORT) || 465;
+  const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465;
+  const user = (process.env.SMTP_USER || "").trim();
+  const pass = (process.env.SMTP_PASS || "").trim();
+  const key = `${host}|${port}|${secure}|${user}|${pass.length}`;
 
-// Initialize Resend client once per API key
-const getResendClient = () => {
-  const apiKey = getApiKey();
-  if (!apiKey) return null;
-  if (!resendClient || cachedApiKey !== apiKey) {
-    resendClient = new Resend(apiKey);
-    cachedApiKey = apiKey;
+  if (!transporter || cachedKey !== key) {
+    transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure,
+      auth: { user, pass },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
+    });
+    cachedKey = key;
   }
-  return resendClient;
+  return transporter;
+};
+
+const verifySmtp = async () => {
+  if (!smtpConfigured()) {
+    throw new Error("SMTP is not configured (set SMTP_HOST, SMTP_USER, SMTP_PASS, EMAIL_FROM)");
+  }
+  return getTransporter().verify();
 };
 
 /**
- * Centralized email sender using Resend HTTPS API.
- * - Configured (RESEND_API_KEY) -> sends via Resend HTTPS API.
- * - Missing key + NODE_ENV !== "production" -> logs message to console (local dev fallback).
- * - Missing key + NODE_ENV === "production" -> throws a safe error without leaking secrets.
+ * Centralized email sender using Gmail SMTP (Nodemailer).
+ * - Configured (SMTP_HOST + SMTP_USER + SMTP_PASS + EMAIL_FROM/MAIL_FROM) -> sends real email.
+ * - Missing config + NODE_ENV !== "production" -> logs message to console (local dev fallback).
+ * - Missing config + NODE_ENV === "production" -> throws a safe error without leaking secrets.
  */
 const sendEmail = async ({ to, subject, html, text, from }) => {
-  const sender = (from || process.env.EMAIL_FROM || DEFAULT_FROM).trim();
-  const recipients = Array.isArray(to) ? to : [to].filter(Boolean);
-
+  const recipients = Array.isArray(to) ? to.filter(Boolean) : [to].filter(Boolean);
   if (!recipients.length) {
     throw new Error("Recipient email address (to) is required");
   }
 
-  const client = getResendClient();
-  if (!client) {
-    if (process.env.NODE_ENV === "production") {
-      logger.error({ to: recipients, subject }, "Email delivery skipped: RESEND_API_KEY is missing in production");
-      throw new Error("Email service is not configured (RESEND_API_KEY is missing)");
-    }
-    logger.warn({ to: recipients, subject }, "[mail:dev] RESEND_API_KEY not set; logging email to console");
-    console.log(
-      `\n[mail:dev] RESEND_API_KEY not configured, email NOT sent.\n  From: ${sender}\n  To: ${recipients.join(", ")}\n  Subject: ${subject}\n  ${String(text || "").replace(/\n/g, "\n  ")}\n`
-    );
-    return { success: true, dev: true, id: null, provider: "console" };
-  }
+  const sender = (from || getSender()).trim();
 
-  const payload = {
-    from: sender,
-    to: recipients,
-    subject,
-    ...(html ? { html } : {}),
-    ...(text ? { text } : {}),
-  };
-  if (!payload.html && !payload.text) {
-    payload.text = subject || "";
+  if (!smtpConfigured()) {
+    if (process.env.NODE_ENV === "production") {
+      logger.error({ to: recipients, subject }, "Email delivery skipped: SMTP credentials missing in production");
+      throw new Error("Email service is not configured (set SMTP_HOST, SMTP_USER, SMTP_PASS, EMAIL_FROM)");
+    }
+    logger.warn({ to: recipients, subject }, "[mail:dev] SMTP not configured; logging email to console");
+    console.log(
+      `\n[mail:dev] SMTP not configured, email NOT sent.\n  From: ${sender || "EduVerse"}\n  To: ${recipients.join(", ")}\n  Subject: ${subject}\n  ${String(text || "").replace(/\n/g, "\n  ")}\n`
+    );
+    return { success: true, dev: true, messageId: null, provider: "console" };
   }
 
   try {
-    const { data, error } = await client.emails.send(payload);
-    if (error) {
-      const msg = error.message || "Resend API rejected email request";
-      logger.error(
-        { statusCode: error.statusCode, name: error.name, to: recipients, subject, err: msg },
-        "Resend email delivery failed"
-      );
-      throw new Error(msg);
-    }
+    const info = await getTransporter().sendMail({
+      from: sender,
+      to: recipients.join(", "),
+      subject,
+      ...(html ? { html } : {}),
+      ...(text ? { text } : {}),
+      ...(!html && !text ? { text: subject || "" } : {}),
+    });
 
-    logger.info({ emailId: data?.id, to: recipients, subject }, "Email sent via Resend");
-    return { success: true, id: data?.id || null, provider: "resend" };
+    logger.info({ messageId: info.messageId, to: recipients, subject }, "Email sent via SMTP");
+    return { success: true, messageId: info.messageId || null, provider: "smtp" };
   } catch (err) {
-    logger.error({ to: recipients, subject, err: err.message }, "Email send error");
+    logger.error(
+      { code: err.code, responseCode: err.responseCode, to: recipients, subject, err: err.message },
+      "SMTP email delivery failed"
+    );
     throw err;
   }
 };
@@ -81,6 +90,6 @@ const sendEmail = async ({ to, subject, html, text, from }) => {
 module.exports = {
   sendEmail,
   sendMail: sendEmail,
-  resendConfigured,
-  smtpConfigured: resendConfigured,
+  smtpConfigured,
+  verifySmtp,
 };

@@ -1,9 +1,11 @@
+
 const express = require("express");
 const path = require("path");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const mongoose = require("mongoose");
+
 const requestLogger = require("../middlewares/requestLogger.middleware.js");
 const { sanitizeRequest } = require("../middlewares/sanitize.middleware.js");
 
@@ -18,50 +20,101 @@ const notificationRoutes = require("../routes/notification.route.js");
 const supportRoutes = require("../routes/support.route.js");
 const announcementRoutes = require("../routes/announcement.route.js");
 const adminAuthRoutes = require("../routes/adminAuth.route.js");
+
 const maintenance = require("../middlewares/maintenance.middleware.js");
 const { errorHandler } = require("../middlewares/error.middleware.js");
 
 const server = express();
-server.use(cors({
-  origin: "https://edu-verse-lms-liard.vercel.app",
-  credentials: true
-}));
 
-// behind nginx / a load balancer set TRUST_PROXY=1 so req.ip (rate limits, email security info) is the real client IP
-if (process.env.TRUST_PROXY) server.set("trust proxy", Number(process.env.TRUST_PROXY) || 1);
+// --------------------------------------
+// CORS CONFIGURATION
+// --------------------------------------
 
-// CLIENT_URL can hold several origins separated by commas
-// const origins = (process.env.CLIENT_URL || "http://localhost:5173" || "http://localhost:5174")
-//   .split(",")
-//   .map((o) => o.trim())
-//   .filter(Boolean);
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://edu-verse-lms-liard.vercel.app",
 
+  ...(process.env.CLIENT_URL || "")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean),
+];
 
-// <<<<<<< HEAD
-// server.use(cors({
-//   origin: origins,
-//   credentials: true,
-//   exposedHeaders: ["Retry-After"]
-// }));
-// secure HTTP headers (HSTS, nosniff, frame protection, CSP). Images are allowed cross-origin because the
-// React app runs on another origin and loads profile photos from /uploads.
-// server.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-// server.use(requestLogger);
-// =======
-server.use(express.json());
-server.use(morgan("dev"));
-// >>>>>>> cca1939 (API Changes)
+// Remove duplicate origins
+const origins = [...new Set(allowedOrigins)];
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests without an Origin header
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    if (origins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    console.log("CORS blocked origin:", origin);
+
+    return callback(null, false);
+  },
+
+  credentials: true,
+
+  methods: [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "OPTIONS",
+  ],
+
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+  ],
+
+  optionsSuccessStatus: 204,
+};
+
+// CORS must run before routes and other middleware
+server.use(cors(corsOptions));
+
+// --------------------------------------
+// TRUST PROXY
+// --------------------------------------
+
+if (process.env.TRUST_PROXY) {
+  server.set(
+    "trust proxy",
+    Number(process.env.TRUST_PROXY) || 1
+  );
+}
+
+// --------------------------------------
+// SECURITY & BODY PARSING
+// --------------------------------------
 
 server.use(express.json({ limit: "1mb" }));
-server.use(sanitizeRequest); // strips MongoDB operators from body and query
+server.use(express.urlencoded({ extended: true }));
+
+server.use(morgan("dev"));
+
+// Sanitize incoming requests
+server.use(sanitizeRequest);
+
+// --------------------------------------
+// HEALTH CHECK
+// --------------------------------------
 
 server.get("/", (req, res) => {
   res.send("LMS API Running...");
 });
 
-// health check for load balancers and uptime monitors. Returns no secrets or config.
 server.get("/api/v1/health", (req, res) => {
   const dbUp = mongoose.connection.readyState === 1;
+
   res.status(dbUp ? 200 : 503).json({
     success: dbUp,
     status: dbUp ? "ok" : "degraded",
@@ -71,26 +124,70 @@ server.get("/api/v1/health", (req, res) => {
   });
 });
 
-// uploaded files (profile photos) are public so <img> tags can load them
-server.use("/uploads", express.static(path.join(__dirname, "../../uploads"), { dotfiles: "deny", index: false }));
+// --------------------------------------
+// STATIC FILES
+// --------------------------------------
+
+server.use(
+  "/uploads",
+  express.static(
+    path.join(__dirname, "../../uploads"),
+    {
+      dotfiles: "deny",
+      index: false,
+    }
+  )
+);
+
+// --------------------------------------
+// API ROUTES
+// --------------------------------------
 
 server.use("/api/v1/auth", authRoutes);
-server.use("/api/v1/anmol-auth", adminAuthRoutes);   // OTP + password sign-in for admins (public, throttled)
+
+server.use("/api/v1/anmol-auth", adminAuthRoutes);
+
 server.use("/api/v1/anmol", adminRoutes);
 
-// public + student routes respect maintenance mode
+// Public + student routes
 server.use("/api/v1/course", maintenance, courseRoutes);
+
 server.use("/api/v1/student", maintenance, studentRoutes);
+
 server.use("/api/v1/payment", maintenance, paymentRoutes);
+
 server.use("/api/v1/instructor", maintenance, instructorRoutes);
+
 server.use("/api/v1/media", mediaRoutes);
-server.use("/api/v1/notifications", maintenance, notificationRoutes);
-server.use("/api/v1/support", supportRoutes);          // not behind maintenance: people can still report problems
-server.use("/api/v1/announcements", maintenance, announcementRoutes);
+
+server.use(
+  "/api/v1/notifications",
+  maintenance,
+  notificationRoutes
+);
+
+server.use("/api/v1/support", supportRoutes);
+
+server.use(
+  "/api/v1/announcements",
+  maintenance,
+  announcementRoutes
+);
+
+// --------------------------------------
+// 404 HANDLER
+// --------------------------------------
 
 server.use((req, res) => {
-  res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` });
+  res.status(404).json({
+    success: false,
+    message: `Route not found: ${req.method} ${req.originalUrl}`,
+  });
 });
+
+// --------------------------------------
+// GLOBAL ERROR HANDLER
+// --------------------------------------
 
 server.use(errorHandler);
 
