@@ -1,0 +1,10 @@
+[33mf3b5aa3[m[33m ([m[1;36mHEAD[m[33m)[m HEAD@{0}: commit: API Changes
+[33mc507a5d[m[33m ([m[1;31morigin/developement[m[33m)[m HEAD@{1}: pull --rebase origin developement (start): checkout c507a5d5a6e5f0f6ee53ca00920bbac9cb3151fc
+[33mcca1939[m[33m ([m[1;32mdevelopement[m[33m)[m HEAD@{2}: commit: API Changes
+[33mc446e59[m HEAD@{3}: reset: moving to ffc69d95fe730bd50fafb5c442694f84ccfad58f^
+[33mc507a5d[m[33m ([m[1;31morigin/developement[m[33m)[m HEAD@{4}: commit: fix vercel admin route
+[33m14d3c3f[m HEAD@{5}: commit: resend api added
+[33mffc69d9[m HEAD@{6}: commit: New Feature Added
+[33mc446e59[m HEAD@{7}: commit: connect frontend and backend
+[33mebe8625[m HEAD@{8}: commit: fix: add dotenv dependency
+[33m9d1bd9a[m[33m ([m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m)[m HEAD@{9}: checkout: moving from main to developement
