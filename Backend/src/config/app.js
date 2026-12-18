@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 const cors = require("cors");
 const helmet = require("helmet");
+const morgan = require("morgan");
 const mongoose = require("mongoose");
 const requestLogger = require("../middlewares/requestLogger.middleware.js");
 const { sanitizeRequest } = require("../middlewares/sanitize.middleware.js");
