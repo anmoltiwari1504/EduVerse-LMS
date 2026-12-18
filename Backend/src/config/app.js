@@ -22,7 +22,7 @@ const { errorHandler } = require("../middlewares/error.middleware.js");
 
 const server = express();
 server.use(cors({
-  origin: "https://edu-verse-lms-liard.vercel.app/  ",
+  origin: "https://edu-verse-lms-liard.vercel.app",
   credentials: true
 }));
 
@@ -36,20 +36,20 @@ if (process.env.TRUST_PROXY) server.set("trust proxy", Number(process.env.TRUST_
 //   .filter(Boolean);
 
 
-<<<<<<< HEAD
-server.use(cors({
-  origin: origins,
-  credentials: true,
-  exposedHeaders: ["Retry-After"]
-}));
+// <<<<<<< HEAD
+// server.use(cors({
+//   origin: origins,
+//   credentials: true,
+//   exposedHeaders: ["Retry-After"]
+// }));
 // secure HTTP headers (HSTS, nosniff, frame protection, CSP). Images are allowed cross-origin because the
 // React app runs on another origin and loads profile photos from /uploads.
-server.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-server.use(requestLogger);
-=======
+// server.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+// server.use(requestLogger);
+// =======
 server.use(express.json());
 server.use(morgan("dev"));
->>>>>>> cca1939 (API Changes)
+// >>>>>>> cca1939 (API Changes)
 
 server.use(express.json({ limit: "1mb" }));
 server.use(sanitizeRequest); // strips MongoDB operators from body and query
