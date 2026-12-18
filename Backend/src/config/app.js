@@ -37,15 +37,7 @@ if (process.env.TRUST_PROXY) server.set("trust proxy", Number(process.env.TRUST_
 
 
 
-server.use(cors({
-  origin: origins,
-  credentials: true,
-  exposedHeaders: ["Retry-After"]
-}));
-// secure HTTP headers (HSTS, nosniff, frame protection, CSP). Images are allowed cross-origin because the
-// React app runs on another origin and loads profile photos from /uploads.
-server.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-server.use(requestLogger);
+
 server.use(express.json());
 server.use(morgan("dev"));
 
