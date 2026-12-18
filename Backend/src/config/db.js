@@ -12,7 +12,8 @@ const backfillAccounts = async () => {
 };
 
 const connDB = async () => {
-  try {    // Node's c-ares resolver on Windows can fall back to 127.0.0.1, breaking mongodb+srv:// SRV lookups
+  try {
+    // Node's c-ares resolver on Windows can fall back to 127.0.0.1, breaking mongodb+srv:// SRV lookups
     if (dns.getServers().every((s) => s === "127.0.0.1" || s === "::1")) {
       dns.setServers(["8.8.8.8", "1.1.1.1"]);
     }
@@ -27,6 +28,7 @@ const connDB = async () => {
         ? "Atlas unreachable: check Network Access IP allowlist and the cluster host in MONGODB_CONN_URI"
         : undefined;
     logger.error({ err: error.message, hint }, "Database connection failed");
+  }
 };
 
 module.exports = connDB;
