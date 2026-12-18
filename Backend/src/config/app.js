@@ -4,6 +4,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const mongoose = require("mongoose");
+const morgan = require("morgan");
 const requestLogger = require("../middlewares/requestLogger.middleware.js");
 const { sanitizeRequest } = require("../middlewares/sanitize.middleware.js");
 
@@ -36,21 +37,13 @@ if (process.env.TRUST_PROXY) server.set("trust proxy", Number(process.env.TRUST_
 //   .map((o) => o.trim())
 //   .filter(Boolean);
 
-
-// <<<<<<< HEAD
-// server.use(cors({
-//   origin: origins,
-//   credentials: true,
-//   exposedHeaders: ["Retry-After"]
-// }));
-// secure HTTP headers (HSTS, nosniff, frame protection, CSP). Images are allowed cross-origin because the
-// React app runs on another origin and loads profile photos from /uploads.
-// server.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-// server.use(requestLogger);
-// =======
 server.use(express.json());
 server.use(morgan("dev"));
-// >>>>>>> cca1939 (API Changes)
+
+
+server.use(express.json());
+server.use(morgan("dev"));
+
 
 server.use(express.json({ limit: "1mb" }));
 server.use(sanitizeRequest); // strips MongoDB operators from body and query
