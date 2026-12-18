@@ -23,7 +23,7 @@ const connDB = require("./src/config/db.js");
 
 const PORT = process.env.PORT || 1234;
 
-<<<<<<< HEAD
+
 server.listen(process.env.PORT, (err) => {
     if(!err){
         logger.info({ port: process.env.PORT }, "Server is running");
@@ -31,7 +31,7 @@ server.listen(process.env.PORT, (err) => {
         logger.fatal({ err: err.message }, "Server connection failed");
     }
 })
-=======
+
 const startServer = async () => {
   try {
     await connDB();
