@@ -46,7 +46,6 @@ server.use(cors({
 // React app runs on another origin and loads profile photos from /uploads.
 server.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 server.use(requestLogger);
-=======
 server.use(express.json());
 server.use(morgan("dev"));
 
