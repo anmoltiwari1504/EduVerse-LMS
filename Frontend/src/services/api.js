@@ -1,6 +1,8 @@
 import axios from "axios";
 
-const BASE_URL = "http://localhost:1234/api/v1"; // adjust if needed
+
+const BASE_URL = "https://eduverse-lms-1-55g1.onrender.com/api/v1"; // adjust if needed
+
 
 const API = axios.create({
   baseURL: BASE_URL,
