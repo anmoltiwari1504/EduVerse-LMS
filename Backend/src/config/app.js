@@ -5,7 +5,6 @@ const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const mongoose = require("mongoose");
-
 const requestLogger = require("../middlewares/requestLogger.middleware.js");
 const { sanitizeRequest } = require("../middlewares/sanitize.middleware.js");
 
@@ -34,7 +33,8 @@ const allowedOrigins = [
   "http://localhost:5173",
   "https://edu-verse-lms-liard.vercel.app",
 
-  ...(process.env.CLIENT_URL || "")
+
+  (process.env.CLIENT_URL || "")
     .split(",")
     .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean),
@@ -95,6 +95,8 @@ if (process.env.TRUST_PROXY) {
 // --------------------------------------
 // SECURITY & BODY PARSING
 // --------------------------------------
+server.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+server.use(requestLogger);
 
 server.use(express.json({ limit: "1mb" }));
 server.use(express.urlencoded({ extended: true }));
