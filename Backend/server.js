@@ -1,5 +1,10 @@
-// load .env BEFORE anything reads process.env
-const dotenv = require('dotenv');
+
+const dns = require("node:dns");
+
+// Fix Node.js DNS SRV resolution
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
+const dotenv = require("dotenv");
 dotenv.config();
 
 const logger = require("./src/utils/logger.js");
@@ -16,8 +21,9 @@ try {
 const server = require("./src/config/app.js");
 const connDB = require("./src/config/db.js");
 
-connDB();
+const PORT = process.env.PORT || 1234;
 
+<<<<<<< HEAD
 server.listen(process.env.PORT, (err) => {
     if(!err){
         logger.info({ port: process.env.PORT }, "Server is running");
@@ -25,3 +31,20 @@ server.listen(process.env.PORT, (err) => {
         logger.fatal({ err: err.message }, "Server connection failed");
     }
 })
+=======
+const startServer = async () => {
+  try {
+    await connDB();
+
+    server.listen(PORT, () => {
+      console.log(`Server is running on ${PORT}`);
+    });
+
+  } catch (error) {
+    console.error("Application startup failed:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
+>>>>>>> cca1939 (API Changes)

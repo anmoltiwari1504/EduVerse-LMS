@@ -21,16 +21,22 @@ const maintenance = require("../middlewares/maintenance.middleware.js");
 const { errorHandler } = require("../middlewares/error.middleware.js");
 
 const server = express();
+server.use(cors({
+  origin: "https://edu-verse-lms-liard.vercel.app/  ",
+  credentials: true
+}));
 
 // behind nginx / a load balancer set TRUST_PROXY=1 so req.ip (rate limits, email security info) is the real client IP
 if (process.env.TRUST_PROXY) server.set("trust proxy", Number(process.env.TRUST_PROXY) || 1);
 
 // CLIENT_URL can hold several origins separated by commas
-const origins = (process.env.CLIENT_URL || "http://localhost:5173")
-  .split(",")
-  .map((o) => o.trim())
-  .filter(Boolean);
+// const origins = (process.env.CLIENT_URL || "http://localhost:5173" || "http://localhost:5174")
+//   .split(",")
+//   .map((o) => o.trim())
+//   .filter(Boolean);
 
+
+<<<<<<< HEAD
 server.use(cors({
   origin: origins,
   credentials: true,
@@ -40,6 +46,10 @@ server.use(cors({
 // React app runs on another origin and loads profile photos from /uploads.
 server.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 server.use(requestLogger);
+=======
+server.use(express.json());
+server.use(morgan("dev"));
+>>>>>>> cca1939 (API Changes)
 
 server.use(express.json({ limit: "1mb" }));
 server.use(sanitizeRequest); // strips MongoDB operators from body and query
