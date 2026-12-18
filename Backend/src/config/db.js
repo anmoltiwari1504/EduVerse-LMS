@@ -27,7 +27,7 @@ const connDB = async () => {
         ? "Atlas unreachable: check Network Access IP allowlist and the cluster host in MONGODB_CONN_URI"
         : undefined;
     logger.error({ err: error.message, hint }, "Database connection failed");
-
+try{
     // console.log(process.env.MONGODB_CONN_URI);
     const conn = await mongoose.connect(process.env.MONGODB_CONN_URI);
     // console.log("conn -", conn);
