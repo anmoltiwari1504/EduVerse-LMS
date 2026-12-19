@@ -26,6 +26,7 @@ const safeEqual = (a, b) => {
 // Emails a 6-digit code to a new address. Refuses addresses that already have an account.
 const requestCode = async (rawEmail, ip) => {
   const email = normalize(rawEmail);
+  console.log(email);
   if (!isEmail(email)) throw new AppError("Enter a valid email address", 400);
 
   const limit = hit(`email-otp:${email}`, REQUESTS_PER_15_MIN, 15 * 60 * 1000);
@@ -47,6 +48,7 @@ const requestCode = async (rawEmail, ip) => {
     expiresAt: new Date(Date.now() + CODE_TTL_MINUTES * 60 * 1000),
     ip,
   });
+  console.log(record);
 
   try {
     await sendMail({
