@@ -10,6 +10,11 @@ const validateEnv = () => {
     throw new Error(`Missing required environment variable(s): ${missing.join(", ")}`);
   }
 
+  const mongoUri = String(process.env.MONGODB_CONN_URI).trim();
+  if (!/^mongodb(\+srv)?:\/\//.test(mongoUri)) {
+    throw new Error("Invalid MONGODB_CONN_URI: expected connection string to start with mongodb:// or mongodb+srv://");
+  }
+
   for (const name of ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"]) {
     if (process.env[name].length < MIN_SECRET_LENGTH) {
       logger.warn({ variable: name, minLength: MIN_SECRET_LENGTH }, "JWT secret is shorter than recommended; rotate it to a long random value");
@@ -19,11 +24,14 @@ const validateEnv = () => {
   if (process.env.PAYMENT_TEST_FREE === "true") {
     logger.warn("PAYMENT_TEST_FREE is enabled. Remove it before going live.");
   }
-  if (!process.env.RESEND_API_KEY || !String(process.env.RESEND_API_KEY).trim()) {
+  const missingSmtp = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS"].filter(
+    (name) => !process.env[name] || !String(process.env[name]).trim()
+  );
+  if (missingSmtp.length) {
     if (process.env.NODE_ENV === "production") {
-      logger.error("RESEND_API_KEY is missing in production; transactional emails will fail until set.");
+      logger.error({ missing: missingSmtp }, "SMTP email variable(s) missing in production; transactional emails will fail.");
     } else {
-      logger.warn("RESEND_API_KEY is not set; emails will be logged to console in development.");
+      logger.warn({ missing: missingSmtp }, "SMTP is not fully configured; emails will be logged to console in development.");
     }
   }
   if (process.env.NODE_ENV === "production" && !process.env.CLIENT_URL) {
