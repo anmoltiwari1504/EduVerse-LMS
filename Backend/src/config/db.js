@@ -12,6 +12,7 @@ const backfillAccounts = async () => {
 };
 
 const connDB = async () => {
+
   const uri = String(process.env.MONGODB_CONN_URI || "").trim();
   if (!/^mongodb(\+srv)?:\/\//.test(uri)) {
     throw new Error("Invalid MONGODB_CONN_URI scheme: expected mongodb:// or mongodb+srv://");
@@ -33,9 +34,12 @@ const connDB = async () => {
         ? "Atlas unreachable: check Network Access IP allowlist and the cluster host in MONGODB_CONN_URI"
         : undefined;
     logger.error({ err: error.message, hint }, "Database connection failed");
+
     if (process.env.NODE_ENV === "production") {
       throw error;
     }
+
+
   }
 };
 
