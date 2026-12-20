@@ -7,7 +7,6 @@ const morgan = require("morgan");
 const mongoose = require("mongoose");
 const requestLogger = require("../middlewares/requestLogger.middleware.js");
 const { sanitizeRequest } = require("../middlewares/sanitize.middleware.js");
-const { serveImage } = require("../utils/imageStore.js");
 
 const authRoutes = require("../routes/auth.route.js");
 const adminRoutes = require("../routes/admin.route.js");
@@ -23,6 +22,7 @@ const adminAuthRoutes = require("../routes/adminAuth.route.js");
 
 const maintenance = require("../middlewares/maintenance.middleware.js");
 const { errorHandler } = require("../middlewares/error.middleware.js");
+const { serveImage } = require("../utils/imageStore.js");
 
 const server = express();
 
@@ -100,9 +100,7 @@ if (process.env.TRUST_PROXY) {
 // --------------------------------------
 server.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 server.use(requestLogger);
-// profile photos and course thumbnails live in MongoDB (Render's disk is wiped on every deploy/restart)
-server.get("/uploads/avatars/:filename", serveImage("avatars"));
-server.get("/uploads/thumbnails/:filename", serveImage("thumbnails"));
+
 server.use(express.json({ limit: "1mb" }));
 server.use(express.urlencoded({ extended: true }));
 
@@ -110,7 +108,7 @@ server.use(morgan("dev"));
 
 // Sanitize incoming requests
 server.use(sanitizeRequest);
-// hello i am anmol tiwari 
+
 // --------------------------------------
 // HEALTH CHECK
 // --------------------------------------
@@ -134,6 +132,10 @@ server.get("/api/v1/health", (req, res) => {
 // --------------------------------------
 // STATIC FILES
 // --------------------------------------
+
+// profile photos and course thumbnails live in MongoDB (Render's disk is wiped on every deploy/restart)
+server.get("/uploads/avatars/:filename", serveImage("avatars"));
+server.get("/uploads/thumbnails/:filename", serveImage("thumbnails"));
 
 server.use(
   "/uploads",
