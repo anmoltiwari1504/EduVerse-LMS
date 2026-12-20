@@ -126,7 +126,7 @@ const sendEmail = async ({ to, subject, html, text, from }) => {
   } catch (err) {
     const { host, port } = getSmtpSettings();
     logger.error(
-      { host, port, code: err.code, command: err.command, responseCode: err.responseCode, hint: describeSmtpError(err), err: err.message },
+      { host, port, from: sender, code: err.code, command: err.command, responseCode: err.responseCode, hint: describeSmtpError(err), err: err.message },
       "SMTP email delivery failed"
     );
     throw err;
