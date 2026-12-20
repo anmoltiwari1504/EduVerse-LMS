@@ -20,28 +20,22 @@ try {
 
 const server = require("./src/config/app.js");
 const connDB = require("./src/config/db.js");
+const { verifySmtpOnStartup } = require("./src/utils/mailer.js");
 
 const PORT = process.env.PORT || 1234;
-
-
-server.listen(process.env.PORT, (err) => {
-    if(!err){
-        logger.info({ port: process.env.PORT }, "Server is running");
-    }else{
-        logger.fatal({ err: err.message }, "Server connection failed");
-    }
-})
 
 const startServer = async () => {
   try {
     await connDB();
 
-    server.listen(PORT, () => {
-      console.log(`Server is running on ${PORT}`);
+    // a single listen call; Render injects PORT and expects the app on 0.0.0.0
+    server.listen(PORT, "0.0.0.0", () => {
+      logger.info({ port: PORT, env: process.env.NODE_ENV || "development" }, "Server is running");
+      // checks SMTP connection + login in the background and logs the outcome (no secrets)
+      verifySmtpOnStartup();
     });
-
   } catch (error) {
-    console.error("Application startup failed:", error.message);
+    logger.fatal({ err: error.message }, "Application startup failed");
     process.exit(1);
   }
 };

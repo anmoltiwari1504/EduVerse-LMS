@@ -4,6 +4,7 @@ const EmailOtp = require("../models/emailOtp.model");
 const Visiter = require("../models/Visiter.model.js");
 const AppError = require("../utils/AppError");
 const { sendMail } = require("../utils/mailer");
+const logger = require("../utils/logger");
 const { hit } = require("../utils/rateLimit");
 const { isEmail } = require("../utils/helpers");
 
@@ -26,7 +27,6 @@ const safeEqual = (a, b) => {
 // Emails a 6-digit code to a new address. Refuses addresses that already have an account.
 const requestCode = async (rawEmail, ip) => {
   const email = normalize(rawEmail);
-  console.log(email);
   if (!isEmail(email)) throw new AppError("Enter a valid email address", 400);
 
   const limit = hit(`email-otp:${email}`, REQUESTS_PER_15_MIN, 15 * 60 * 1000);
@@ -48,7 +48,6 @@ const requestCode = async (rawEmail, ip) => {
     expiresAt: new Date(Date.now() + CODE_TTL_MINUTES * 60 * 1000),
     ip,
   });
-  console.log(record);
 
   try {
     await sendMail({
@@ -67,7 +66,8 @@ const requestCode = async (rawEmail, ip) => {
     });
   } catch (err) {
     await EmailOtp.deleteOne({ _id: record._id }).catch(() => {});
-    console.error("verification email failed:", err.message);
+    // the transport already logged host/port/code; the unusable OTP row is removed so no half-finished state remains
+    logger.error({ code: err.code, responseCode: err.responseCode }, "Verification email could not be delivered; OTP discarded");
     throw new AppError("We could not send the verification email. Please try again.", 502, "MAIL_FAILED");
   }
 
