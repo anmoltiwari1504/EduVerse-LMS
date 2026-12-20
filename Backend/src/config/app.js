@@ -29,12 +29,14 @@ const server = express();
 // CORS CONFIGURATION
 // --------------------------------------
 
+const isProduction = process.env.NODE_ENV === "production";
+
 const allowedOrigins = [
-  "http://localhost:5173",
+  // local development only
+  ...(isProduction ? [] : ["http://localhost:5173"]),
   "https://edu-verse-lms-liard.vercel.app",
-
-
-  (process.env.CLIENT_URL || "")
+  // production frontend(s): comma-separated list in CLIENT_URL (e.g. your Vercel domain)
+  ...(process.env.CLIENT_URL || "")
     .split(",")
     .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean),
