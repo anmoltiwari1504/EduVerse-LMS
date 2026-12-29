@@ -14,9 +14,9 @@ html {
 }
 
 body {
-  font-family: 'DM Sans', sans-serif;
-  background: #0a0a12;
-  color: #f1f0ff;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
   overflow-x: hidden;
   line-height: 1.6;
 }

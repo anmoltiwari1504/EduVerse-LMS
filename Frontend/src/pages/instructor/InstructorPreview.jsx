@@ -38,14 +38,14 @@ export default function InstructorPreview() {
 
       <Card style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,280px),1fr))", gap: "1.25rem", alignItems: "start" }}>
         <div>
-          <div style={{ aspectRatio: "16/9", borderRadius: 12, overflow: "hidden", background: "linear-gradient(135deg,#1a1a2e,#12121f)", marginBottom: 12 }}>
+          <div style={{ aspectRatio: "16/9", borderRadius: 12, overflow: "hidden", background: "var(--surface-subtle)", marginBottom: 12 }}>
             {course.thumbnail && <img src={fileUrl(course.thumbnail)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
           </div>
           <h1 style={{ fontSize: "1.6rem", fontWeight: 800 }}>{course.title}</h1>
-          <p style={{ color: "#c4c1da", lineHeight: 1.7, marginTop: 8, whiteSpace: "pre-wrap" }}>{course.description}</p>
+          <p style={{ color: C.muted, lineHeight: 1.7, marginTop: 8, whiteSpace: "pre-wrap" }}>{course.description}</p>
         </div>
         <div style={{ display: "grid", gap: 8, fontSize: "0.9rem" }}>
-          <div>Price: <strong style={{ color: "#a5b4fc" }}>{course.price ? money(course.price) : "Free"}</strong></div>
+          <div>Price: <strong style={{ color: C.primary }}>{course.price ? money(course.price) : "Free"}</strong></div>
           <div>Level: {course.level}</div>
           <div>Category: {course.category}</div>
           <div>Lectures: {total}</div>

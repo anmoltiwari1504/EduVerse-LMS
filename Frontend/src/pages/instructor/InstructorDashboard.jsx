@@ -78,28 +78,28 @@ function ResourcesPanel({ courses }) {
   if (!courses.length) return null;
 
   return (
-    <div className="id-card" style={{ padding: "1.5rem", borderRadius: 16, border: "1px solid rgba(255,255,255,0.08)", background: "#12121f", marginTop: "1.5rem" }}>
+    <div className="id-card" style={{ padding: "1.5rem", borderRadius: 16, border: "1px solid var(--border)", background: "var(--surface)", boxShadow: "var(--shadow-sm)", marginTop: "1.5rem" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
         <h2 style={{ fontSize: "1.1rem", fontWeight: 600 }}>Course resources</h2>
         <select value={courseId} onChange={(e) => setCourseId(e.target.value)} style={{ ...inputStyle, width: "auto", minWidth: 220 }} aria-label="Choose course">
           {courses.map((c) => <option key={c._id} value={c._id}>{c.title}</option>)}
         </select>
       </div>
-      <p style={{ color: "#8b87a8", fontSize: "0.85rem", marginBottom: "1rem" }}>
+      <p style={{ color: "var(--muted)", fontSize: "0.85rem", marginBottom: "1rem" }}>
         Upload PDFs, documents or zip files (up to 25 MB). Only students enrolled in this course can download them.
       </p>
 
       <div className="rs-split" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem", alignItems: "start" }}>
         <div>
-          {loading ? <p style={{ color: "#8b87a8" }}>Loading…</p> : resources.length === 0 ? (
-            <p style={{ color: "#8b87a8" }}>No resources for this course yet.</p>
+          {loading ? <p style={{ color: "var(--muted)" }}>Loading…</p> : resources.length === 0 ? (
+            <p style={{ color: "var(--muted)" }}>No resources for this course yet.</p>
           ) : resources.map((r) => (
-            <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem", padding: "0.75rem 0", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+            <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem", padding: "0.75rem 0", borderTop: "1px solid var(--border)" }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 600 }}>{r.title}</div>
-                <div style={{ color: "#8b87a8", fontSize: "0.8rem", wordBreak: "break-all" }}>{r.fileName} · {(r.size / 1024 / 1024).toFixed(2)} MB</div>
+                <div style={{ color: "var(--muted)", fontSize: "0.8rem", wordBreak: "break-all" }}>{r.fileName} · {(r.size / 1024 / 1024).toFixed(2)} MB</div>
               </div>
-              <button type="button" onClick={() => handleDelete(r.id)} style={{ padding: "0.4rem 0.8rem", borderRadius: 8, border: "1px solid rgba(248,113,113,0.3)", background: "transparent", color: "#fca5a5", cursor: "pointer", fontFamily: "inherit", fontSize: "0.8rem" }}>Delete</button>
+              <button type="button" onClick={() => handleDelete(r.id)} style={{ padding: "0.4rem 0.8rem", borderRadius: 8, border: "1px solid rgba(239,68,68,0.3)", background: "var(--danger-soft)", color: "#B91C1C", fontWeight: 600, cursor: "pointer", fontFamily: "inherit", fontSize: "0.8rem" }}>Delete</button>
             </div>
           ))}
         </div>
@@ -135,15 +135,15 @@ const inputStyle = {
   width: "100%",
   padding: "0.7rem 0.9rem",
   borderRadius: 10,
-  border: "1px solid rgba(255,255,255,0.1)",
-  background: "rgba(255,255,255,0.04)",
-  color: "#f1f0ff",
+  border: "1px solid var(--border)",
+  background: "var(--bg)",
+  color: "var(--text)",
   fontFamily: "inherit",
   fontSize: "0.9rem",
   outline: "none",
   boxSizing: "border-box",
 };
-const labelStyle = { display: "block", fontSize: "0.78rem", color: "#8b87a8", marginBottom: "0.35rem", fontWeight: 500 };
+const labelStyle = { display: "block", fontSize: "0.78rem", color: "var(--muted)", marginBottom: "0.35rem", fontWeight: 500 };
 
 function readUser() {
   try {
@@ -236,10 +236,10 @@ export default function InstructorDashboard() {
 
   if (!loading && !isInstructor) {
     return (
-      <section style={{ padding: "8rem 2rem", minHeight: "100vh", background: "#0a0a12", textAlign: "center" }}>
+      <section style={{ padding: "8rem 2rem", minHeight: "100vh", background: "var(--bg)", textAlign: "center" }}>
         <h1 style={{ fontSize: "1.8rem", fontWeight: 700, marginBottom: "0.75rem" }}>Instructor dashboard</h1>
-        <p style={{ color: "#8b87a8", marginBottom: "1.5rem" }}>Sign in with an approved instructor account to see this page.</p>
-        <Link to="/become-instructor" style={{ color: "#818cf8", fontWeight: 600, textDecoration: "none" }}>Apply to teach →</Link>
+        <p style={{ color: "var(--muted)", marginBottom: "1.5rem" }}>Sign in with an approved instructor account to see this page.</p>
+        <Link to="/become-instructor" style={{ color: "var(--primary)", fontWeight: 600, textDecoration: "none" }}>Apply to teach →</Link>
       </section>
     );
   }
@@ -247,13 +247,13 @@ export default function InstructorDashboard() {
   return (
     <div ref={pageRef}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "#818cf8", fontWeight: 600, marginBottom: "0.5rem" }}>Instructor dashboard</p>
-        <h1 className="rs-h1" style={{ fontSize: "clamp(1.8rem,4vw,2.6rem)", fontWeight: 700, marginBottom: "2rem" }}>
+        <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--primary)", fontWeight: 700, marginBottom: "0.5rem" }}>Instructor dashboard</p>
+        <h1 className="rs-h1" style={{ fontSize: "clamp(1.8rem,4vw,2.6rem)", fontWeight: 800, marginBottom: "2rem" }}>
           Welcome back, {user?.firstname || "instructor"}
         </h1>
 
         {loadError && (
-          <div role="alert" style={{ marginBottom: "1.5rem", padding: "0.8rem 1rem", borderRadius: 10, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#fca5a5" }}>
+          <div role="alert" style={{ marginBottom: "1.5rem", padding: "0.8rem 1rem", borderRadius: 10, background: "var(--danger-soft)", border: "1px solid rgba(239,68,68,0.3)", color: "#B91C1C" }}>
             {loadError}
           </div>
         )}
@@ -265,9 +265,9 @@ export default function InstructorDashboard() {
             { label: "Published", value: stats.published },
             { label: "Students", value: stats.students },
           ].map((s) => (
-            <div key={s.label} className="id-card" style={{ padding: "1.25rem", borderRadius: 14, border: "1px solid rgba(255,255,255,0.08)", background: "#12121f" }}>
-              <div style={{ fontSize: "1.8rem", fontWeight: 700, background: "linear-gradient(135deg,#818cf8,#c084fc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{s.value}</div>
-              <div style={{ color: "#8b87a8", fontSize: "0.85rem", marginTop: "0.25rem" }}>{s.label}</div>
+            <div key={s.label} className="id-card" style={{ padding: "1.25rem", borderRadius: 14, border: "1px solid var(--border)", background: "var(--surface)", boxShadow: "var(--shadow-sm)" }}>
+              <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "var(--primary)" }}>{s.value}</div>
+              <div style={{ color: "var(--muted)", fontSize: "0.85rem", marginTop: "0.25rem" }}>{s.label}</div>
             </div>
           ))}
         </div>
@@ -276,21 +276,21 @@ export default function InstructorDashboard() {
 
         <div className="rs-split" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: "1.5rem", alignItems: "start" }}>
           {/* Courses */}
-          <div className="id-card" style={{ padding: "1.5rem", borderRadius: 16, border: "1px solid rgba(255,255,255,0.08)", background: "#12121f" }}>
-            <h2 style={{ fontSize: "1.1rem", fontWeight: 600, marginBottom: "1rem" }}>Your courses</h2>
+          <div className="id-card" style={{ padding: "1.5rem", borderRadius: 16, border: "1px solid var(--border)", background: "var(--surface)", boxShadow: "var(--shadow-sm)" }}>
+            <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "1rem" }}>Your courses</h2>
             {loading ? (
-              <p style={{ color: "#8b87a8" }}>Loading…</p>
+              <p style={{ color: "var(--muted)" }}>Loading…</p>
             ) : courses.length === 0 ? (
-              <p style={{ color: "#8b87a8", lineHeight: 1.6 }}>You have not published a course yet. Courses you create will appear here.</p>
+              <p style={{ color: "var(--muted)", lineHeight: 1.6 }}>You have not published a course yet. Courses you create will appear here.</p>
             ) : (
               <div className="rs-scroll-x">
                 {courses.map((c) => (
-                  <div key={c._id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem", padding: "0.85rem 0", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                  <div key={c._id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem", padding: "0.85rem 0", borderTop: "1px solid var(--border)" }}>
                     <div>
                       <div style={{ fontWeight: 600, marginBottom: "0.2rem" }}>{c.title}</div>
-                      <div style={{ color: "#8b87a8", fontSize: "0.82rem" }}>{c.students} students · {c.level || "All levels"}</div>
+                      <div style={{ color: "var(--muted)", fontSize: "0.82rem" }}>{c.students} students · {c.level || "All levels"}</div>
                     </div>
-                    <span style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", borderRadius: 999, border: "1px solid rgba(255,255,255,0.1)", color: c.isPublished ? "#a5b4fc" : "#8b87a8", whiteSpace: "nowrap" }}>
+                    <span style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem", borderRadius: 999, border: "1px solid var(--border)", background: c.isPublished ? "var(--primary-soft)" : "var(--surface-subtle)", color: c.isPublished ? "var(--primary)" : "var(--muted)", fontWeight: 600, whiteSpace: "nowrap" }}>
                       {c.isPublished ? "Published" : "Draft"}
                     </span>
                   </div>
@@ -300,10 +300,10 @@ export default function InstructorDashboard() {
           </div>
 
           {/* Profile */}
-          <form onSubmit={handleSave} className="id-card" style={{ padding: "1.5rem", borderRadius: 16, border: "1px solid rgba(255,255,255,0.08)", background: "#12121f", display: "grid", gap: "0.9rem" }}>
-            <h2 style={{ fontSize: "1.1rem", fontWeight: 600, marginBottom: "0.2rem" }}>Your profile</h2>
+          <form onSubmit={handleSave} className="id-card" style={{ padding: "1.5rem", borderRadius: 16, border: "1px solid var(--border)", background: "var(--surface)", boxShadow: "var(--shadow-sm)", display: "grid", gap: "0.9rem" }}>
+            <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "0.2rem" }}>Your profile</h2>
             <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
-              <div style={{ width: 64, height: 64, borderRadius: "50%", overflow: "hidden", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: "1.2rem", flexShrink: 0 }}>
+              <div style={{ width: 64, height: 64, borderRadius: "50%", overflow: "hidden", background: "var(--gradient-primary)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: "1.2rem", flexShrink: 0 }}>
                 {user?.avatar ? <img src={fileUrl(user.avatar)} alt="Your profile" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : (user?.firstname || "I").charAt(0).toUpperCase()}
               </div>
               <label style={{ ...inputStyle, width: "auto", cursor: avatarBusy ? "wait" : "pointer", fontSize: "0.82rem", padding: "0.5rem 0.9rem" }}>
@@ -311,7 +311,7 @@ export default function InstructorDashboard() {
                 <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleAvatar} disabled={avatarBusy} style={{ display: "none" }} />
               </label>
             </div>
-            <div style={{ color: "#8b87a8", fontSize: "0.82rem", marginBottom: "0.2rem" }}>{user?.usermail}</div>
+            <div style={{ color: "var(--muted)", fontSize: "0.82rem", marginBottom: "0.2rem" }}>{user?.usermail}</div>
 
             <div className="rs-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.8rem" }}>
               <div>

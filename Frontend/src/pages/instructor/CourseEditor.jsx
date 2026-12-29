@@ -170,7 +170,7 @@ export default function CourseEditor() {
       <Card>
         <div style={{ fontWeight: 700, marginBottom: 8 }}>Thumbnail</div>
         <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
-          <div style={{ width: 180, aspectRatio: "16/9", borderRadius: 10, overflow: "hidden", background: "linear-gradient(135deg,#1a1a2e,#12121f)", border: `1px solid ${C.border}` }}>
+          <div style={{ width: 180, aspectRatio: "16/9", borderRadius: 10, overflow: "hidden", background: "var(--surface-subtle)", border: `1px solid ${C.border}` }}>
             {(pendingThumb.preview || course?.thumbnail) && (
               <img src={pendingThumb.preview || fileUrl(course.thumbnail)} alt="Course thumbnail" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             )}

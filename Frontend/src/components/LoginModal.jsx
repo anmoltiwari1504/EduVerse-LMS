@@ -91,7 +91,12 @@ export default function LoginModal({ onClose, initialMode }) {
 
       handleCloseFunc();
     } catch (err) {
-      setRegisterError(err.response?.data?.message || "Could not create your account. Try again.");
+      const msg =
+        err.response?.data?.message ||
+        (!err.response
+          ? "Cannot reach the server. Check that the backend is running on port 1234."
+          : "Could not create your account. Try again.");
+      setRegisterError(msg);
     }
   };
 
@@ -114,6 +119,12 @@ export default function LoginModal({ onClose, initialMode }) {
     toast.success(data.message || "Signed in with Google");
     handleCloseFunc();
   };
+  const handleEnter = (action) => (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      action();
+    }
+  }
 
   const handleLogin = async () => {
     try {
@@ -128,7 +139,12 @@ export default function LoginModal({ onClose, initialMode }) {
       handleCloseFunc();
     } catch (err) {
       console.error(err.response?.data || err.message);
-      toast.error(err.response?.data?.message || "Login Failed");
+      const msg =
+        err.response?.data?.message ||
+        (!err.response
+          ? "Cannot reach the server. Check that the backend is running on port 1234."
+          : "Login Failed");
+      toast.error(msg);
     }
   };
 
@@ -240,11 +256,11 @@ export default function LoginModal({ onClose, initialMode }) {
 
   const inp = {
     width: "100%",
-    background: "rgba(255,255,255,0.05)",
-    border: "1px solid rgba(255,255,255,0.1)",
+    background: "var(--surface)",
+    border: "1px solid var(--border)",
     borderRadius: 10,
     padding: "11px 14px",
-    color: "#f1f0ff",
+    color: "var(--text)",
     fontSize: "0.875rem",
     fontFamily: "inherit",
     marginBottom: 10,
@@ -259,7 +275,7 @@ export default function LoginModal({ onClose, initialMode }) {
         position: "fixed",
         inset: 0,
         zIndex: 1000,
-        background: "rgba(5,5,15,0.75)",
+        background: "var(--glass-modal-overlay)",
         backdropFilter: "blur(8px)",
         display: "flex",
         alignItems: "center",
@@ -269,64 +285,32 @@ export default function LoginModal({ onClose, initialMode }) {
     >
       <div
         ref={modalRef}
-        className="rs-modal lm-modal"
+        className="rs-modal lm-modal glass-modal"
         style={{
           width: "100%",
           maxWidth: 420,
           maxHeight: "90vh",
           overflowY: "auto",
-          background: "rgba(18,18,32,0.85)",
-          backdropFilter: "blur(24px)",
-          WebkitBackdropFilter: "blur(24px)",
-          border: "1px solid rgba(255,255,255,0.1)",
+          color: "var(--text)",
           borderRadius: 24,
           padding: "clamp(1.5rem, 5vw, 2rem)",
           position: "relative",
-          boxShadow:
-            "0 25px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(129,140,248,0.05)",
         }}
       >
-        {/* Glow orbs */}
-        <div
-          style={{
-            position: "absolute",
-            width: 200,
-            height: 200,
-            background: "rgba(79,70,229,0.18)",
-            borderRadius: "50%",
-            filter: "blur(60px)",
-            top: -60,
-            left: -60,
-            pointerEvents: "none",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            width: 150,
-            height: 150,
-            background: "rgba(124,58,237,0.12)",
-            borderRadius: "50%",
-            filter: "blur(50px)",
-            bottom: -40,
-            right: -40,
-            pointerEvents: "none",
-          }}
-        />
-
         {/* Close */}
         <button
           onClick={handleCloseFunc}
+          aria-label="Close modal"
           style={{
             position: "absolute",
             top: 16,
             right: 18,
-            background: "rgba(255,255,255,0.06)",
-            border: "1px solid rgba(255,255,255,0.08)",
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
             borderRadius: 8,
             width: 32,
             height: 32,
-            color: "#8b87a8",
+            color: "var(--muted)",
             fontSize: "1rem",
             cursor: "pointer",
             display: "flex",
@@ -362,7 +346,7 @@ export default function LoginModal({ onClose, initialMode }) {
               style={{
                 fontSize: "1.4rem",
                 fontWeight: 900,
-                background: "linear-gradient(135deg,#818cf8,#c084fc)",
+                background: "var(--gradient-hero)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 marginBottom: 4,
@@ -372,7 +356,7 @@ export default function LoginModal({ onClose, initialMode }) {
             </div>
             <h2
               style={{
-                color: "#f1f0ff",
+                color: "var(--text)",
                 fontSize: "1.25rem",
                 fontWeight: 700,
                 marginBottom: 4,
@@ -382,7 +366,7 @@ export default function LoginModal({ onClose, initialMode }) {
             </h2>
             <p
               style={{
-                color: "#8b87a8",
+                color: "var(--muted)",
                 fontSize: "0.85rem",
                 marginBottom: 24,
               }}
@@ -394,18 +378,17 @@ export default function LoginModal({ onClose, initialMode }) {
               name="usermail"
               style={inp}
               type="email"
-              placeholder="usermail address"
+              placeholder="Email address"
               onFocus={(e) => {
-                e.target.style.borderColor = "rgba(129,140,248,0.65)";
-                e.target.style.background = "rgba(129,140,248,0.08)";
-                e.target.style.boxShadow = "0 0 0 3px rgba(129,140,248,0.13)";
+                e.target.style.borderColor = "var(--primary)";
+                e.target.style.boxShadow = "0 0 0 3px var(--primary-soft)";
               }}
               onBlur={(e) => {
-                e.target.style.borderColor = "rgba(255,255,255,0.1)";
-                e.target.style.background = "rgba(255,255,255,0.05)";
+                e.target.style.borderColor = "var(--border)";
                 e.target.style.boxShadow = "none";
               }}
               value={loginData.usermail}
+              onKeyDown={handleEnter(handleLogin)}
               onChange={handleLoginChange}
             />
             <input
@@ -414,16 +397,15 @@ export default function LoginModal({ onClose, initialMode }) {
               type="password"
               placeholder="Password"
               onFocus={(e) => {
-                e.target.style.borderColor = "rgba(129,140,248,0.65)";
-                e.target.style.background = "rgba(129,140,248,0.08)";
-                e.target.style.boxShadow = "0 0 0 3px rgba(129,140,248,0.13)";
+                e.target.style.borderColor = "var(--primary)";
+                e.target.style.boxShadow = "0 0 0 3px var(--primary-soft)";
               }}
               onBlur={(e) => {
-                e.target.style.borderColor = "rgba(255,255,255,0.1)";
-                e.target.style.background = "rgba(255,255,255,0.05)";
+                e.target.style.borderColor = "var(--border)";
                 e.target.style.boxShadow = "none";
               }}
               value={loginData.password}
+                onKeyDown={handleEnter(handleLogin)}
               onChange={handleLoginChange}
             />
 
@@ -436,10 +418,13 @@ export default function LoginModal({ onClose, initialMode }) {
             >
               <span
                 style={{
-                  color: "#818cf8",
+                  color: "var(--primary)",
                   fontSize: "0.8rem",
+                  fontWeight: 600,
                   cursor: "pointer",
                 }}
+
+                 
               >
                 Forgot password?
               </span>
@@ -451,7 +436,7 @@ export default function LoginModal({ onClose, initialMode }) {
                 padding: "11px",
                 borderRadius: 10,
                 border: "none",
-                background: "linear-gradient(135deg,#4f46e5,#7c3aed)",
+                background: "var(--primary)",
                 color: "#fff",
                 fontFamily: "inherit",
                 fontSize: "0.9rem",
@@ -476,17 +461,17 @@ export default function LoginModal({ onClose, initialMode }) {
                 style={{
                   flex: 1,
                   height: 1,
-                  background: "rgba(255,255,255,0.07)",
+                  background: "var(--border)",
                 }}
               />
-              <span style={{ color: "#3e3b56", fontSize: "0.75rem" }}>
+              <span style={{ color: "var(--muted)", fontSize: "0.75rem" }}>
                 or continue with
               </span>
               <span
                 style={{
                   flex: 1,
                   height: 1,
-                  background: "rgba(255,255,255,0.07)",
+                  background: "var(--border)",
                 }}
               />
             </div>
@@ -498,13 +483,13 @@ export default function LoginModal({ onClose, initialMode }) {
                 textAlign: "center",
                 marginTop: 18,
                 fontSize: "0.82rem",
-                color: "#4a4766",
+                color: "var(--muted)",
               }}
             >
               Don't have an account?{" "}
               <span
                 onClick={handleToggle}
-                style={{ color: "#818cf8", cursor: "pointer", fontWeight: 600 }}
+                style={{ color: "var(--primary)", cursor: "pointer", fontWeight: 600 }}
               >
                 Register free
               </span>
@@ -527,7 +512,7 @@ export default function LoginModal({ onClose, initialMode }) {
               style={{
                 fontSize: "1.4rem",
                 fontWeight: 900,
-                background: "linear-gradient(135deg,#818cf8,#c084fc)",
+                background: "var(--gradient-hero)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 marginBottom: 4,
@@ -536,7 +521,7 @@ export default function LoginModal({ onClose, initialMode }) {
               EduVerse
             </div>
             <h2
-              style={{ color: "#f1f0ff", fontSize: "1.25rem", fontWeight: 700 }}
+              style={{ color: "var(--text)", fontSize: "1.25rem", fontWeight: 700, marginBottom: 12 }}
             >
               Create account
             </h2>
@@ -622,13 +607,13 @@ export default function LoginModal({ onClose, initialMode }) {
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
             {confirmPassword.length > 0 && confirmPassword !== registerData.password && (
-              <div style={{ fontSize: "0.78rem", color: "#fca5a5", marginTop: -4, marginBottom: 10 }}>
+              <div style={{ fontSize: "0.78rem", color: "var(--danger)", marginTop: -4, marginBottom: 10 }}>
                 Passwords do not match
               </div>
             )}
 
             {registerError && (
-              <div role="alert" style={{ fontSize: "0.8rem", color: "#fca5a5", marginBottom: 10 }}>
+              <div role="alert" style={{ fontSize: "0.8rem", color: "var(--danger)", marginBottom: 10 }}>
                 {registerError}
               </div>
             )}
@@ -640,8 +625,9 @@ export default function LoginModal({ onClose, initialMode }) {
                 padding: "11px",
                 borderRadius: 10,
                 border: "none",
-                background: "linear-gradient(135deg,#4f46e5,#7c3aed)",
+                background: "var(--primary)",
                 color: "#fff",
+                fontWeight: 600,
                 cursor: "pointer",
               }}
             >
@@ -649,17 +635,17 @@ export default function LoginModal({ onClose, initialMode }) {
             </button>
 
             <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "14px 0" }}>
-              <span style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.07)" }} />
-              <span style={{ color: "#3e3b56", fontSize: "0.75rem" }}>or sign up with</span>
-              <span style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.07)" }} />
+              <span style={{ flex: 1, height: 1, background: "var(--border)" }} />
+              <span style={{ color: "var(--muted)", fontSize: "0.75rem" }}>or sign up with</span>
+              <span style={{ flex: 1, height: 1, background: "var(--border)" }} />
             </div>
             <GoogleAuthButton label="Sign up with Google" onSuccess={handleGoogleSuccess} />
 
-            <p style={{ textAlign: "center", marginTop: 16 }}>
+            <p style={{ textAlign: "center", marginTop: 16, fontSize: "0.82rem", color: "var(--muted)" }}>
               Already have an account?{" "}
               <span
                 onClick={handleToggle}
-                style={{ color: "#818cf8", cursor: "pointer" }}
+                style={{ color: "var(--primary)", fontWeight: 600, cursor: "pointer" }}
               >
                 Sign in
               </span>

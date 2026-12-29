@@ -10,10 +10,11 @@ export default function InstructorCard({ instructor }) {
         display: "flex",
         gap: "1rem",
         alignItems: "center",
-        background: "rgba(255,255,255,0.035)",
-        border: "1px solid rgba(255,255,255,0.08)",
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
         borderRadius: 16,
         padding: "1.25rem",
+        boxShadow: "var(--shadow-sm)",
       }}
     >
       <div
@@ -23,7 +24,7 @@ export default function InstructorCard({ instructor }) {
           borderRadius: "50%",
           overflow: "hidden",
           flexShrink: 0,
-          background: "linear-gradient(135deg,#4f46e5,#7c3aed)",
+          background: "var(--gradient-primary)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -43,16 +44,16 @@ export default function InstructorCard({ instructor }) {
         )}
       </div>
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontWeight: 700, fontSize: "1.05rem", color: "#f1f0ff" }}>
+        <div style={{ fontWeight: 700, fontSize: "1.05rem", color: "var(--text)" }}>
           {instructor.name || "Instructor"}
         </div>
         {instructor.expertise && (
-          <div style={{ color: "#a5b4fc", fontSize: "0.84rem", marginTop: 2 }}>
+          <div style={{ color: "var(--primary)", fontSize: "0.84rem", fontWeight: 600, marginTop: 2 }}>
             {instructor.expertise}
           </div>
         )}
         {instructor.bio && (
-          <p style={{ color: "#8b87a8", fontSize: "0.86rem", marginTop: 6, lineHeight: 1.55 }}>
+          <p style={{ color: "var(--muted)", fontSize: "0.86rem", marginTop: 6, lineHeight: 1.55 }}>
             {instructor.bio}
           </p>
         )}

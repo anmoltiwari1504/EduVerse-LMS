@@ -45,13 +45,13 @@ export default function PreLoader({ onDone }) {
 
   return (
     <div ref={preRef} style={{
-      position: "fixed", inset: 0, background: "#0a0a12", zIndex: 9999,
+      position: "fixed", inset: 0, background: "var(--bg)", zIndex: 9999,
       display: "flex", flexDirection: "column", alignItems: "center",
       justifyContent: "center", gap: "2rem",
     }}>
       <div ref={logoRef} style={{
         fontSize: "2.5rem", fontWeight: 900,
-        background: "linear-gradient(135deg,#818cf8,#a78bfa,#c084fc)",
+        background: "var(--gradient-hero)",
         WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
       }}>
         EduVerse
@@ -59,13 +59,13 @@ export default function PreLoader({ onDone }) {
 
       <div ref={ringRef} style={{
         width: 60, height: 60, borderRadius: "50%",
-        border: "2px solid rgba(129,140,248,0.2)", borderTopColor: "#818cf8",
+        border: "2px solid var(--border)", borderTopColor: "var(--primary)",
         animation: "spin 1s linear infinite",
       }} />
 
-      <div ref={barRef} style={{ width: 200, height: 2, background: "rgba(255,255,255,0.08)", borderRadius: 2, overflow: "hidden" }}>
+      <div ref={barRef} style={{ width: 200, height: 3, background: "var(--border)", borderRadius: 3, overflow: "hidden" }}>
         <div style={{
-          height: "100%", background: "linear-gradient(90deg,#818cf8,#c084fc)",
+          height: "100%", background: "var(--gradient-hero)",
           width: `${progress}%`, transition: "width 0.3s ease",
         }} />
       </div>

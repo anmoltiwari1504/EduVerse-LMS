@@ -26,6 +26,7 @@ export function ProgressBar({ value = 0 }) {
 }
 
 import AnnouncementBanner from "../../components/AnnouncementBanner";
+import AiLearningPathCard from "../../components/ai/AiLearningPathCard";
 
 export default function StudentDashboard() {
   const [learning, setLearning] = useState({ recentCourses: [], recentlyWatched: [], bookmarks: [] });
@@ -371,6 +372,8 @@ export default function StudentDashboard() {
           )}
         </div>
       </Card>
+
+      <AiLearningPathCard />
     </>
   );
 }

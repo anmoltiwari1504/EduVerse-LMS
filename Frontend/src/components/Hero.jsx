@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { useNavigate } from "react-router-dom";
+import ThreeBackground from "./ThreeBackground";
 
 export default function Hero() {
   const badgeRef = useRef(null);
@@ -38,27 +39,28 @@ export default function Hero() {
   }, []);
 
   return (
-    <section style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden", padding: "6rem 1.5rem 4rem" }}>
-      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 80% 60% at 50% 0%,rgba(79,70,229,0.15) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 80% 80%,rgba(124,58,237,0.1) 0%,transparent 60%)" }} />
+    <section style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden", padding: "7rem 1.5rem 4.5rem", background: "var(--gradient-hero)", color: "#FFFFFF" }}>
+      <ThreeBackground />
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 70% 50% at 50% 0%,rgba(255,255,255,0.12) 0%,transparent 65%)" }} />
 
       {orbs.map((orb, i) => (
-        <div key={i} style={{ position: "absolute", borderRadius: "50%", filter: "blur(80px)", willChange: "transform", transform: "translateZ(0)", pointerEvents: "none", animation: "float 8s ease-in-out infinite", animationDelay: orb.delay, width: orb.w, height: orb.h, background: orb.bg, top: orb.top, left: orb.left, bottom: orb.bottom, right: orb.right }} />
+        <div key={i} style={{ position: "absolute", borderRadius: "50%", filter: "blur(80px)", willChange: "transform", transform: "translateZ(0)", pointerEvents: "none", animation: "float 8s ease-in-out infinite", animationDelay: orb.delay, width: orb.w, height: orb.h, background: "rgba(255,255,255,0.14)", top: orb.top, left: orb.left, bottom: orb.bottom, right: orb.right }} />
       ))}
 
-      <div style={{ position: "relative", textAlign: "center", maxWidth: 860, width: "100%", zIndex: 2 }}>
-        <div ref={badgeRef} style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.4rem 1rem", borderRadius: 50, border: "1px solid rgba(129,140,248,0.3)", background: "rgba(79,70,229,0.1)", color: "#a5b4fc", fontSize: "0.8rem", fontWeight: 500, marginBottom: "1.5rem" }}>
-          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#818cf8", animation: "pulse 2s infinite", display: "inline-block" }} />
+      <div style={{ position: "relative", textAlign: "center", maxWidth: 880, width: "100%", zIndex: 2 }}>
+        <div ref={badgeRef} className="glass-hero-card" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.45rem 1.1rem", borderRadius: 50, color: "#FFFFFF", fontSize: "0.82rem", fontWeight: 600, marginBottom: "1.5rem" }}>
+          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#FFFFFF", animation: "pulse 2s infinite", display: "inline-block" }} />
           10,000+ learners enrolled this month
         </div>
 
-        <h1 ref={titleRef} style={{fontSize: "clamp(2.2rem,7vw,5.5rem)", fontWeight: 900, lineHeight: 1.08, marginBottom: "1.5rem" }}>
+        <h1 ref={titleRef} style={{ fontSize: "clamp(2.2rem,6.5vw,4.8rem)", fontWeight: 900, lineHeight: 1.08, marginBottom: "1.5rem", color: "#FFFFFF", letterSpacing: "-0.025em" }}>
           Upgrade Your Skills with<br />
-          <span style={{ background: "linear-gradient(135deg,#818cf8 0%,#c084fc 50%,#f472b6 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+          <span style={{ color: "#E0E7FF", textDecoration: "underline", textDecorationColor: "rgba(255,255,255,0.4)", textUnderlineOffset: "8px" }}>
             Industry-Level
           </span>{" "}Courses
         </h1>
 
-        <p ref={subRef} style={{ fontSize: "clamp(0.95rem,2.5vw,1.1rem)", color: "#8b87a8", maxWidth: 580, margin: "0 auto 2.5rem", lineHeight: 1.7 }}>
+        <p ref={subRef} style={{ fontSize: "clamp(0.98rem,2.5vw,1.12rem)", color: "rgba(255,255,255,0.9)", maxWidth: 580, margin: "0 auto 2.5rem", lineHeight: 1.7 }}>
           Expert-led courses designed to take you from beginner to pro. Learn at your pace, build real projects, and land your dream role.
         </p>
 
@@ -69,19 +71,19 @@ export default function Hero() {
       behavior: "smooth",
       block: "start",
     });
-  }}style={{ padding: "0.8rem 2rem", borderRadius: 10, fontFamily: "inherit", fontSize: "0.95rem", fontWeight: 600, cursor: "pointer", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", border: "none", color: "#fff" }}>
+  }} style={{ padding: "0.85rem 2rem", borderRadius: 12, fontFamily: "inherit", fontSize: "0.95rem", fontWeight: 700, cursor: "pointer", background: "#FFFFFF", border: "none", color: "var(--primary)", boxShadow: "0 10px 25px rgba(15,23,42,0.18)" }}>
             Explore Courses →
           </button>
-          <button onClick={() => navigate("/become-instructor")} style={{ padding: "0.8rem 2rem", borderRadius: 10, fontFamily: "inherit", fontSize: "0.95rem", fontWeight: 600, cursor: "pointer", background: "transparent", border: "1px solid rgba(255,255,255,0.12)", color: "#8b87a8" }}>
+          <button onClick={() => navigate("/become-instructor")} className="glass-hero-card" style={{ padding: "0.85rem 2rem", borderRadius: 12, fontFamily: "inherit", fontSize: "0.95rem", fontWeight: 600, cursor: "pointer", color: "#FFFFFF" }}>
             Become an Instructor
           </button>
         </div>
 
-        <div ref={statsRef} className="hero-stats" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "2.5rem", marginTop: "3.5rem", paddingTop: "3rem", borderTop: "1px solid rgba(255,255,255,0.07)", flexWrap: "wrap" }}>
+        <div ref={statsRef} className="hero-stats" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "1rem", marginTop: "3.2rem" }}>
           {stats.map(([num, label]) => (
-            <div key={label} style={{ textAlign: "center" }}>
-              <div style={{fontSize: "clamp(1.5rem,3vw,2rem)", fontWeight: 700, color: "#f1f0ff" }}>{num}</div>
-              <div style={{fontSize: "0.8rem", color: "#8b87a8", marginTop: 2 }}>{label}</div>
+            <div key={label} className="glass-hero-card" style={{ textAlign: "center", borderRadius: 16, padding: "1.1rem 1rem" }}>
+              <div style={{ fontSize: "clamp(1.5rem,3vw,2rem)", fontWeight: 800, color: "#FFFFFF" }}>{num}</div>
+              <div style={{ fontSize: "0.82rem", color: "rgba(255,255,255,0.85)", marginTop: 2, fontWeight: 500 }}>{label}</div>
             </div>
           ))}
         </div>

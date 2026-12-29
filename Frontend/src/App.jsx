@@ -22,6 +22,7 @@ const InstructorPreview = lazy(() => import("./pages/instructor/InstructorPrevie
 const InstructorStudents = lazy(() => import("./pages/instructor/InstructorStudents"));
 const StudentDetail = lazy(() => import("./pages/instructor/StudentDetail"));
 const InstructorAnalytics = lazy(() => import("./pages/instructor/InstructorAnalytics"));
+const InstructorAiAssistant = lazy(() => import("./pages/instructor/AiAssistant"));
 const InstructorAssignments = lazy(() => import("./pages/instructor/InstructorAssignments"));
 const Aboutus = lazy(() => import("./components/Aboutus"));
 const Career = lazy(() => import("./components/Career"));
@@ -52,6 +53,7 @@ const AdminReports = lazy(() => import("./pages/admin/Reports"));
 const AdminAuditLogs = lazy(() => import("./pages/admin/AuditLogs"));
 const AdminPaymentRequests = lazy(() => import("./pages/admin/PaymentRequests"));
 const AdminNotes = lazy(() => import("./pages/admin/Notes"));
+const AdminAiManagement = lazy(() => import("./pages/admin/AiManagement"));
 const StudentSupport = lazy(() => import("./pages/student/Support"));
 const StudentRefunds = lazy(() => import("./pages/student/Refunds"));
 const InstructorSupport = lazy(() => import("./pages/instructor/Support"));
@@ -64,6 +66,8 @@ const StudentCourses = lazy(() => import("./pages/student/MyCourses"));
 const StudentAssignments = lazy(() => import("./pages/student/Assignments"));
 const StudentCertificates = lazy(() => import("./pages/student/Certificates"));
 const StudentProfile = lazy(() => import("./pages/student/Profile"));
+const StudentAiTutor = lazy(() => import("./pages/student/AiTutor"));
+const StudentAiStudyTools = lazy(() => import("./pages/student/AiStudyTools"));
 const FooterInstructors = lazy(() => import("./pages/info/Instructors"));
 const FooterPress = lazy(() => import("./pages/info/Press"));
 const FooterHelpCenter = lazy(() => import("./pages/info/HelpCenter"));
@@ -107,9 +111,9 @@ export default function App() {
       <style>{`
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-          font-family: 'DM Sans', sans-serif;
-          background: #0a0a12;
-          color: #f1f0ff;
+          font-family: var(--font-sans);
+          background: var(--bg);
+          color: var(--text);
           overflow-x: hidden;
           line-height: 1.6;
         }
@@ -149,6 +153,7 @@ export default function App() {
                 <Route path="students/:userId" element={<StudentDetail />} />
                 <Route path="assignments" element={<InstructorAssignments />} />
                 <Route path="analytics" element={<InstructorAnalytics />} />
+                <Route path="ai-assistant" element={<InstructorAiAssistant />} />
                 <Route path="question-banks" element={<QuestionBanks />} />
                 <Route path="exams" element={<Exams />} />
                 <Route path="exams/new" element={<ExamEditor />} />
@@ -181,6 +186,8 @@ export default function App() {
             <Route path="student" element={<StudentLayout />}>
               <Route index element={<StudentDashboard />} />
               <Route path="courses" element={<StudentCourses />} />
+              <Route path="ai-tutor" element={<StudentAiTutor />} />
+              <Route path="ai-study" element={<StudentAiStudyTools />} />
               <Route path="assignments" element={<StudentAssignments />} />
               <Route path="certificates" element={<StudentCertificates />} />
               <Route path="exams" element={<StudentExams />} />
@@ -212,6 +219,7 @@ export default function App() {
               <Route path="reports" element={<AdminReports />} />
               <Route path="audit-logs" element={<AdminAuditLogs />} />
               <Route path="notes" element={<AdminNotes />} />
+              <Route path="ai" element={<AdminAiManagement />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
           </Routes>

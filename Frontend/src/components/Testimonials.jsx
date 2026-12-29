@@ -30,33 +30,34 @@ export default function Testimonials() {
   }, []);
 
   return (
-    <section className="rs-section" style={{ padding: "6rem 2rem", background: "#0a0a12" }}>
+    <section className="rs-section" style={{ padding: "6rem 2rem", background: "var(--bg)" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto" }}>
         <div ref={headingRef} style={{ textAlign: "center", maxWidth: 560, margin: "0 auto 3rem" }}>
-          <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "#818cf8", fontWeight: 600, marginBottom: "0.75rem" }}>Testimonials</p>
-          <h2 style={{fontSize: "clamp(1.8rem,4vw,3rem)", fontWeight: 700, lineHeight: 1.2 }}>
+          <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--primary)", fontWeight: 700, marginBottom: "0.75rem" }}>Testimonials</p>
+          <h2 style={{ fontSize: "clamp(1.8rem,4vw,3rem)", fontWeight: 800, lineHeight: 1.2, color: "var(--text)" }}>
             What our learners{" "}
-            <span style={{ background: "linear-gradient(135deg,#818cf8,#c084fc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>say</span>
+            <span style={{ color: "var(--primary)" }}>say</span>
           </h2>
         </div>
 
         <div ref={gridRef} className="testi-grid rs-grid-3" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "1.5rem" }}>
           {MOCK_TESTI.map((t, i) => (
             <div key={t.name} className="testi-card-item" style={{
-              background: "rgba(255,255,255,0.035)",
-              border: `1px solid ${i === activeIdx ? "rgba(129,140,248,0.3)" : "rgba(255,255,255,0.07)"}`,
+              background: "var(--surface)",
+              border: `1px solid ${i === activeIdx ? "rgba(79,70,229,0.35)" : "var(--border)"}`,
               borderRadius: 16, padding: "1.75rem",
+              boxShadow: i === activeIdx ? "var(--shadow-md)" : "var(--shadow-sm)",
               transform: i === activeIdx ? "translateY(-4px)" : "translateY(0)",
-              transition: "border-color 0.4s, transform 0.4s",
+              transition: "border-color 0.35s, transform 0.35s, box-shadow 0.35s",
             }}>
-              <div style={{ fontSize: "2.5rem", lineHeight: 1, color: "rgba(129,140,248,0.2)", fontFamily: "serif", marginBottom: "0.5rem" }}>"</div>
-              <p style={{ fontSize: "0.9rem", color: "#8b87a8", lineHeight: 1.7, marginBottom: "1.25rem" }}>{t.text}</p>
+              <div style={{ fontSize: "2.5rem", lineHeight: 1, color: "rgba(79,70,229,0.2)", fontFamily: "serif", marginBottom: "0.5rem" }}>"</div>
+              <p style={{ fontSize: "0.9rem", color: "var(--muted)", lineHeight: 1.7, marginBottom: "1.25rem" }}>{t.text}</p>
               <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
                 <div style={{ width: 40, height: 40, borderRadius: "50%", background: `linear-gradient(135deg,${t.color},${t.color}cc)`, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.9rem", color: "#fff", flexShrink: 0 }}>{t.initials}</div>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>{t.name}</div>
-                  <div style={{ fontSize: "0.75rem", color: "#8b87a8" }}>{t.role}</div>
-                  <div style={{ color: "#f59e0b", fontSize: "0.75rem", marginTop: 3 }}>{"★".repeat(t.rating)}</div>
+                  <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text)" }}>{t.name}</div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{t.role}</div>
+                  <div style={{ color: "var(--warning)", fontSize: "0.75rem", marginTop: 3 }}>{"★".repeat(t.rating)}</div>
                 </div>
               </div>
             </div>

@@ -91,7 +91,7 @@ export default function Navbar({ visible }) {
   const logoStyle = {
     fontSize: "1.5rem",
     fontWeight: 900,
-    background: "linear-gradient(135deg,#818cf8,#c084fc)",
+    background: "var(--gradient-hero)",
     WebkitBackgroundClip: "text",
     WebkitTextFillColor: "transparent",
     cursor: "pointer",
@@ -130,22 +130,20 @@ export default function Navbar({ visible }) {
     <>
       <nav
         ref={navRef}
-        className="rs-nav"
+        className="rs-nav glass-navbar"
         style={{
           position: "fixed",
           top: 0,
           left: 0,
           right: 0,
           zIndex: 100,
-          padding: scrolled ? "0.8rem 2rem" : "1.2rem 2rem",
+          padding: scrolled ? "0.8rem 2rem" : "1.1rem 2rem",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          background: scrolled ? "rgba(10,10,18,0.85)" : "transparent",
-          backdropFilter: scrolled ? "blur(20px)" : "none",
-          borderBottom: scrolled ? "1px solid rgba(255,255,255,0.07)" : "none",
+          boxShadow: scrolled ? "var(--shadow-sm)" : "none",
           opacity: 0,
-          transition: "background 0.3s, backdrop-filter 0.3s, padding 0.3s",
+          transition: "box-shadow 0.25s, padding 0.25s",
         }}
       >
         <div style={logoStyle}>EduVerse</div>
@@ -162,14 +160,14 @@ export default function Navbar({ visible }) {
                 key={l}
                 to={path}
                 style={{
-                  color: "#8b87a8",
+                  color: "var(--text)",
                   textDecoration: "none",
                   fontSize: "0.9rem",
-                  fontWeight: 500,
+                  fontWeight: 600,
                   transition: "color 0.2s",
                 }}
-                onMouseEnter={(e) => (e.target.style.color = "#f1f0ff")}
-                onMouseLeave={(e) => (e.target.style.color = "#8b87a8")}
+                onMouseEnter={(e) => (e.target.style.color = "var(--primary)")}
+                onMouseLeave={(e) => (e.target.style.color = "var(--text)")}
               >
                 {l}
               </Link>
@@ -243,13 +241,13 @@ export default function Navbar({ visible }) {
                 onClick={openLogin}
                 style={{
                   padding: "0.45rem 1.2rem",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                  borderRadius: 8,
-                  color: "#8b87a8",
-                  background: "transparent",
+                  border: "1px solid var(--border)",
+                  borderRadius: 10,
+                  color: "var(--text)",
+                  background: "var(--surface)",
                   fontFamily: "inherit",
                   fontSize: "0.85rem",
-                  fontWeight: 500,
+                  fontWeight: 600,
                   cursor: "pointer",
                 }}
               >
@@ -261,12 +259,12 @@ export default function Navbar({ visible }) {
                 style={{
                   padding: "0.45rem 1.2rem",
                   border: "none",
-                  borderRadius: 8,
-                  background: "linear-gradient(135deg,#4f46e5,#7c3aed)",
+                  borderRadius: 10,
+                  background: "var(--primary)",
                   color: "#fff",
                   fontFamily: "inherit",
                   fontSize: "0.85rem",
-                  fontWeight: 500,
+                  fontWeight: 600,
                   cursor: "pointer",
                 }}
               >
@@ -293,7 +291,7 @@ export default function Navbar({ visible }) {
                     height: "42px",
                     borderRadius: "50%",
                     border: "none",
-                    background: "linear-gradient(135deg,#4f46e5,#7c3aed)",
+                    background: "var(--gradient-primary)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -321,17 +319,17 @@ export default function Navbar({ visible }) {
                       minWidth: 230,
                       padding: "0.5rem",
                       borderRadius: 12,
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      background: "#12121f",
-                      boxShadow: "0 20px 40px rgba(0,0,0,0.5)",
+                      border: "1px solid var(--border)",
+                      background: "var(--surface)",
+                      boxShadow: "var(--shadow-lg)",
                       zIndex: 120,
                     }}
                   >
-                    <div style={{ padding: "0.6rem 0.75rem 0.75rem", borderBottom: "1px solid rgba(255,255,255,0.07)", marginBottom: "0.35rem" }}>
-                      <div style={{ color: "#f1f0ff", fontWeight: 600, fontSize: "0.92rem" }}>
+                    <div style={{ padding: "0.6rem 0.75rem 0.75rem", borderBottom: "1px solid var(--border)", marginBottom: "0.35rem" }}>
+                      <div style={{ color: "var(--text)", fontWeight: 600, fontSize: "0.92rem" }}>
                         {[user.firstname, user.lastname].filter(Boolean).join(" ") || "Signed in"}
                       </div>
-                      <div style={{ color: "#8b87a8", fontSize: "0.78rem", marginTop: "0.15rem", wordBreak: "break-all" }}>{user.usermail}</div>
+                      <div style={{ color: "var(--muted)", fontSize: "0.78rem", marginTop: "0.15rem", wordBreak: "break-all" }}>{user.usermail}</div>
                     </div>
                     {menuLinks.map((link) => (
                       <Link
@@ -339,7 +337,7 @@ export default function Navbar({ visible }) {
                         to={link.to}
                         role="menuitem"
                         onClick={() => setProfileOpen(false)}
-                        style={{ display: "block", padding: "0.6rem 0.75rem", borderRadius: 8, color: "#a5b4fc", fontSize: "0.88rem", fontWeight: 500, textDecoration: "none" }}
+                        style={{ display: "block", padding: "0.6rem 0.75rem", borderRadius: 8, color: "var(--primary)", fontSize: "0.88rem", fontWeight: 600, textDecoration: "none" }}
                       >
                         {link.label}
                       </Link>
@@ -351,11 +349,12 @@ export default function Navbar({ visible }) {
               <button
                 onClick={handleLogout}
                 style={{
-                  background: "transparent",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                  color: "#8b87a8",
-                  borderRadius: "8px",
+                  background: "var(--surface)",
+                  border: "1px solid var(--border)",
+                  color: "var(--text)",
+                  borderRadius: 10,
                   padding: "8px 14px",
+                  fontWeight: 600,
                   cursor: "pointer",
                 }}
               >
@@ -383,7 +382,7 @@ export default function Navbar({ visible }) {
               style={{
                 width: 22,
                 height: 2,
-                background: "#8b87a8",
+                background: "var(--text)",
                 borderRadius: 2,
                 display: "block",
               }}
@@ -397,14 +396,13 @@ export default function Navbar({ visible }) {
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(10,10,18,0.97)",
+            background: "var(--surface)",
             zIndex: 99,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
             gap: "1.5rem",
-            backdropFilter: "blur(20px)",
           }}
         >
           <button
@@ -423,7 +421,7 @@ export default function Navbar({ visible }) {
               justifyContent: "center",
               background: "transparent",
               border: "none",
-              color: "#8b87a8",
+              color: "var(--muted)",
               fontSize: "1.5rem",
               lineHeight: 1,
               cursor: "pointer",
@@ -436,7 +434,7 @@ export default function Navbar({ visible }) {
               key={link.to}
               to={link.to}
               onClick={() => setMobileOpen(false)}
-              style={{ color: "#a5b4fc", fontSize: "1.25rem", fontWeight: 500, textDecoration: "none" }}
+              style={{ color: "var(--primary)", fontSize: "1.25rem", fontWeight: 600, textDecoration: "none" }}
             >
               {link.label}
             </Link>
@@ -447,9 +445,9 @@ export default function Navbar({ visible }) {
               onClick={() => setMobileOpen(false)}
               href="#"
               style={{
-                color: "#8b87a8",
+                color: "var(--text)",
                 fontSize: "1.5rem",
-                fontWeight: 500,
+                fontWeight: 600,
                 textDecoration: "none",
               }}
             >
@@ -461,11 +459,12 @@ export default function Navbar({ visible }) {
             style={{
               padding: "0.7rem 2.5rem",
               fontSize: "1rem",
-              border: "1px solid rgba(255,255,255,0.12)",
+              border: "1px solid var(--border)",
               borderRadius: 10,
-              background: "transparent",
-              color: "#a5b4fc",
+              background: "var(--surface)",
+              color: "var(--text)",
               fontFamily: "inherit",
+              fontWeight: 600,
               cursor: "pointer",
             }}
           >
@@ -478,9 +477,10 @@ export default function Navbar({ visible }) {
               fontSize: "1rem",
               border: "none",
               borderRadius: 10,
-              background: "linear-gradient(135deg,#4f46e5,#7c3aed)",
+              background: "var(--primary)",
               color: "#fff",
               fontFamily: "inherit",
+              fontWeight: 600,
               cursor: "pointer",
             }}
           >

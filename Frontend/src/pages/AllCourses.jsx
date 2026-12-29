@@ -61,23 +61,23 @@ export default function AllCourses() {
   }, [loading, courses.length]);
 
   return (
-    <section ref={pageRef} className="rs-section" style={{ padding: "7rem 2rem 6rem", minHeight: "100vh", background: "#0a0a12" }}>
+    <section ref={pageRef} className="rs-section" style={{ padding: "7rem 2rem 6rem", minHeight: "100vh", background: "var(--bg)" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto" }}>
         <div className="ac-header" style={{ marginBottom: "1rem" }}>
-          <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "#818cf8", fontWeight: 600, marginBottom: "0.75rem" }}>
+          <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--primary)", fontWeight: 700, marginBottom: "0.75rem" }}>
             Course catalogue
           </p>
-          <h1 className="rs-h1" style={{ fontSize: "clamp(2rem,4.5vw,3.2rem)", fontWeight: 700, lineHeight: 1.2, marginBottom: "0.75rem" }}>
+          <h1 className="rs-h1" style={{ fontSize: "clamp(2rem,4.5vw,3.2rem)", fontWeight: 800, lineHeight: 1.2, marginBottom: "0.75rem", color: "var(--text)" }}>
             All{" "}
-            <span style={{ background: "linear-gradient(135deg,#818cf8,#c084fc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+            <span style={{ color: "var(--primary)" }}>
               Courses
             </span>
           </h1>
-          <p style={{ color: "#8b87a8", fontSize: "1rem", maxWidth: 620, lineHeight: 1.7, margin: 0 }}>
+          <p style={{ color: "var(--muted)", fontSize: "1rem", maxWidth: 620, lineHeight: 1.7, margin: 0 }}>
             Every course on EduVerse, taught by industry veterans. Pick a course to see its lessons and start learning.
           </p>
         </div>
-        <div className="ac-bar" style={{ height: 2, background: "linear-gradient(90deg,#4f46e5,#c084fc)", borderRadius: 2, marginBottom: "2.5rem" }} />
+        <div className="ac-bar" style={{ height: 2, background: "var(--gradient-hero)", borderRadius: 2, marginBottom: "2.5rem" }} />
 
         <div className="rs-auto-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: "1.5rem" }}>
           {loading
@@ -90,7 +90,7 @@ export default function AllCourses() {
         </div>
 
         {!loading && courses.length === 0 && (
-          <p style={{ color: "#8b87a8", textAlign: "center", padding: "3rem 0" }}>No courses are published yet. Check back soon.</p>
+          <p style={{ color: "var(--muted)", textAlign: "center", padding: "3rem 0" }}>No courses are published yet. Check back soon.</p>
         )}
       </div>
     </section>

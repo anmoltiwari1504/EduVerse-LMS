@@ -37,6 +37,12 @@ const validateEnv = () => {
   if (process.env.NODE_ENV === "production" && !process.env.CLIENT_URL) {
     logger.warn("CLIENT_URL is not set; CORS falls back to http://localhost:5173");
   }
+
+  const aiEnabled = String(process.env.AI_ENABLED ?? "true").trim().toLowerCase() !== "false";
+  const openAiKey = String(process.env.OPENAI_API_KEY || "").trim();
+  if (aiEnabled && (!openAiKey || openAiKey.startsWith("replace-with"))) {
+    logger.warn("OPENAI_API_KEY is not configured; AI features will return 503 while normal LMS features continue working.");
+  }
 };
 
 module.exports = { validateEnv };

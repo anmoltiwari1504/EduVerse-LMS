@@ -24,6 +24,7 @@ const NAV = [
   { to: "/anmol/reports", label: "Reports", icon: "📈" },
   { to: "/anmol/audit-logs", label: "Audit logs", icon: "🧾" },
   { to: "/anmol/notes", label: "My Notepad", icon: "📝" },
+  { to: "/anmol/ai", label: "AI Management", icon: "🤖" },
   { to: "/anmol/settings", label: "Profile & Settings", icon: "⚙️" },
 ];
 
@@ -126,7 +127,7 @@ export default function AdminLayout() {
   }, [navigate, signOut]);
 
   return (
-    <div style={{ minHeight: "100vh", background: T.bg, color: T.text, fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: T.bg, color: T.text, fontFamily: "var(--font-sans)" }}>
       <style>{`
         .adm-side { position: fixed; top: 0; bottom: 0; left: 0; width: 250px; z-index: 200; transition: transform .3s; }
         .adm-main { margin-left: 250px; }
@@ -136,21 +137,21 @@ export default function AdminLayout() {
         .adm-grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
         .adm-grid-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
         .adm-grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
-        .adm-link:hover { background: rgba(255,255,255,0.05); color: ${T.text} !important; }
-        .adm-row:hover { background: rgba(255,255,255,0.03); }
-        .adm-btn:hover { opacity: .88; transform: translateY(-1px); }
-        .adm-btn-ghost:hover { border-color: rgba(129,140,248,.5) !important; color: ${T.text} !important; opacity: 1; }
-        .adm-input:focus { border-color: rgba(129,140,248,.6) !important; box-shadow: 0 0 0 3px rgba(129,140,248,.12); }
+        .adm-link:hover { background: var(--surface-subtle); color: ${T.text} !important; }
+        .adm-row:hover { background: var(--surface-subtle); }
+        .adm-btn:hover { opacity: .92; transform: translateY(-1px); }
+        .adm-btn-ghost:hover { border-color: var(--primary) !important; color: var(--primary) !important; opacity: 1; }
+        .adm-input:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 3px var(--primary-soft); }
         .adm-input::placeholder { color: ${T.muted}; }
         .adm-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
-        .adm-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 6px; }
+        .adm-scroll::-webkit-scrollbar-thumb { background: rgba(15,23,42,.18); border-radius: 6px; }
         @media (max-width: 1100px) { .adm-grid-4 { grid-template-columns: repeat(2, 1fr); } .adm-grid-2 { grid-template-columns: 1fr; } }
         @media (max-width: 900px) {
           .adm-side { transform: translateX(-100%); }
           .adm-side.open { transform: translateX(0); }
           .adm-main { margin-left: 0; }
           .adm-burger { display: flex !important; }
-          .adm-overlay.open { display: block; position: fixed; inset: 0; background: rgba(10,10,18,.7); z-index: 150; }
+          .adm-overlay.open { display: block; position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 150; }
           .adm-grid-eq { grid-template-columns: 1fr; }
         }
         @media (max-width: 560px) { .adm-grid-4 { grid-template-columns: 1fr; } .adm-hide-sm { display: none !important; } }
@@ -160,7 +161,7 @@ export default function AdminLayout() {
 
       {/* Sidebar */}
       <aside className={`adm-side ${open ? "open" : ""}`} style={{
-        background: "rgba(14,14,24,0.98)", borderRight: `1px solid ${T.border}`,
+        background: "var(--surface)", borderRight: `1px solid ${T.border}`,
         display: "flex", flexDirection: "column", padding: "1.4rem 1rem",
       }}>
         <Link to="/" style={{ textDecoration: "none", padding: "0 0.6rem", marginBottom: "2rem" }}>
@@ -176,9 +177,9 @@ export default function AdminLayout() {
             <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)} className="adm-link"
               style={({ isActive }) => ({
                 display: "flex", alignItems: "center", gap: 12, padding: "0.65rem 0.8rem", borderRadius: 10,
-                textDecoration: "none", fontSize: "0.9rem", fontWeight: 500, transition: "all .2s",
-                color: isActive ? "#fff" : T.muted,
-                background: isActive ? "linear-gradient(135deg,rgba(79,70,229,0.35),rgba(124,58,237,0.25))" : "transparent",
+                textDecoration: "none", fontSize: "0.9rem", fontWeight: isActive ? 600 : 500, transition: "all .2s",
+                color: isActive ? "var(--primary)" : T.muted,
+                background: isActive ? "var(--primary-soft)" : "transparent",
                 border: `1px solid ${isActive ? T.borderHi : "transparent"}`,
               })}>
               <span style={{ fontSize: "1.05rem" }}>{n.icon}</span>{n.label}
@@ -189,7 +190,7 @@ export default function AdminLayout() {
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <button onClick={signOut} className="adm-link" style={{
             display: "flex", alignItems: "center", gap: 12, padding: "0.65rem 0.8rem", borderRadius: 10, width: "100%",
-            background: "transparent", cursor: "pointer", fontFamily: "inherit", color: "#fca5a5", fontSize: "0.9rem", border: "1px solid rgba(239,68,68,0.25)",
+            background: "var(--danger-soft)", cursor: "pointer", fontFamily: "inherit", color: T.red, fontSize: "0.9rem", fontWeight: 600, border: "1px solid rgba(239,68,68,0.25)",
           }}>
             <span>⎋</span> Sign out
           </button>
@@ -206,17 +207,17 @@ export default function AdminLayout() {
       <div className="adm-main">
         <header className="adm-header" style={{
           position: "sticky", top: 0, zIndex: 100, display: "flex", alignItems: "center", gap: "1rem",
-          padding: "0.9rem 1.8rem", background: "rgba(10,10,18,0.85)", backdropFilter: "blur(20px)",
+          padding: "0.9rem 1.8rem", background: "var(--surface)",
           borderBottom: `1px solid ${T.border}`,
         }}>
           <div className="adm-burger" onClick={() => setOpen(true)} style={{ flexDirection: "column", gap: 5, cursor: "pointer", padding: 4 }}>
-            {[0, 1, 2].map((i) => <span key={i} style={{ width: 22, height: 2, background: T.muted, borderRadius: 2, display: "block" }} />)}
+            {[0, 1, 2].map((i) => <span key={i} style={{ width: 22, height: 2, background: T.text, borderRadius: 2, display: "block" }} />)}
           </div>
 
           <div className="adm-hide-sm" style={{ position: "relative", flex: 1, maxWidth: 380 }}>
             <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: T.muted, fontSize: "0.85rem" }}>🔍</span>
             <input className="adm-input" placeholder="Search users, courses…" style={{
-              width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8,
+              width: "100%", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 10,
               color: T.text, fontFamily: "inherit", fontSize: "0.85rem", padding: "0.5rem 0.9rem 0.5rem 2.2rem", outline: "none",
             }} />
           </div>

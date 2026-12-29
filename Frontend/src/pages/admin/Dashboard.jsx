@@ -200,10 +200,10 @@ export default function Dashboard() {
               className="adm-input"
               value={months}
               onChange={(e) => setMonths(Number(e.target.value))}
-              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", color: T.text, borderRadius: 8, padding: "0.4rem 0.7rem", fontFamily: "inherit", fontSize: "0.8rem" }}
+              style={{ background: "var(--surface)", border: "1px solid var(--border)", color: T.text, borderRadius: 8, padding: "0.4rem 0.7rem", fontFamily: "inherit", fontSize: "0.8rem" }}
             >
-              <option value={6} style={{ background: "#12121f" }}>6 months</option>
-              <option value={12} style={{ background: "#12121f" }}>12 months</option>
+              <option value={6} style={{ background: "#FFFFFF", color: "#0F172A" }}>6 months</option>
+              <option value={12} style={{ background: "#FFFFFF", color: "#0F172A" }}>12 months</option>
             </select>
           </div>
           {loading ? (

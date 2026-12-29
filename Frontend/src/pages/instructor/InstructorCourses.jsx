@@ -77,7 +77,7 @@ export default function InstructorCourses() {
           {data.courses.map((c) => (
             <Card key={c._id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: "1rem", alignItems: "center" }}>
               <div style={{ display: "flex", gap: "1rem", alignItems: "center", minWidth: 0, flexWrap: "wrap" }}>
-                <div style={{ width: 96, aspectRatio: "16/9", borderRadius: 10, overflow: "hidden", background: "linear-gradient(135deg,#1a1a2e,#12121f)", flexShrink: 0 }}>
+                <div style={{ width: 96, aspectRatio: "16/9", borderRadius: 10, overflow: "hidden", background: "var(--surface-subtle)", flexShrink: 0 }}>
                   {c.thumbnail && <img src={fileUrl(c.thumbnail)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
                 </div>
                 <div style={{ minWidth: 0 }}>

@@ -39,19 +39,19 @@ export default function CoursesSection() {
   }, []);
 
   return (
-    <section id="courses" className="rs-section" style={{ padding: "6rem 2rem", background: "#12121f" }}>
+    <section id="courses" className="rs-section" style={{ padding: "6rem 2rem", background: "var(--bg)" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto" }}>
         {/* Header */}
         <div ref={headerRef} style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: "3rem", gap: "1rem", flexWrap: "wrap" }}>
           <div>
-            <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "#818cf8", fontWeight: 600, marginBottom: "0.75rem" }}>Featured Courses</p>
-            <h2 style={{fontSize: "clamp(1.8rem,4vw,3rem)", fontWeight: 700, marginBottom: "0.25rem", lineHeight: 1.2 }}>
+            <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--primary)", fontWeight: 700, marginBottom: "0.75rem" }}>Featured Courses</p>
+            <h2 style={{ fontSize: "clamp(1.8rem,4vw,3rem)", fontWeight: 800, marginBottom: "0.25rem", lineHeight: 1.2, color: "var(--text)" }}>
               Learn from the{" "}
-              <span style={{ background: "linear-gradient(135deg,#818cf8,#c084fc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Best</span>
+              <span style={{ color: "var(--primary)" }}>Best</span>
             </h2>
-            <p style={{ color: "#8b87a8", fontSize: "1rem", maxWidth: 540, lineHeight: 1.7, margin: 0 }}>Hand-picked courses taught by industry veterans</p>
+            <p style={{ color: "var(--muted)", fontSize: "1rem", maxWidth: 540, lineHeight: 1.7, margin: 0 }}>Hand-picked courses taught by industry veterans</p>
           </div>
-          <Link to="/courses" style={{ color: "#818cf8", fontSize: "0.85rem", fontWeight: 500, textDecoration: "none", flexShrink: 0 }}>View All Courses ↗</Link>
+          <Link to="/courses" style={{ color: "var(--primary)", fontSize: "0.88rem", fontWeight: 600, textDecoration: "none", flexShrink: 0 }}>View All Courses ↗</Link>
         </div>
 
         {/* Grid */}

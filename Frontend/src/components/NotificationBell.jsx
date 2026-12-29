@@ -108,20 +108,20 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div role="menu" style={{ position: "absolute", right: 0, top: "calc(100% + 10px)", width: 340, maxWidth: "calc(100vw - 2rem)", maxHeight: 420, overflowY: "auto", borderRadius: 12, border: "1px solid rgba(255,255,255,0.1)", background: "#12121f", boxShadow: "0 20px 40px rgba(0,0,0,0.5)", zIndex: 130 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 1rem", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-            <span style={{ fontWeight: 600, fontSize: "0.9rem", color: "#f1f0ff" }}>Notifications</span>
+        <div role="menu" style={{ position: "absolute", right: 0, top: "calc(100% + 10px)", width: 340, maxWidth: "calc(100vw - 2rem)", maxHeight: 420, overflowY: "auto", borderRadius: 12, border: "1px solid var(--border)", background: "var(--surface)", boxShadow: "var(--shadow-lg)", zIndex: 130 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 1rem", borderBottom: "1px solid var(--border)" }}>
+            <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text)" }}>Notifications</span>
             {unread > 0 && (
-              <button type="button" onClick={markAll} style={{ background: "none", border: "none", color: "#818cf8", fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}>
+              <button type="button" onClick={markAll} style={{ background: "none", border: "none", color: "var(--primary)", fontSize: "0.78rem", fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
                 Mark all as read
               </button>
             )}
           </div>
 
           {loading && items.length === 0 ? (
-            <p style={{ padding: "1rem", color: "#8b87a8", fontSize: "0.85rem", margin: 0 }}>Loading…</p>
+            <p style={{ padding: "1rem", color: "var(--muted)", fontSize: "0.85rem", margin: 0 }}>Loading…</p>
           ) : items.length === 0 ? (
-            <p style={{ padding: "1rem", color: "#8b87a8", fontSize: "0.85rem", margin: 0 }}>No notifications yet.</p>
+            <p style={{ padding: "1rem", color: "var(--muted)", fontSize: "0.85rem", margin: 0 }}>No notifications yet.</p>
           ) : (
             items.map((n) => (
               <button
@@ -129,14 +129,14 @@ export default function NotificationBell() {
                 type="button"
                 role="menuitem"
                 onClick={() => openItem(n)}
-                style={{ display: "block", width: "100%", textAlign: "left", padding: "0.75rem 1rem", background: n.read ? "transparent" : "rgba(79,70,229,0.08)", border: "none", borderBottom: "1px solid rgba(255,255,255,0.05)", cursor: "pointer", fontFamily: "inherit", color: "#f1f0ff" }}
+                style={{ display: "block", width: "100%", textAlign: "left", padding: "0.75rem 1rem", background: n.read ? "transparent" : "var(--primary-soft)", border: "none", borderBottom: "1px solid var(--border)", cursor: "pointer", fontFamily: "inherit", color: "var(--text)" }}
               >
                 <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-                  {!n.read && <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#818cf8", marginTop: 6, flexShrink: 0 }} />}
+                  {!n.read && <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--primary)", marginTop: 6, flexShrink: 0 }} />}
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: "0.86rem", fontWeight: n.read ? 500 : 600 }}>{n.title}</div>
-                    {n.message && <div style={{ fontSize: "0.78rem", color: "#8b87a8", marginTop: 2, lineHeight: 1.5 }}>{n.message}</div>}
-                    <div style={{ fontSize: "0.7rem", color: "#8b87a8", marginTop: 4 }}>{timeAgo(n.createdAt)}</div>
+                    {n.message && <div style={{ fontSize: "0.78rem", color: "var(--muted)", marginTop: 2, lineHeight: 1.5 }}>{n.message}</div>}
+                    <div style={{ fontSize: "0.7rem", color: "var(--muted)", marginTop: 4 }}>{timeAgo(n.createdAt)}</div>
                   </div>
                 </div>
               </button>

@@ -4,33 +4,33 @@ import { useScrollReveal } from "../../hooks/useScrollReveal";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const T = {
-  bg: "#0a0a12",
-  card: "rgba(255,255,255,0.035)",
-  cardHover: "rgba(255,255,255,0.06)",
-  border: "rgba(255,255,255,0.07)",
-  borderHi: "rgba(129,140,248,0.25)",
-  text: "#f1f0ff",
-  muted: "#8b87a8",
-  accent: "#818cf8",
-  accentSoft: "#a5b4fc",
-  grad: "linear-gradient(135deg,#4f46e5,#7c3aed)",
-  gradText: "linear-gradient(135deg,#818cf8,#c084fc)",
-  green: "#22c55e",
-  amber: "#f59e0b",
-  red: "#ef4444",
+  bg: "var(--bg)",
+  card: "var(--surface)",
+  cardHover: "var(--surface-subtle)",
+  border: "var(--border)",
+  borderHi: "rgba(79, 70, 229, 0.35)",
+  text: "var(--text)",
+  muted: "var(--muted)",
+  accent: "var(--primary)",
+  accentSoft: "var(--primary)",
+  grad: "var(--gradient-primary)",
+  gradText: "var(--gradient-hero)",
+  green: "#047857",
+  amber: "#B45309",
+  red: "#B91C1C",
 };
 
 const STATUS = {
-  active: [T.green, "rgba(34,197,94,0.12)"],
-  completed: [T.green, "rgba(34,197,94,0.12)"],
-  published: [T.green, "rgba(34,197,94,0.12)"],
-  pending: [T.amber, "rgba(245,158,11,0.12)"],
-  draft: [T.amber, "rgba(245,158,11,0.12)"],
-  blocked: [T.red, "rgba(239,68,68,0.12)"],
-  cancelled: [T.red, "rgba(239,68,68,0.12)"],
-  student: [T.accentSoft, "rgba(129,140,248,0.12)"],
-  instructor: ["#c084fc", "rgba(192,132,252,0.12)"],
-  admin: ["#38bdf8", "rgba(56,189,248,0.12)"],
+  active: ["#047857", "var(--success-soft)"],
+  completed: ["#047857", "var(--success-soft)"],
+  published: ["#047857", "var(--success-soft)"],
+  pending: ["#B45309", "var(--warning-soft)"],
+  draft: ["#B45309", "var(--warning-soft)"],
+  blocked: ["#B91C1C", "var(--danger-soft)"],
+  cancelled: ["#B91C1C", "var(--danger-soft)"],
+  student: ["#4338CA", "var(--primary-soft)"],
+  instructor: ["#6D28D9", "rgba(124, 58, 237, 0.12)"],
+  admin: ["#0E7490", "var(--accent-soft)"],
 };
 
 export function Badge({ children, kind }) {
@@ -60,8 +60,9 @@ export function Card({ children, style, pad = "1.4rem", hover = false }) {
       onMouseLeave={() => hover && setH(false)}
       style={{
         background: T.card, border: `1px solid ${h ? T.borderHi : T.border}`,
-        borderRadius: 16, padding: pad, transition: "border-color .3s, transform .3s, box-shadow .3s",
-        transform: h ? "translateY(-6px)" : "none", boxShadow: h ? "0 20px 40px rgba(0,0,0,0.3)" : "none", ...style,
+        borderRadius: 16, padding: pad, boxShadow: h ? "var(--shadow-md)" : "var(--shadow-sm)",
+        transition: "border-color .22s, transform .22s, box-shadow .22s",
+        transform: h ? "translateY(-4px)" : "none", ...style,
       }}
     >
       {children}
@@ -78,9 +79,9 @@ export function Btn({ children, variant = "primary", small, style, ...rest }) {
   };
   const v = {
     primary: { border: "none", background: T.grad, color: "#fff" },
-    ghost: { border: `1px solid rgba(255,255,255,0.12)`, background: "transparent", color: T.muted },
-    success: { border: `1px solid ${T.green}55`, background: "rgba(34,197,94,0.1)", color: T.green },
-    danger: { border: `1px solid ${T.red}55`, background: "rgba(239,68,68,0.1)", color: T.red },
+    ghost: { border: `1px solid var(--border)`, background: "var(--surface)", color: T.text },
+    success: { border: `1px solid rgba(16,185,129,0.35)`, background: "var(--success-soft)", color: T.green },
+    danger: { border: `1px solid rgba(239,68,68,0.35)`, background: "var(--danger-soft)", color: T.red },
   }[variant];
   return (
     <button className={`adm-btn adm-btn-${variant}`} style={{ ...base, ...v, ...style }} {...rest}>
@@ -114,7 +115,7 @@ export function StatCard({ label, value, delta, up, icon }) {
         </div>
         <div style={{
           width: 44, height: 44, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: "1.3rem", background: "linear-gradient(135deg,rgba(79,70,229,0.2),rgba(124,58,237,0.15))",
+          fontSize: "1.3rem", background: "var(--primary-soft)",
           border: `1px solid ${T.borderHi}`,
         }}>{icon}</div>
       </div>
@@ -140,7 +141,7 @@ export function Avatar({ name, size = 36, src }) {
 }
 
 const field = {
-  background: "rgba(255,255,255,0.04)", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8,
+  background: "var(--surface)", border: `1px solid var(--border)`, borderRadius: 10,
   color: T.text, fontFamily: "inherit", fontSize: "0.85rem", padding: "0.55rem 0.9rem", outline: "none",
 };
 
@@ -156,7 +157,7 @@ export function SearchInput({ placeholder = "Search…" }) {
 export function Select({ options, style }) {
   return (
     <select className="adm-input" style={{ ...field, cursor: "pointer", ...style }}>
-      {options.map((o) => <option key={o} style={{ background: "#12121f" }}>{o}</option>)}
+      {options.map((o) => <option key={o} style={{ background: "#FFFFFF", color: "#0F172A" }}>{o}</option>)}
     </select>
   );
 }
@@ -185,7 +186,7 @@ export function Table({ columns, rows, minWidth = 720 }) {
                 <th key={c} style={{
                   textAlign: "left", padding: "0.9rem 1.2rem", fontSize: "0.72rem", fontWeight: 600,
                   color: T.muted, textTransform: "uppercase", letterSpacing: "0.06em",
-                  borderBottom: `1px solid ${T.border}`, background: "rgba(255,255,255,0.02)",
+                  borderBottom: `1px solid ${T.border}`, background: "var(--surface-subtle)",
                 }}>{c}</th>
               ))}
             </tr>
@@ -236,12 +237,12 @@ export function UserCell({ name, sub }) {
 export function Modal({ title, children, footer, onClose }) {
   return (
     <div onClick={onClose} style={{
-      position: "fixed", inset: 0, zIndex: 300, background: "rgba(10,10,18,0.8)", backdropFilter: "blur(10px)",
+      position: "fixed", inset: 0, zIndex: 300, background: "var(--glass-modal-overlay)", backdropFilter: "blur(6px)",
       display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem",
     }}>
-      <div className="rs-modal rs-st-modal" onClick={(e) => e.stopPropagation()} style={{
-        width: "100%", maxWidth: 520, maxHeight: "90vh", overflowY: "auto", background: "#12121f",
-        border: `1px solid ${T.borderHi}`, borderRadius: 16, padding: "1.6rem", boxShadow: "0 30px 60px rgba(0,0,0,0.5)",
+      <div className="rs-modal rs-st-modal glass-modal" onClick={(e) => e.stopPropagation()} style={{
+        width: "100%", maxWidth: 520, maxHeight: "90vh", overflowY: "auto", color: T.text,
+        borderRadius: 16, padding: "1.6rem",
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.2rem" }}>
           <h3 style={{ fontSize: "1.15rem", fontWeight: 700 }}>{title}</h3>
