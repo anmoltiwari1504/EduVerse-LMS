@@ -81,7 +81,7 @@ export default function EmailCodeVerify({ email, onVerified }) {
 
   if (verified) {
     return (
-      <div role="status" style={{ ...small, color: "#86efac", marginBottom: 10 }}>
+      <div role="status" style={{ ...small, color: "#047857", fontWeight: 600, marginBottom: 10 }}>
         ✓ Email verified
       </div>
     );
@@ -94,7 +94,7 @@ export default function EmailCodeVerify({ email, onVerified }) {
           type="button"
           onClick={sendCode}
           disabled={busy || !trimmed}
-          style={{ ...small, width: "100%", padding: "9px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.12)", background: "transparent", color: "#a5b4fc", cursor: busy || !trimmed ? "not-allowed" : "pointer", opacity: !trimmed ? 0.5 : 1 }}
+          style={{ ...small, width: "100%", padding: "9px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--primary)", fontWeight: 600, cursor: busy || !trimmed ? "not-allowed" : "pointer", opacity: !trimmed ? 0.5 : 1 }}
         >
           {busy ? "Sending…" : "Send verification code"}
         </button>
@@ -108,13 +108,13 @@ export default function EmailCodeVerify({ email, onVerified }) {
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
             placeholder="6-digit code"
-            style={{ flex: 1, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "9px 12px", color: "#f1f0ff", fontFamily: "inherit", fontSize: "0.9rem", letterSpacing: "0.25em", outline: "none", minWidth: 0 }}
+            style={{ flex: 1, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "9px 12px", color: "var(--text)", fontFamily: "inherit", fontSize: "0.9rem", letterSpacing: "0.25em", outline: "none", minWidth: 0 }}
           />
           <button
             type="button"
             onClick={verify}
             disabled={busy || code.length !== 6}
-            style={{ ...small, padding: "9px 14px", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", color: "#fff", cursor: busy ? "not-allowed" : "pointer", opacity: code.length !== 6 ? 0.6 : 1 }}
+            style={{ ...small, padding: "9px 14px", borderRadius: 10, border: "none", background: "var(--primary)", color: "#fff", fontWeight: 600, cursor: busy ? "not-allowed" : "pointer", opacity: code.length !== 6 ? 0.6 : 1 }}
           >
             {busy ? "Checking…" : "Verify"}
           </button>
@@ -122,13 +122,13 @@ export default function EmailCodeVerify({ email, onVerified }) {
       )}
 
       {codeSent && (
-        <div style={{ ...small, display: "flex", justifyContent: "space-between", marginTop: 6, color: "#8b87a8" }}>
+        <div style={{ ...small, display: "flex", justifyContent: "space-between", marginTop: 6, color: "var(--muted)" }}>
           <span>{info}</span>
           <button
             type="button"
             onClick={sendCode}
             disabled={busy || cooldown > 0}
-            style={{ ...small, background: "none", border: "none", color: cooldown > 0 ? "#8b87a8" : "#818cf8", cursor: cooldown > 0 ? "default" : "pointer", padding: 0 }}
+            style={{ ...small, background: "none", border: "none", color: cooldown > 0 ? "var(--muted)" : "var(--primary)", fontWeight: 600, cursor: cooldown > 0 ? "default" : "pointer", padding: 0 }}
           >
             {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
           </button>
@@ -136,7 +136,7 @@ export default function EmailCodeVerify({ email, onVerified }) {
       )}
 
       {error && (
-        <div role="alert" style={{ ...small, color: "#fca5a5", marginTop: 6 }}>{error}</div>
+        <div role="alert" style={{ ...small, color: "var(--danger)", marginTop: 6 }}>{error}</div>
       )}
     </div>
   );

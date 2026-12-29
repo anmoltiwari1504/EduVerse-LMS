@@ -26,7 +26,7 @@ export default function PaymentSuccess({ title, onContinue, autoContinueMs = 320
       aria-label="Payment successful"
       style={{
         position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center",
-        background: "rgba(10,10,18,0.78)", backdropFilter: "blur(8px)", overflow: "hidden", padding: "1rem",
+        background: "var(--glass-modal-overlay)", backdropFilter: "blur(8px)", overflow: "hidden", padding: "1rem",
       }}
     >
       <style>{`
@@ -49,11 +49,11 @@ export default function PaymentSuccess({ title, onContinue, autoContinueMs = 320
       ))}
 
       <div
-        className="pse-card"
+        className="pse-card glass-modal"
         style={{
           position: "relative", width: "min(420px, 100%)", padding: "2.2rem 1.8rem", borderRadius: 24, textAlign: "center",
-          background: "rgba(20,20,34,0.96)", border: "1px solid rgba(129,140,248,0.3)", color: "#f1f0ff",
-          boxShadow: "0 30px 80px rgba(79,70,229,0.35)", animation: "ps-pop .5s cubic-bezier(.2,.9,.3,1.2) both",
+          color: "var(--text)",
+          animation: "ps-pop .5s cubic-bezier(.2,.9,.3,1.2) both",
         }}
       >
         <svg width="120" height="120" viewBox="0 0 120 120" style={{ display: "block", margin: "0 auto 1.2rem" }}>
@@ -80,14 +80,14 @@ export default function PaymentSuccess({ title, onContinue, autoContinueMs = 320
           <div style={{ fontSize: "1.5rem", fontWeight: 800, marginBottom: 6 }}>
             {pending ? "Payment received!" : "Payment successful!"}
           </div>
-          <div style={{ color: "#8b87a8", fontSize: "0.95rem", lineHeight: 1.6, marginBottom: "1.5rem" }}>
+          <div style={{ color: "var(--muted)", fontSize: "0.95rem", lineHeight: 1.6, marginBottom: "1.5rem" }}>
             {pending ? (
               <>
-                Your payment for <span style={{ color: "#a5b4fc", fontWeight: 600 }}>{title}</span> is pending admin verification. You will receive an email once access is granted.
+                Your payment for <span style={{ color: "var(--primary)", fontWeight: 600 }}>{title}</span> is pending admin verification. You will receive an email once access is granted.
               </>
             ) : (
               <>
-                You're now enrolled in <span style={{ color: "#a5b4fc", fontWeight: 600 }}>{title}</span>.
+                You're now enrolled in <span style={{ color: "var(--primary)", fontWeight: 600 }}>{title}</span>.
               </>
             )}
           </div>

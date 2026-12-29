@@ -42,17 +42,17 @@ export default function HelpCenter() {
         {FAQS.map((item) => (
           <details
             key={item.q}
-            style={{ borderRadius: 12, border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.035)", padding: "1.1rem 1.25rem" }}
+            style={{ borderRadius: 14, border: "1px solid var(--border)", background: "var(--surface)", padding: "1.1rem 1.25rem", boxShadow: "var(--shadow-sm)" }}
           >
-            <summary style={{ cursor: "pointer", fontWeight: 600, color: "#f1f0ff" }}>{item.q}</summary>
-            <p style={{ color: "#8b87a8", lineHeight: 1.7, marginTop: "0.75rem" }}>{item.a}</p>
+            <summary style={{ cursor: "pointer", fontWeight: 600, color: "var(--text)" }}>{item.q}</summary>
+            <p style={{ color: "var(--muted)", lineHeight: 1.7, marginTop: "0.75rem" }}>{item.a}</p>
           </details>
         ))}
       </div>
 
       <InfoCard>
         <h2 style={{ fontSize: "1.25rem", marginBottom: "0.5rem" }}>Still need help?</h2>
-        <p style={{ color: "#8b87a8", lineHeight: 1.7 }}>
+        <p style={{ color: "var(--muted)", lineHeight: 1.7 }}>
           Send us a message from the Contact Us page with your registered email and a short description of the issue.
         </p>
       </InfoCard>

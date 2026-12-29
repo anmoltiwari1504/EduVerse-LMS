@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import gsap from "gsap";
 
 const PLANS = [
-  { name: "Free", price: "₹0", period: "/month", note: "Explore the platform and try courses at your own pace.", accent: "#818cf8" },
-  { name: "Pro", price: "₹499", period: "/month", note: "For learners who want steady progress every week.", accent: "#c084fc", featured: true },
-  { name: "Premium", price: "₹999", period: "/month", note: "For serious learners aiming for a career switch.", accent: "#818cf8" },
+  { name: "Free", price: "₹0", period: "/month", note: "Explore the platform and try courses at your own pace.", accent: "var(--primary)" },
+  { name: "Pro", price: "₹499", period: "/month", note: "For learners who want steady progress every week.", accent: "var(--primary)", featured: true },
+  { name: "Premium", price: "₹999", period: "/month", note: "For serious learners aiming for a career switch.", accent: "var(--primary)" },
 ];
 
 export default function Pricing() {
@@ -33,25 +33,21 @@ export default function Pricing() {
     <section
       ref={pageRef}
       className="rs-section"
-      style={{ position: "relative", overflow: "hidden", padding: "6rem 2rem", minHeight: "100vh", background: "#0a0a12", color: "#f1f0ff" }}
+      style={{ position: "relative", overflow: "hidden", padding: "6rem 2rem", minHeight: "100vh", background: "var(--bg)", color: "var(--text)" }}
     >
-      {/* soft background glows */}
-      <div className="pr-orb" style={{ position: "absolute", top: "-120px", left: "-80px", width: 340, height: 340, borderRadius: "50%", background: "radial-gradient(circle,rgba(79,70,229,0.35),transparent 70%)", pointerEvents: "none" }} />
-      <div className="pr-orb" style={{ position: "absolute", bottom: "-140px", right: "-60px", width: 380, height: 380, borderRadius: "50%", background: "radial-gradient(circle,rgba(192,132,252,0.25),transparent 70%)", pointerEvents: "none" }} />
-
       <div style={{ position: "relative", maxWidth: 1080, margin: "0 auto", textAlign: "center" }}>
-        <p className="pr-eyebrow" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.14em", color: "#818cf8", fontWeight: 600, marginBottom: "0.9rem" }}>
+        <p className="pr-eyebrow" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.14em", color: "var(--primary)", fontWeight: 700, marginBottom: "0.9rem" }}>
           Pricing
         </p>
 
         <h1 className="pr-title rs-h1" style={{ fontSize: "clamp(2rem,5vw,3.2rem)", fontWeight: 800, lineHeight: 1.15, marginBottom: "1rem" }}>
           {"Simple plans for ".split(" ").map((w, i) => <span key={`a${i}`} style={{ display: "inline-block", marginRight: "0.25em" }}>{w}</span>)}
-          <span style={{ display: "inline-block", background: "linear-gradient(135deg,#818cf8,#c084fc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+          <span style={{ display: "inline-block", color: "var(--primary)" }}>
             every learner
           </span>
         </h1>
 
-        <p className="pr-sub" style={{ color: "#8b87a8", maxWidth: 560, margin: "0 auto 3.2rem", lineHeight: 1.7, fontSize: "1rem" }}>
+        <p className="pr-sub" style={{ color: "var(--muted)", maxWidth: 560, margin: "0 auto 3.2rem", lineHeight: 1.7, fontSize: "1rem" }}>
           Choose a plan that fits your learning journey. Individual courses are priced separately on the course catalogue.
         </p>
 
@@ -66,30 +62,31 @@ export default function Pricing() {
                 position: "relative",
                 padding: plan.featured ? "2px" : "0",
                 borderRadius: 18,
-                background: plan.featured ? "linear-gradient(135deg,#4f46e5,#c084fc)" : "transparent",
+                background: plan.featured ? "var(--gradient-hero)" : "transparent",
+                boxShadow: "var(--shadow-sm)",
               }}
             >
               <div style={{
                 height: "100%",
                 padding: "2rem 1.6rem",
                 borderRadius: plan.featured ? 16 : 18,
-                background: "#12121f",
-                border: plan.featured ? "none" : "1px solid rgba(255,255,255,0.08)",
+                background: "var(--surface)",
+                border: plan.featured ? "none" : "1px solid var(--border)",
                 textAlign: "left",
                 display: "flex",
                 flexDirection: "column",
               }}>
                 {plan.featured && (
-                  <span style={{ alignSelf: "flex-start", fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", color: "#fff", padding: "0.3rem 0.7rem", borderRadius: 999, marginBottom: "1rem" }}>
+                  <span style={{ alignSelf: "flex-start", fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", background: "var(--primary)", color: "#fff", padding: "0.3rem 0.7rem", borderRadius: 999, marginBottom: "1rem" }}>
                     Most popular
                   </span>
                 )}
                 <div style={{ fontWeight: 700, fontSize: "1.15rem", color: plan.accent, marginBottom: "0.5rem" }}>{plan.name}</div>
                 <div style={{ display: "flex", alignItems: "baseline", gap: "0.3rem", marginBottom: "0.8rem" }}>
                   <span style={{ fontSize: "2.6rem", fontWeight: 800 }}>{plan.price}</span>
-                  <span style={{ color: "#8b87a8", fontSize: "0.9rem" }}>{plan.period}</span>
+                  <span style={{ color: "var(--muted)", fontSize: "0.9rem" }}>{plan.period}</span>
                 </div>
-                <p style={{ color: "#8b87a8", lineHeight: 1.6, fontSize: "0.92rem", margin: "0 0 1.6rem", flexGrow: 1 }}>{plan.note}</p>
+                <p style={{ color: "var(--muted)", lineHeight: 1.6, fontSize: "0.92rem", margin: "0 0 1.6rem", flexGrow: 1 }}>{plan.note}</p>
                 <Link
                   to="/courses"
                   style={{
@@ -100,9 +97,9 @@ export default function Pricing() {
                     borderRadius: 10,
                     fontWeight: 600,
                     fontSize: "0.92rem",
-                    color: plan.featured ? "#fff" : "#f1f0ff",
-                    background: plan.featured ? "linear-gradient(135deg,#4f46e5,#7c3aed)" : "rgba(255,255,255,0.05)",
-                    border: plan.featured ? "none" : "1px solid rgba(255,255,255,0.12)",
+                    color: plan.featured ? "#fff" : "var(--text)",
+                    background: plan.featured ? "var(--primary)" : "var(--bg)",
+                    border: plan.featured ? "none" : "1px solid var(--border)",
                   }}
                 >
                   Browse courses
@@ -112,7 +109,7 @@ export default function Pricing() {
           ))}
         </div>
 
-        <p className="pr-note" style={{ color: "#8b87a8", fontSize: "0.85rem", marginTop: "2.5rem" }}>
+        <p className="pr-note" style={{ color: "var(--muted)", fontSize: "0.85rem", marginTop: "2.5rem" }}>
           Prices are shown in Indian Rupees (₹). Course checkout uses the price listed on each course.
         </p>
       </div>

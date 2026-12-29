@@ -25,14 +25,14 @@ export default function TrustedBy() {
   }, []);
 
   return (
-    <div style={{ padding: "3rem 0", borderTop: "1px solid rgba(255,255,255,0.07)", borderBottom: "1px solid rgba(255,255,255,0.07)", overflow: "hidden", background: "#12121f" }}>
-      <p ref={labelRef} style={{ textAlign: "center", fontSize: "0.75rem", color: "#8b87a8", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1.5rem", fontWeight: 500 }}>
+    <div style={{ padding: "3rem 0", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)", overflow: "hidden", background: "var(--surface)" }}>
+      <p ref={labelRef} style={{ textAlign: "center", fontSize: "0.75rem", color: "var(--muted)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1.5rem", fontWeight: 600 }}>
         Trusted by learners from leading companies
       </p>
       <div ref={wrapRef} style={{ display: "flex", overflow: "hidden" }}>
         <div style={{ display: "flex", gap: "3rem", alignItems: "center", animation: "marquee 20s linear infinite", whiteSpace: "nowrap", padding: "0 1.5rem" }}>
           {doubled.map((brand, i) => (
-            <div key={i} style={{ color: "rgba(255,255,255,0.25)", fontWeight: 600, fontSize: "1.1rem", letterSpacing: "-0.02em", flexShrink: 0 }}>
+            <div key={i} style={{ color: "#94A3B8", fontWeight: 700, fontSize: "1.1rem", letterSpacing: "-0.02em", flexShrink: 0 }}>
               {brand}
             </div>
           ))}

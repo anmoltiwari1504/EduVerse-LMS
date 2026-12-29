@@ -120,11 +120,10 @@ export default function ImageCropModal({
       }}
     >
       <div
+        className="glass-modal"
         style={{
           width: "100%", maxWidth: 380, borderRadius: 18,
-          background: "#12121f", border: "1px solid rgba(255,255,255,0.12)",
-          padding: "1.25rem", color: "#f1f0ff",
-          boxShadow: "0 25px 60px rgba(0,0,0,0.6)",
+          padding: "1.25rem", color: "var(--text)",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.9rem" }}>
@@ -132,7 +131,7 @@ export default function ImageCropModal({
           <button
             type="button"
             onClick={onCancel}
-            style={{ background: "transparent", border: "none", color: "#8b87a8", cursor: "pointer", fontSize: "1.1rem" }}
+            style={{ background: "transparent", border: "none", color: "var(--muted)", cursor: "pointer", fontSize: "1.1rem" }}
           >
             ✕
           </button>
@@ -147,8 +146,8 @@ export default function ImageCropModal({
             width: BOX_WIDTH, height: boxHeight, margin: "0 auto",
             position: "relative", overflow: "hidden",
             borderRadius: round ? "50%" : 12,
-            border: "2px solid rgba(129,140,248,0.5)",
-            background: "#0a0a12",
+            border: "2px solid var(--primary)",
+            background: "var(--surface-subtle)",
             cursor: "grab", touchAction: "none", userSelect: "none",
           }}
         >
@@ -176,7 +175,7 @@ export default function ImageCropModal({
         </div>
 
         <div style={{ marginTop: "1rem", display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: "0.78rem", color: "#8b87a8" }}>Zoom</span>
+          <span style={{ fontSize: "0.78rem", color: "var(--muted)" }}>Zoom</span>
           <input
             type="range"
             min="1"
@@ -184,14 +183,14 @@ export default function ImageCropModal({
             step="0.05"
             value={zoom}
             onChange={(e) => handleZoom(Number(e.target.value))}
-            style={{ flex: 1, accentColor: "#818cf8", cursor: "pointer" }}
+            style={{ flex: 1, accentColor: "var(--primary)", cursor: "pointer" }}
           />
           <button
             type="button"
             onClick={() => { setZoom(1); setOffset({ x: 0, y: 0 }); }}
             style={{
-              background: "transparent", border: "1px solid rgba(255,255,255,0.12)",
-              borderRadius: 6, color: "#a5b4fc", fontSize: "0.74rem",
+              background: "var(--surface)", border: "1px solid var(--border)",
+              borderRadius: 6, color: "var(--primary)", fontSize: "0.74rem", fontWeight: 600,
               padding: "0.25rem 0.55rem", cursor: "pointer",
             }}
           >
@@ -199,7 +198,7 @@ export default function ImageCropModal({
           </button>
         </div>
 
-        <div style={{ fontSize: "0.75rem", color: "#8b87a8", textAlign: "center", marginTop: 6 }}>
+        <div style={{ fontSize: "0.75rem", color: "var(--muted)", textAlign: "center", marginTop: 6 }}>
           Drag image to adjust position
         </div>
 
@@ -210,8 +209,8 @@ export default function ImageCropModal({
             disabled={busy}
             style={{
               padding: "0.55rem 1rem", borderRadius: 9,
-              border: "1px solid rgba(255,255,255,0.12)",
-              background: "transparent", color: "#c4c2d8", cursor: "pointer", fontFamily: "inherit",
+              border: "1px solid var(--border)",
+              background: "var(--surface)", color: "var(--text)", fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
             }}
           >
             Cancel
@@ -222,7 +221,7 @@ export default function ImageCropModal({
             disabled={busy || !imgSize.w}
             style={{
               padding: "0.55rem 1.1rem", borderRadius: 9, border: "none",
-              background: "linear-gradient(135deg,#4f46e5,#7c3aed)",
+              background: "var(--primary)",
               color: "#fff", fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
             }}
           >

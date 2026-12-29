@@ -21,12 +21,12 @@ const formatTime = (s) => {
 const formatSize = (bytes) =>
   bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 const smallBtn = {
-  background: "transparent", color: "#a5b4fc", border: "1px solid rgba(255,255,255,0.1)",
-  borderRadius: 8, padding: "0.35rem 0.8rem", cursor: "pointer", fontFamily: "inherit", fontSize: "0.8rem",
+  background: "var(--surface)", color: "var(--primary)", border: "1px solid var(--border)",
+  borderRadius: 8, padding: "0.35rem 0.8rem", cursor: "pointer", fontFamily: "inherit", fontSize: "0.8rem", fontWeight: 600,
 };
 const textareaStyle = {
-  width: "100%", minHeight: 100, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)",
-  borderRadius: 12, color: "#f1f0ff", padding: "0.9rem", fontFamily: "inherit", fontSize: "0.9rem", resize: "vertical",
+  width: "100%", minHeight: 100, background: "var(--surface)", border: "1px solid var(--border)",
+  borderRadius: 12, color: "var(--text)", padding: "0.9rem", fontFamily: "inherit", fontSize: "0.9rem", resize: "vertical",
 };
 
 // Only students who bought the course can open the lessons.
@@ -67,23 +67,23 @@ export default function LearnPage() {
 
   if (loadFailed) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0a0a12", color: "#8b87a8" }}>
-        Course not found. <Link to="/courses" style={{ marginLeft: 6, color: "#a5b4fc" }}>Browse courses</Link>
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)", color: "var(--muted)" }}>
+        Course not found. <Link to="/courses" style={{ marginLeft: 6, color: "var(--primary)", fontWeight: 600 }}>Browse courses</Link>
       </div>
     );
   }
 
   if (status === "denied") {
     return (
-      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#0a0a12", color: "#f1f0ff", padding: "1.5rem", textAlign: "center" }}>
-        <div style={{ maxWidth: 420, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 18, padding: "2rem" }}>
+      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "var(--bg)", color: "var(--text)", padding: "1.5rem", textAlign: "center" }}>
+        <div style={{ maxWidth: 420, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 18, padding: "2rem", boxShadow: "var(--shadow-md)" }}>
           <div style={{ fontSize: "1.25rem", fontWeight: 700, marginBottom: 8 }}>Access Denied</div>
-          <p style={{ color: "#8b87a8", fontSize: "0.9rem", marginBottom: "1.25rem" }}>
+          <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginBottom: "1.25rem" }}>
             Purchase this course and wait for admin verification to unlock the lessons.
           </p>
           <Link
             to={`/course/${slug}`}
-            style={{ display: "inline-block", padding: "0.7rem 1.4rem", borderRadius: 10, background: "linear-gradient(135deg,#4f46e5,#7c3aed)", color: "#fff", textDecoration: "none", fontWeight: 600 }}
+            style={{ display: "inline-block", padding: "0.7rem 1.4rem", borderRadius: 10, background: "var(--primary)", color: "#fff", textDecoration: "none", fontWeight: 600 }}
           >
             Go to Course Page
           </Link>
@@ -94,7 +94,7 @@ export default function LearnPage() {
 
   if (!course || status !== "allowed") {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0a0a12", color: "#8b87a8" }}>
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)", color: "var(--muted)" }}>
         Checking your access…
       </div>
     );
@@ -430,12 +430,12 @@ function LearnContent({ apiCourse }) {
   return (
     <div
       style={{
-        background: "#08080f",
-        color: "#f1f0ff",
+        background: "var(--bg)",
+        color: "var(--text)",
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
-        fontFamily: "'DM Sans', sans-serif",
+        fontFamily: "var(--font-sans)",
       }}
     >
       <ToastContainer limit={2} />
@@ -448,21 +448,21 @@ function LearnContent({ apiCourse }) {
           height: 6px;
         }
         ::-webkit-scrollbar-track {
-          background: rgba(255, 255, 255, 0.02);
+          background: var(--surface-subtle);
         }
         ::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.12);
+          background: rgba(15, 23, 42, 0.18);
           border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-          background: rgba(255, 255, 255, 0.25);
+          background: rgba(15, 23, 42, 0.3);
         }
 
         .tab-btn {
           padding: 0.9rem 1.4rem;
           background: transparent;
           border: none;
-          color: #94a3b8;
+          color: var(--muted);
           font-weight: 600;
           font-size: 0.9rem;
           cursor: pointer;
@@ -470,10 +470,10 @@ function LearnContent({ apiCourse }) {
           transition: all 0.25s ease;
         }
         .tab-btn:hover {
-          color: #f1f0ff;
+          color: var(--text);
         }
         .tab-btn.active {
-          color: #818cf8;
+          color: var(--primary);
         }
         .tab-btn.active::after {
           content: '';
@@ -482,9 +482,8 @@ function LearnContent({ apiCourse }) {
           left: 1.4rem;
           right: 1.4rem;
           height: 3px;
-          background: linear-gradient(90deg, #4f46e5, #7c3aed);
+          background: var(--primary);
           border-radius: 99px;
-          box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
         }
 
         .lesson-row {
@@ -499,20 +498,19 @@ function LearnContent({ apiCourse }) {
           border: 1px solid transparent;
         }
         .lesson-row:hover {
-          background: rgba(255, 255, 255, 0.03);
-          border-color: rgba(255, 255, 255, 0.05);
+          background: var(--surface-subtle);
+          border-color: var(--border);
         }
         .lesson-row.active {
-          background: linear-gradient(135deg, rgba(79, 70, 229, 0.15), rgba(124, 58, 237, 0.08));
-          border-color: rgba(99, 102, 241, 0.25);
-          box-shadow: inset 0 0 15px rgba(99, 102, 241, 0.05);
+          background: var(--primary-soft);
+          border-color: rgba(79, 70, 229, 0.25);
         }
         
         .custom-checkbox {
           width: 18px;
           height: 18px;
           border-radius: 5px;
-          border: 2px solid #3e3b56;
+          border: 2px solid #CBD5E1;
           display: flex;
           align-items: center;
           justifyContent: center;
@@ -520,19 +518,18 @@ function LearnContent({ apiCourse }) {
           flex-shrink: 0;
         }
         .custom-checkbox.checked {
-          background: linear-gradient(135deg, #4f46e5, #7c3aed);
+          background: var(--primary);
           border-color: transparent;
-          box-shadow: 0 0 8px rgba(99, 102, 241, 0.4);
         }
         
         .notes-textarea {
           width: 100%;
           min-height: 150px;
-          background: rgba(255, 255, 255, 0.02);
-          border: 1px solid rgba(255, 255, 255, 0.08);
+          background: var(--surface);
+          border: 1px solid var(--border);
           border-radius: 14px;
           padding: 1rem;
-          color: #f1f0ff;
+          color: var(--text);
           font-family: inherit;
           font-size: 0.95rem;
           outline: none;
@@ -540,9 +537,9 @@ function LearnContent({ apiCourse }) {
           transition: all 0.25s ease;
         }
         .notes-textarea:focus {
-          border-color: rgba(99, 102, 241, 0.5);
-          box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-          background: rgba(255, 255, 255, 0.03);
+          border-color: var(--primary);
+          box-shadow: 0 0 0 3px var(--primary-soft);
+          background: var(--surface);
         }
 
         .action-btn {
@@ -947,11 +944,11 @@ function LearnContent({ apiCourse }) {
                       style={{
                         width: "100%",
                         height: 70,
-                        background: "rgba(255, 255, 255, 0.02)",
-                        border: "1px solid rgba(255, 255, 255, 0.08)",
+                        background: "var(--surface)",
+                        border: "1px solid var(--border)",
                         borderRadius: 12,
                         padding: "0.8rem",
-                        color: "#f1f0ff",
+                        color: "var(--text)",
                         outline: "none",
                         fontFamily: "inherit",
                         resize: "none",

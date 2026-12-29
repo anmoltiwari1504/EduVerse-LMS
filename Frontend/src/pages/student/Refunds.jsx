@@ -2,16 +2,16 @@ import { useEffect, useState } from "react";
 import { listEligibleEnrollments, listMyRefunds, requestRefund } from "../../services/refundService";
 
 // Student refund REQUESTS. Submitting creates a request for the EduVerse team to review. Nothing is refunded here.
-const C = { text: "#f1f0ff", muted: "#8b87a8", border: "rgba(255,255,255,0.08)", card: "rgba(255,255,255,0.035)", red: "#ef4444", green: "#22c55e" };
+const C = { text: "var(--text)", muted: "var(--muted)", border: "var(--border)", card: "var(--surface)", red: "#B91C1C", green: "#047857" };
 const input = {
-  width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 10,
+  width: "100%", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 10,
   color: C.text, fontFamily: "inherit", fontSize: "0.9rem", padding: "0.6rem 0.8rem", outline: "none", resize: "vertical",
 };
 const btn = {
   padding: "0.55rem 1.1rem", borderRadius: 10, fontFamily: "inherit", fontSize: "0.86rem", fontWeight: 600, cursor: "pointer",
-  border: "none", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", color: "#fff",
+  border: "none", background: "var(--primary)", color: "#fff",
 };
-const STATUS = { requested: ["Waiting for review", "#f59e0b"], approved: ["Approved", "#22c55e"], rejected: ["Not approved", "#ef4444"] };
+const STATUS = { requested: ["Waiting for review", "#B45309"], approved: ["Approved", "#047857"], rejected: ["Not approved", "#B91C1C"] };
 const errText = (e, fallback) => e?.response?.data?.message || fallback;
 
 export default function StudentRefunds() {

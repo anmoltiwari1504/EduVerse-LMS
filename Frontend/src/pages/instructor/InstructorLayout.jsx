@@ -11,6 +11,7 @@ const TABS = [
   { to: "/instructor/exams", label: "Exams" },
   { to: "/instructor/exam-analytics", label: "Exam analytics" },
   { to: "/instructor/analytics", label: "Analytics" },
+  { to: "/instructor/ai-assistant", label: "AI Assistant" },
   { to: "/instructor/support", label: "Support" },
 ];
 
@@ -27,7 +28,7 @@ export default function InstructorLayout() {
               end={t.end}
               style={({ isActive }) => ({
                 padding: "0.7rem 1rem", textDecoration: "none", fontSize: "0.9rem", fontWeight: 600, whiteSpace: "nowrap",
-                color: isActive ? "#fff" : C.muted,
+                color: isActive ? C.primary : C.muted,
                 borderBottom: isActive ? `2px solid ${C.primary}` : "2px solid transparent",
               })}
             >

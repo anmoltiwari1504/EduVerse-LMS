@@ -1,8 +1,5 @@
-
+/* Global styles are centralized in src/styles/theme.css */
 body {
-  background-color: azure;
-}
-#hero {
-  background-color: 
-#dadbf1;
+  background-color: var(--bg);
+  color: var(--text);
 }

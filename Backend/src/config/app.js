@@ -19,6 +19,7 @@ const notificationRoutes = require("../routes/notification.route.js");
 const supportRoutes = require("../routes/support.route.js");
 const announcementRoutes = require("../routes/announcement.route.js");
 const adminAuthRoutes = require("../routes/adminAuth.route.js");
+const aiRoutes = require("../routes/ai.route.js");
 
 const maintenance = require("../middlewares/maintenance.middleware.js");
 const { errorHandler } = require("../middlewares/error.middleware.js");
@@ -54,6 +55,11 @@ const corsOptions = {
     }
 
     if (origins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    // In local development, allow any localhost / 127.0.0.1 port (e.g. 5173, 5174)
+    if (!isProduction && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
       return callback(null, true);
     }
 
@@ -182,6 +188,8 @@ server.use(
   maintenance,
   announcementRoutes
 );
+
+server.use("/api/v1/ai", maintenance, aiRoutes);
 
 // --------------------------------------
 // 404 HANDLER

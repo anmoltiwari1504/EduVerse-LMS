@@ -2,18 +2,19 @@
 import { readStoredUser } from "../../utils/session";
 
 export const C = {
-  bg: "#0a0a12", surface: "#12121f", text: "#f1f0ff", muted: "#8b87a8",
-  primary: "#818cf8", accent: "#c084fc", border: "rgba(255,255,255,0.08)",
-  grad: "linear-gradient(135deg,#4f46e5,#7c3aed)", red: "#f87171", green: "#34d399", amber: "#fbbf24",
+  bg: "var(--bg)", surface: "var(--surface)", text: "var(--text)", muted: "var(--muted)",
+  primary: "var(--primary)", accent: "var(--accent)", border: "var(--border)",
+  grad: "var(--gradient-primary)", red: "#B91C1C", green: "#047857", amber: "#B45309",
 };
 
 export const cardStyle = {
   background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: "1.25rem", minWidth: 0,
+  boxShadow: "var(--shadow-sm)",
 };
 
 export const inputStyle = {
-  width: "100%", padding: "0.7rem 0.9rem", borderRadius: 10, border: `1px solid rgba(255,255,255,0.1)`,
-  background: "rgba(255,255,255,0.04)", color: C.text, fontFamily: "inherit", fontSize: "0.9rem",
+  width: "100%", padding: "0.7rem 0.9rem", borderRadius: 10, border: `1px solid var(--border)`,
+  background: "var(--surface)", color: C.text, fontFamily: "inherit", fontSize: "0.9rem",
   outline: "none", boxSizing: "border-box",
 };
 
@@ -21,9 +22,9 @@ export const labelStyle = { display: "block", fontSize: "0.78rem", color: C.mute
 
 export const btnStyle = (variant = "primary") => ({
   padding: "0.6rem 1.1rem", borderRadius: 10, fontFamily: "inherit", fontWeight: 600, fontSize: "0.85rem", cursor: "pointer",
-  border: variant === "ghost" ? `1px solid rgba(255,255,255,0.12)` : variant === "danger" ? "1px solid rgba(248,113,113,0.35)" : "none",
-  background: variant === "primary" ? C.grad : "transparent",
-  color: variant === "danger" ? C.red : variant === "ghost" ? "#c4c1da" : "#fff",
+  border: variant === "ghost" ? `1px solid var(--border)` : variant === "danger" ? "1px solid rgba(239,68,68,0.35)" : "none",
+  background: variant === "primary" ? C.grad : variant === "ghost" ? "var(--surface)" : variant === "danger" ? "var(--danger-soft)" : "transparent",
+  color: variant === "danger" ? C.red : variant === "ghost" ? C.text : "#fff",
   whiteSpace: "nowrap",
 });
 

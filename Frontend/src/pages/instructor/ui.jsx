@@ -26,7 +26,7 @@ export function Field({ label, hint, children, style }) {
 export function Message({ type = "error", text }) {
   if (!text) return null;
   return (
-    <div role={type === "error" ? "alert" : "status"} style={{ fontSize: "0.85rem", color: type === "error" ? "#fca5a5" : "#a5b4fc", padding: "0.5rem 0" }}>
+    <div role={type === "error" ? "alert" : "status"} style={{ fontSize: "0.85rem", color: type === "error" ? C.red : C.primary, padding: "0.5rem 0" }}>
       {text}
     </div>
   );
@@ -34,11 +34,11 @@ export function Message({ type = "error", text }) {
 
 export function Badge({ children, tone = "neutral" }) {
   const colors = {
-    neutral: { bg: "rgba(255,255,255,0.06)", fg: C.muted },
-    live: { bg: "rgba(52,211,153,0.12)", fg: C.green },
-    draft: { bg: "rgba(251,191,36,0.12)", fg: C.amber },
-    free: { bg: "rgba(129,140,248,0.14)", fg: "#a5b4fc" },
-    danger: { bg: "rgba(248,113,113,0.12)", fg: C.red },
+    neutral: { bg: "var(--surface-subtle)", fg: C.muted },
+    live: { bg: "var(--success-soft)", fg: C.green },
+    draft: { bg: "var(--warning-soft)", fg: C.amber },
+    free: { bg: "var(--primary-soft)", fg: C.primary },
+    danger: { bg: "var(--danger-soft)", fg: C.red },
   }[tone];
   return (
     <span style={{ display: "inline-block", fontSize: "0.72rem", padding: "0.2rem 0.6rem", borderRadius: 999, background: colors.bg, color: colors.fg, whiteSpace: "nowrap" }}>
@@ -49,7 +49,7 @@ export function Badge({ children, tone = "neutral" }) {
 
 export function ProgressBar({ value = 0 }) {
   return (
-    <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden", minWidth: 60 }}>
+    <div style={{ height: 6, borderRadius: 999, background: "var(--surface-subtle)", overflow: "hidden", minWidth: 60 }}>
       <div style={{ width: `${Math.min(100, Math.max(0, value))}%`, height: "100%", borderRadius: 999, background: C.grad }} />
     </div>
   );

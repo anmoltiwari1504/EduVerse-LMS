@@ -26,16 +26,16 @@ const inputStyle = {
   width: "100%",
   padding: "0.75rem 1rem",
   borderRadius: 10,
-  border: "1px solid rgba(255,255,255,0.1)",
-  background: "rgba(255,255,255,0.04)",
-  color: "#f1f0ff",
+  border: "1px solid var(--border)",
+  background: "var(--bg)",
+  color: "var(--text)",
   fontFamily: "inherit",
   fontSize: "0.92rem",
   outline: "none",
   boxSizing: "border-box",
 };
 
-const labelStyle = { display: "block", fontSize: "0.8rem", color: "#8b87a8", marginBottom: "0.4rem", fontWeight: 500 };
+const labelStyle = { display: "block", fontSize: "0.8rem", color: "var(--muted)", marginBottom: "0.4rem", fontWeight: 500 };
 
 export default function BecomeInstructor() {
   const pageRef = useRef(null);
@@ -133,52 +133,52 @@ export default function BecomeInstructor() {
   }
 
   return (
-    <section ref={pageRef} className="rs-section" style={{ padding: "7rem 2rem 6rem", minHeight: "100vh", background: "#0a0a12", overflow: "hidden" }}>
+    <section ref={pageRef} className="rs-section" style={{ padding: "7rem 2rem 6rem", minHeight: "100vh", background: "var(--bg)", overflow: "hidden" }}>
       <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4rem", alignItems: "start" }} className="rs-grid-2 bi-grid">
         {/* Left: pitch */}
         <div>
-          <p className="bi-eyebrow" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "#818cf8", fontWeight: 600, marginBottom: "0.75rem" }}>
+          <p className="bi-eyebrow" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--primary)", fontWeight: 700, marginBottom: "0.75rem" }}>
             Start Teaching Today
           </p>
-          <h1 className="bi-title rs-h1" style={{ fontSize: "clamp(2.2rem,5vw,3.4rem)", fontWeight: 800, lineHeight: 1.12, marginBottom: "1.25rem" }}>
+          <h1 className="bi-title rs-h1" style={{ fontSize: "clamp(2.2rem,5vw,3.4rem)", fontWeight: 800, lineHeight: 1.12, marginBottom: "1.25rem", color: "var(--text)" }}>
             Become an{" "}
-            <span style={{ background: "linear-gradient(135deg,#818cf8,#c084fc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+            <span style={{ color: "var(--primary)" }}>
               Instructor
             </span>
           </h1>
-          <p className="bi-lead" style={{ color: "#8b87a8", fontSize: "1.02rem", lineHeight: 1.75, marginBottom: "2.25rem", maxWidth: 520 }}>
+          <p className="bi-lead" style={{ color: "var(--muted)", fontSize: "1.02rem", lineHeight: 1.75, marginBottom: "2.25rem", maxWidth: 520 }}>
             Share what you know with learners across the world. Apply below and our team will review your application before your account goes live.
           </p>
 
           <div style={{ display: "grid", gap: "1rem" }}>
             {BENEFITS.map((b) => (
-              <div key={b.title} className="bi-benefit" style={{ padding: "1.25rem 1.4rem", borderRadius: 14, border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.035)" }}>
-                <h3 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.35rem" }}>{b.title}</h3>
-                <p style={{ color: "#8b87a8", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>{b.desc}</p>
+              <div key={b.title} className="bi-benefit" style={{ padding: "1.25rem 1.4rem", borderRadius: 14, border: "1px solid var(--border)", background: "var(--surface)", boxShadow: "var(--shadow-sm)" }}>
+                <h3 style={{ fontSize: "1rem", fontWeight: 700, marginBottom: "0.35rem", color: "var(--text)" }}>{b.title}</h3>
+                <p style={{ color: "var(--muted)", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>{b.desc}</p>
               </div>
             ))}
           </div>
         </div>
 
         {/* Right: application */}
-        <div ref={formRef} style={{ padding: "2rem", borderRadius: 20, border: "1px solid rgba(255,255,255,0.08)", background: "#12121f" }}>
+        <div ref={formRef} style={{ padding: "2rem", borderRadius: 20, border: "1px solid var(--border)", background: "var(--surface)", boxShadow: "var(--shadow-md)" }}>
           {alreadyInstructor && (
-            <div style={{ marginBottom: "1.25rem", padding: "0.85rem 1rem", borderRadius: 10, background: "rgba(79,70,229,0.12)", border: "1px solid rgba(79,70,229,0.3)", color: "#a5b4fc", fontSize: "0.88rem" }}>
-              You already teach on EduVerse. <Link to="/instructor" style={{ color: "#c084fc", fontWeight: 600 }}>Go to your dashboard →</Link>
+            <div style={{ marginBottom: "1.25rem", padding: "0.85rem 1rem", borderRadius: 10, background: "var(--primary-soft)", border: "1px solid rgba(79,70,229,0.28)", color: "var(--primary)", fontSize: "0.88rem" }}>
+              You already teach on EduVerse. <Link to="/instructor" style={{ color: "var(--primary-hover)", fontWeight: 600 }}>Go to your dashboard →</Link>
             </div>
           )}
 
           {submitted ? (
             <div className="bi-result" style={{ textAlign: "center", padding: "1.5rem 0" }}>
-              <div style={{ width: 56, height: 56, borderRadius: "50%", margin: "0 auto 1.25rem", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem" }}>✓</div>
-              <h2 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "0.75rem" }}>Application received</h2>
-              <p style={{ color: "#8b87a8", lineHeight: 1.7, marginBottom: "1.5rem" }}>{submitted.message}</p>
-              <Link to="/" style={{ color: "#818cf8", fontWeight: 600, textDecoration: "none" }}>Back to home →</Link>
+              <div style={{ width: 56, height: 56, borderRadius: "50%", margin: "0 auto 1.25rem", background: "var(--primary)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem" }}>✓</div>
+              <h2 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "0.75rem", color: "var(--text)" }}>Application received</h2>
+              <p style={{ color: "var(--muted)", lineHeight: 1.7, marginBottom: "1.5rem" }}>{submitted.message}</p>
+              <Link to="/" style={{ color: "var(--primary)", fontWeight: 600, textDecoration: "none" }}>Back to home →</Link>
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate style={{ display: "grid", gap: "1.1rem" }}>
-              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, marginBottom: "0.2rem" }}>Instructor application</h2>
-              <p style={{ color: "#8b87a8", fontSize: "0.85rem", marginTop: 0, marginBottom: "0.4rem" }}>It takes about two minutes.</p>
+              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, marginBottom: "0.2rem", color: "var(--text)" }}>Instructor application</h2>
+              <p style={{ color: "var(--muted)", fontSize: "0.85rem", marginTop: 0, marginBottom: "0.4rem" }}>It takes about two minutes.</p>
 
               <div className="rs-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.9rem" }}>
                 <div>

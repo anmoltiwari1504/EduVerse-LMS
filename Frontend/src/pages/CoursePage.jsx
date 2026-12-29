@@ -208,8 +208,8 @@ export default function CoursePage() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0a0a12",
-          color: "#fff",
+          background: "var(--bg)",
+          color: "var(--text)",
         }}
       >
         {loadingCourse ? "Loading course…" : "Course not found."}
@@ -218,18 +218,18 @@ export default function CoursePage() {
   }
 
   const cardStyle = {
-    background: "rgba(255,255,255,0.03)",
-    border: "1px solid rgba(255,255,255,0.08)",
-    borderRadius: 24,
+    background: "var(--surface)",
+    border: "1px solid var(--border)",
+    borderRadius: 20,
     padding: "1.5rem",
-    backdropFilter: "blur(20px)",
+    boxShadow: "var(--shadow-sm)",
   };
 
   return (
     <div
       style={{
-        background: "#0a0a12",
-        color: "#f1f0ff",
+        background: "var(--bg)",
+        color: "var(--text)",
         minHeight: "100vh",
       }}
     >
@@ -241,17 +241,10 @@ export default function CoursePage() {
           padding: "8rem 2rem 4rem",
           position: "relative",
           overflow: "hidden",
+          background: "var(--gradient-hero)",
+          color: "#FFFFFF",
         }}
       >
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background:
-              "radial-gradient(circle at top left, rgba(79,70,229,0.2), transparent 45%)",
-          }}
-        />
-
         <div
           className="rs-split"
           style={{
@@ -265,15 +258,15 @@ export default function CoursePage() {
         >
           <div className="course-hero-left">
             <div
+              className="glass-hero-card"
               style={{
                 display: "inline-flex",
                 padding: "0.45rem 1rem",
                 borderRadius: 999,
-                background: "rgba(79,70,229,0.12)",
-                border: "1px solid rgba(129,140,248,0.2)",
                 marginBottom: "1.5rem",
-                color: "#a5b4fc",
+                color: "#FFFFFF",
                 fontSize: "0.8rem",
+                fontWeight: 600,
               }}
             >
               {course.level} Level
@@ -282,10 +275,11 @@ export default function CoursePage() {
             <h1
               className="rs-h1"
               style={{
-                fontSize: "clamp(2.5rem,5vw,4.8rem)",
+                fontSize: "clamp(2.5rem,5vw,4.4rem)",
                 lineHeight: 1.1,
                 fontWeight: 900,
                 marginBottom: "1rem",
+                color: "#FFFFFF",
               }}
             >
               {course.title}
@@ -293,7 +287,7 @@ export default function CoursePage() {
 
             <p
               style={{
-                color: "#8b87a8",
+                color: "rgba(255,255,255,0.9)",
                 fontSize: "1.05rem",
                 lineHeight: 1.8,
                 maxWidth: 700,
@@ -315,12 +309,12 @@ export default function CoursePage() {
                 (item) => (
                   <div
                     key={item}
+                    className="glass-hero-card"
                     style={{
-                      padding: "0.9rem 1.2rem",
-                      background: "rgba(255,255,255,0.03)",
+                      padding: "0.85rem 1.2rem",
                       borderRadius: 14,
-                      border: "1px solid rgba(255,255,255,0.08)",
-                      color: "#c4c1da",
+                      color: "#FFFFFF",
+                      fontWeight: 600,
                     }}
                   >
                     {item}
@@ -334,15 +328,16 @@ export default function CoursePage() {
               disabled={(isLoggedIn && access === null) || enrollmentStatus === "pending"}
               style={{
                 background: enrollmentStatus === "pending"
-                  ? "rgba(245,158,11,0.18)"
-                  : "linear-gradient(135deg,#4f46e5,#7c3aed)",
-                border: enrollmentStatus === "pending" ? "1px solid rgba(245,158,11,0.4)" : "none",
-                color: enrollmentStatus === "pending" ? "#fcd34d" : "white",
+                  ? "rgba(245,158,11,0.92)"
+                  : "#FFFFFF",
+                border: "none",
+                color: enrollmentStatus === "pending" ? "#FFFFFF" : "var(--primary)",
                 padding: "1rem 2rem",
                 borderRadius: 14,
                 cursor: enrollmentStatus === "pending" ? "default" : "pointer",
                 fontWeight: 700,
                 fontSize: "0.95rem",
+                boxShadow: "0 10px 25px rgba(15,23,42,0.18)",
               }}
             >
               {!isLoggedIn
@@ -359,12 +354,12 @@ export default function CoursePage() {
 
           <div className="course-hero-right">
             <div
+              className="glass-hero-card"
               style={{
-                borderRadius: 30,
+                borderRadius: 24,
                 overflow: "hidden",
-                border: "1px solid rgba(255,255,255,0.08)",
-                background: "rgba(255,255,255,0.03)",
-                boxShadow: "0 30px 80px rgba(0,0,0,0.45)",
+                padding: 8,
+                boxShadow: "0 25px 60px rgba(15,23,42,0.28)",
               }}
             >
             {course.thumbnail ? (
@@ -375,10 +370,11 @@ export default function CoursePage() {
                   width: "100%",
                   display: "block",
                   objectFit: "cover",
+                  borderRadius: 18,
                 }}
               />
             ) : (
-              <div style={{ aspectRatio: "16/9", display: "grid", placeItems: "center", fontSize: "3rem", opacity: 0.4 }}>
+              <div style={{ aspectRatio: "16/9", display: "grid", placeItems: "center", fontSize: "3rem", color: "#fff" }}>
                 📚
               </div>
             )}
@@ -394,7 +390,7 @@ export default function CoursePage() {
         style={{
           maxWidth: 1300,
           margin: "0 auto",
-          padding: "0 2rem 6rem",
+          padding: "3rem 2rem 6rem",
           display: "grid",
           gridTemplateColumns: "1fr 360px",
           gap: "2rem",
@@ -410,7 +406,7 @@ export default function CoursePage() {
 
             <p
               style={{
-                color: "#8b87a8",
+                color: "var(--muted)",
                 lineHeight: 1.9,
               }}
             >
@@ -446,8 +442,9 @@ export default function CoursePage() {
                       width: 42,
                       height: 42,
                       borderRadius: 12,
-                      background:
-                        "linear-gradient(135deg,#4f46e5,#7c3aed)",
+                      background: "var(--primary)",
+                      color: "#fff",
+                      fontWeight: 700,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -490,10 +487,11 @@ export default function CoursePage() {
                   <div
                     key={index}
                     style={{
-                      background: "rgba(255,255,255,0.03)",
-                      border: "1px solid rgba(255,255,255,0.08)",
+                      background: "var(--surface)",
+                      border: "1px solid var(--border)",
                       borderRadius: 20,
                       overflow: "hidden",
+                      boxShadow: "var(--shadow-sm)",
                     }}
                   >
                     <div
@@ -511,7 +509,7 @@ export default function CoursePage() {
                         <div style={{ fontWeight: 700, marginBottom: 4 }}>
                           {module.title}
                         </div>
-                        <div style={{ color: "#8b87a8", fontSize: "0.85rem" }}>
+                        <div style={{ color: "var(--muted)", fontSize: "0.85rem" }}>
                           {module.lessons.length} Lessons
                         </div>
                       </div>
@@ -541,9 +539,9 @@ export default function CoursePage() {
                               padding: "0.8rem 0",
                               borderBottom:
                                 lessonIndex !== module.lessons.length - 1
-                                  ? "1px solid rgba(255,255,255,0.05)"
+                                  ? "1px solid var(--border)"
                                   : "none",
-                              color: "#c4c1da",
+                              color: "var(--muted)",
                             }}
                           >
                             • {lesson}
@@ -576,10 +574,11 @@ export default function CoursePage() {
                   style={{
                     padding: "0.7rem 1rem",
                     borderRadius: 999,
-                    background: "rgba(79,70,229,0.12)",
-                    border: "1px solid rgba(129,140,248,0.18)",
-                    color: "#a5b4fc",
+                    background: "var(--primary-soft)",
+                    border: "1px solid rgba(79,70,229,0.22)",
+                    color: "var(--primary)",
                     fontSize: "0.85rem",
+                    fontWeight: 600,
                   }}
                 >
                   {tool}
@@ -597,11 +596,11 @@ export default function CoursePage() {
             style={{
               position: "sticky",
               top: 120,
-              background: "rgba(255,255,255,0.03)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              borderRadius: 28,
+              background: "var(--surface)",
+              border: "1px solid var(--border)",
+              borderRadius: 24,
               padding: "1.6rem",
-              backdropFilter: "blur(20px)",
+              boxShadow: "var(--shadow-md)",
             }}
           >
             <div
@@ -614,10 +613,10 @@ export default function CoursePage() {
               {appliedCoupon ? (
                 <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
                   <span>{formatPrice(appliedCoupon.finalPrice)}</span>
-                  <span style={{ fontSize: "1rem", color: "#8b87a8", textDecoration: "line-through", fontWeight: 500 }}>
+                  <span style={{ fontSize: "1rem", color: "var(--muted)", textDecoration: "line-through", fontWeight: 500 }}>
                     {formatPrice(appliedCoupon.price)}
                   </span>
-                  <span style={{ fontSize: "0.82rem", color: "#22c55e", fontWeight: 600 }}>
+                  <span style={{ fontSize: "0.82rem", color: "#047857", fontWeight: 600 }}>
                     -{formatPrice(appliedCoupon.discount)} off
                   </span>
                 </div>
@@ -640,9 +639,9 @@ export default function CoursePage() {
                       minWidth: 0,
                       padding: "0.6rem 0.8rem",
                       borderRadius: 10,
-                      border: "1px solid rgba(255,255,255,0.12)",
-                      background: "rgba(255,255,255,0.04)",
-                      color: "#f1f0ff",
+                      border: "1px solid var(--border)",
+                      background: "var(--bg)",
+                      color: "var(--text)",
                       fontSize: "0.85rem",
                       outline: "none",
                     }}
@@ -654,10 +653,11 @@ export default function CoursePage() {
                       style={{
                         padding: "0.6rem 0.9rem",
                         borderRadius: 10,
-                        border: "1px solid rgba(255,255,255,0.15)",
-                        background: "transparent",
-                        color: "#fca5a5",
+                        border: "1px solid rgba(239,68,68,0.35)",
+                        background: "var(--danger-soft)",
+                        color: "#B91C1C",
                         fontSize: "0.82rem",
+                        fontWeight: 600,
                         cursor: "pointer",
                       }}
                     >
@@ -671,9 +671,9 @@ export default function CoursePage() {
                       style={{
                         padding: "0.6rem 0.9rem",
                         borderRadius: 10,
-                        border: "1px solid rgba(129,140,248,0.35)",
-                        background: "rgba(79,70,229,0.2)",
-                        color: "#a5b4fc",
+                        border: "1px solid rgba(79,70,229,0.3)",
+                        background: "var(--primary-soft)",
+                        color: "var(--primary)",
                         fontSize: "0.82rem",
                         fontWeight: 600,
                         cursor: applyingCoupon || !couponInput.trim() ? "not-allowed" : "pointer",
@@ -683,8 +683,8 @@ export default function CoursePage() {
                     </button>
                   )}
                 </div>
-                {couponError && <div style={{ color: "#fca5a5", fontSize: "0.78rem", marginTop: 6 }}>{couponError}</div>}
-                {appliedCoupon && <div style={{ color: "#86efac", fontSize: "0.78rem", marginTop: 6 }}>Coupon {appliedCoupon.code} applied!</div>}
+                {couponError && <div style={{ color: "#B91C1C", fontSize: "0.78rem", marginTop: 6 }}>{couponError}</div>}
+                {appliedCoupon && <div style={{ color: "#047857", fontSize: "0.78rem", marginTop: 6 }}>Coupon {appliedCoupon.code} applied!</div>}
               </div>
             )}
 
@@ -699,9 +699,9 @@ export default function CoursePage() {
                 cursor: (isLoggedIn && access === null) ? "wait" : enrollmentStatus === "pending" ? "default" : "pointer",
                 opacity: (isLoggedIn && access === null) ? 0.7 : 1,
                 background: enrollmentStatus === "pending"
-                  ? "rgba(245,158,11,0.18)"
-                  : "linear-gradient(135deg,#4f46e5,#7c3aed)",
-                color: enrollmentStatus === "pending" ? "#fcd34d" : "white",
+                  ? "var(--warning-soft)"
+                  : "var(--primary)",
+                color: enrollmentStatus === "pending" ? "#B45309" : "white",
                 fontWeight: 700,
                 marginBottom: "1.5rem",
               }}
@@ -734,13 +734,13 @@ export default function CoursePage() {
                   style={{
                     display: "flex",
                     justifyContent: "space-between",
-                    color: "#c4c1da",
-                    borderBottom: "1px solid rgba(255,255,255,0.05)",
+                    color: "var(--muted)",
+                    borderBottom: "1px solid var(--border)",
                     paddingBottom: "0.8rem",
                   }}
                 >
                   <span>{label}</span>
-                  <span>{value}</span>
+                  <span style={{ color: "var(--text)", fontWeight: 600 }}>{value}</span>
                 </div>
               ))}
             </div>
@@ -752,7 +752,7 @@ export default function CoursePage() {
         <section style={{ maxWidth: 1100, margin: "0 auto", padding: "0 1.5rem 3rem", display: "grid", gap: "1.5rem" }}>
           <InstructorCard instructor={dbDetail.instructor} />
           {dbDetail.outline?.some((l) => l.isFreePreview) && (
-            <div style={{ background: "rgba(255,255,255,0.035)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 16, padding: "1.25rem" }}>
+            <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: "1.25rem", boxShadow: "var(--shadow-sm)" }}>
               <h3 style={{ margin: "0 0 0.75rem", fontSize: "1.05rem" }}>Free preview lessons</h3>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
                 {dbDetail.outline.filter((l) => l.isFreePreview).map((l) => (
@@ -760,22 +760,22 @@ export default function CoursePage() {
                     <button
                       type="button"
                       onClick={() => playFreePreview(l)}
-                      style={{ width: "100%", textAlign: "left", padding: "0.7rem 0.9rem", borderRadius: 10, border: "1px solid rgba(255,255,255,0.08)", background: "transparent", color: "#f1f0ff", cursor: "pointer", display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}
+                      style={{ width: "100%", textAlign: "left", padding: "0.7rem 0.9rem", borderRadius: 10, border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)", cursor: "pointer", display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}
                     >
                       <span>{l.title}</span>
-                      <span style={{ color: "#818cf8", fontSize: "0.85rem" }}>{l.section}</span>
+                      <span style={{ color: "var(--primary)", fontSize: "0.85rem", fontWeight: 600 }}>{l.section}</span>
                     </button>
                   </li>
                 ))}
               </ul>
-              {previewError && <p style={{ color: "#fca5a5", marginTop: 10 }}>{previewError}</p>}
+              {previewError && <p style={{ color: "#B91C1C", marginTop: 10 }}>{previewError}</p>}
               {preview && (
                 <div style={{ marginTop: "1rem" }}>
-                  <div style={{ marginBottom: 6, color: "#c4c1da" }}>{preview.title}</div>
+                  <div style={{ marginBottom: 6, color: "var(--muted)" }}>{preview.title}</div>
                   {preview.videoUrl ? (
                     <video key={preview.videoUrl} controls preload="metadata" src={fileUrl(preview.videoUrl)} style={{ width: "100%", borderRadius: 12, background: "#000" }} />
                   ) : (
-                    <p style={{ color: "#8b87a8" }}>This preview has no video yet.</p>
+                    <p style={{ color: "var(--muted)" }}>This preview has no video yet.</p>
                   )}
                 </div>
               )}

@@ -20,18 +20,18 @@ export default function WhySection() {
   }, []);
 
   return (
-    <section className="rs-section" style={{ padding: "6rem 2rem", background: "#0a0a12" }}>
+    <section className="rs-section" style={{ padding: "6rem 2rem", background: "var(--surface)" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto" }}>
         {/* Header */}
         <div ref={headingRef} style={{ textAlign: "center", maxWidth: 560, margin: "0 auto 3rem" }}>
-          <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "#818cf8", fontWeight: 600, marginBottom: "0.75rem" }}>
+          <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--primary)", fontWeight: 700, marginBottom: "0.75rem" }}>
             Why EduVerse
           </p>
-          <h2 style={{fontSize: "clamp(1.8rem,4vw,3rem)", fontWeight: 700, lineHeight: 1.2, marginBottom: "1rem" }}>
+          <h2 style={{ fontSize: "clamp(1.8rem,4vw,3rem)", fontWeight: 800, lineHeight: 1.2, marginBottom: "1rem", color: "var(--text)" }}>
             Everything you need to{" "}
-            <span style={{ background: "linear-gradient(135deg,#818cf8,#c084fc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>succeed</span>
+            <span style={{ color: "var(--primary)" }}>succeed</span>
           </h2>
-          <p style={{ color: "#8b87a8", fontSize: "1rem", lineHeight: 1.7, margin: "0 auto" }}>
+          <p style={{ color: "var(--muted)", fontSize: "1rem", lineHeight: 1.7, margin: "0 auto" }}>
             We've built the platform learners deserve — modern, focused, and results-driven.
           </p>
         </div>

@@ -11,18 +11,18 @@ const CATEGORIES = [
 ];
 const PRIORITIES = [["low", "Low"], ["normal", "Normal"], ["high", "High"]];
 const STATUS_LABEL = { open: "Open", in_progress: "In progress", waiting_user: "Waiting for you", resolved: "Resolved", closed: "Closed" };
-const STATUS_COLOR = { open: "#a5b4fc", in_progress: "#38bdf8", waiting_user: "#f59e0b", resolved: "#22c55e", closed: "#8b87a8" };
+const STATUS_COLOR = { open: "#4338CA", in_progress: "#0E7490", waiting_user: "#B45309", resolved: "#047857", closed: "#64748B" };
 
-const C = { text: "#f1f0ff", muted: "#8b87a8", border: "rgba(255,255,255,0.08)", card: "rgba(255,255,255,0.035)", accent: "#818cf8", red: "#ef4444" };
+const C = { text: "var(--text)", muted: "var(--muted)", border: "var(--border)", card: "var(--surface)", accent: "var(--primary)", red: "#B91C1C" };
 const input = {
-  width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 10,
+  width: "100%", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 10,
   color: C.text, fontFamily: "inherit", fontSize: "0.9rem", padding: "0.6rem 0.8rem", outline: "none",
 };
 const btn = (variant = "primary") => ({
   padding: "0.55rem 1.1rem", borderRadius: 10, fontFamily: "inherit", fontSize: "0.86rem", fontWeight: 600, cursor: "pointer",
-  border: variant === "ghost" ? "1px solid rgba(255,255,255,0.14)" : "none",
-  background: variant === "ghost" ? "transparent" : "linear-gradient(135deg,#4f46e5,#7c3aed)",
-  color: variant === "danger" ? "#fca5a5" : variant === "ghost" ? C.muted : "#fff",
+  border: variant === "ghost" ? "1px solid var(--border)" : "none",
+  background: variant === "ghost" ? "var(--surface)" : variant === "danger" ? "var(--danger-soft)" : "var(--primary)",
+  color: variant === "danger" ? C.red : variant === "ghost" ? C.text : "#fff",
 });
 const errText = (e, fallback) => e?.response?.data?.message || fallback;
 
@@ -67,13 +67,13 @@ function NewTicketForm({ role, onCreated, onCancel }) {
         <label style={{ display: "block" }}>
           <span style={{ display: "block", fontSize: "0.8rem", color: C.muted, marginBottom: 5 }}>Category</span>
           <select style={input} value={form.category} onChange={set("category")}>
-            {CATEGORIES.map(([v, l]) => <option key={v} value={v} style={{ background: "#12121f" }}>{l}</option>)}
+            {CATEGORIES.map(([v, l]) => <option key={v} value={v} style={{ background: "#FFFFFF", color: "#0F172A" }}>{l}</option>)}
           </select>
         </label>
         <label style={{ display: "block" }}>
           <span style={{ display: "block", fontSize: "0.8rem", color: C.muted, marginBottom: 5 }}>Priority</span>
           <select style={input} value={form.priority} onChange={set("priority")}>
-            {PRIORITIES.map(([v, l]) => <option key={v} value={v} style={{ background: "#12121f" }}>{l}</option>)}
+            {PRIORITIES.map(([v, l]) => <option key={v} value={v} style={{ background: "#FFFFFF", color: "#0F172A" }}>{l}</option>)}
           </select>
         </label>
       </div>

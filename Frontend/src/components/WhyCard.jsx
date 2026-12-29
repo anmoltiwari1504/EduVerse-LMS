@@ -39,17 +39,18 @@ export default function WhyCard({ icon, bg, title, desc, index = 0 }) {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       style={{
-        background: "rgba(255,255,255,0.035)",
-        border: "1px solid rgba(255,255,255,0.07)",
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
         borderRadius: 16, padding: "1.75rem", cursor: "default",
-        transition: "border-color 0.3s",
+        boxShadow: "var(--shadow-sm)",
+        transition: "border-color 0.3s, box-shadow 0.3s",
       }}
     >
       <div ref={iconRef} style={{ width: 48, height: 48, borderRadius: 12, background: bg, alignItems: "center", justifyContent: "center", marginBottom: "1.25rem", fontSize: "1.4rem", display: "inline-flex" }}>
         {icon}
       </div>
-      <div style={{ fontWeight: 600, fontSize: "1rem", marginBottom: "0.5rem" }}>{title}</div>
-      <div style={{ color: "#8b87a8", fontSize: "0.875rem", lineHeight: 1.65 }}>{desc}</div>
+      <div style={{ fontWeight: 700, fontSize: "1rem", marginBottom: "0.5rem", color: "var(--text)" }}>{title}</div>
+      <div style={{ color: "var(--muted)", fontSize: "0.875rem", lineHeight: 1.65 }}>{desc}</div>
     </div>
   );
 }

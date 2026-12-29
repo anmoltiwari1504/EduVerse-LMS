@@ -187,7 +187,7 @@ export default function CheckoutPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#0a0a12", color: "#8b87a8" }}>
+      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "var(--bg)", color: "var(--muted)" }}>
         Loading checkout…
       </div>
     );
@@ -195,10 +195,10 @@ export default function CheckoutPage() {
 
   if (!course) {
     return (
-      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#0a0a12", color: "#f1f0ff" }}>
+      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "var(--bg)", color: "var(--text)" }}>
         <div style={{ textAlign: "center" }}>
           <div style={{ fontSize: "1.3rem", fontWeight: 700, marginBottom: 10 }}>Course not found</div>
-          <Link to="/courses" style={{ color: "#818cf8" }}>Browse all courses</Link>
+          <Link to="/courses" style={{ color: "var(--primary)", fontWeight: 600 }}>Browse all courses</Link>
         </div>
       </div>
     );
@@ -209,78 +209,78 @@ export default function CheckoutPage() {
   const isPending = submitted || enrollmentStatus === "pending";
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0a0a12", color: "#f1f0ff", padding: "7rem 1.5rem 4rem" }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--text)", padding: "7rem 1.5rem 4rem" }}>
       <div style={{ maxWidth: 1120, margin: "0 auto" }}>
         <div style={{ marginBottom: "1.5rem", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
           <div>
-            <Link to={`/course/${slug}`} style={{ color: "#a5b4fc", textDecoration: "none", fontSize: "0.88rem" }}>
+            <Link to={`/course/${slug}`} style={{ color: "var(--primary)", textDecoration: "none", fontSize: "0.88rem", fontWeight: 600 }}>
               ← Back to course details
             </Link>
             <h1 style={{ fontSize: "clamp(1.6rem,3vw,2.2rem)", fontWeight: 800, marginTop: 6 }}>
               Course Checkout
             </h1>
           </div>
-          <span style={{ padding: "0.35rem 0.85rem", borderRadius: 999, background: "rgba(129,140,248,0.12)", border: "1px solid rgba(129,140,248,0.25)", color: "#a5b4fc", fontSize: "0.8rem", fontWeight: 600 }}>
+          <span style={{ padding: "0.35rem 0.85rem", borderRadius: 999, background: "var(--primary-soft)", border: "1px solid rgba(79,70,229,0.25)", color: "var(--primary)", fontSize: "0.8rem", fontWeight: 600 }}>
             Razorpay Secure Checkout (Test Mode)
           </span>
         </div>
 
         <div className="rs-split" style={{ display: "grid", gridTemplateColumns: "1.15fr 0.85fr", gap: "2rem", alignItems: "start" }}>
           {/* LEFT SIDE: Course information & short description (no preview controls) */}
-          <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 22, overflow: "hidden" }}>
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 22, overflow: "hidden", boxShadow: "var(--shadow-sm)" }}>
             {course.thumbnail ? (
               <img src={course.thumbnail} alt={course.title} style={{ width: "100%", aspectRatio: "16/9", objectFit: "cover", display: "block" }} />
             ) : (
-              <div style={{ aspectRatio: "16/9", display: "grid", placeItems: "center", fontSize: "3rem", background: "rgba(79,70,229,0.12)" }}>
+              <div style={{ aspectRatio: "16/9", display: "grid", placeItems: "center", fontSize: "3rem", background: "var(--surface-subtle)" }}>
                 📚
               </div>
             )}
             <div style={{ padding: "1.6rem" }}>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: "0.9rem" }}>
-                <span style={{ padding: "0.28rem 0.7rem", borderRadius: 999, background: "rgba(79,70,229,0.15)", color: "#a5b4fc", fontSize: "0.78rem", fontWeight: 600 }}>
+                <span style={{ padding: "0.28rem 0.7rem", borderRadius: 999, background: "var(--primary-soft)", color: "var(--primary)", fontSize: "0.78rem", fontWeight: 600 }}>
                   {course.category}
                 </span>
-                <span style={{ padding: "0.28rem 0.7rem", borderRadius: 999, background: "rgba(255,255,255,0.06)", color: "#c4c1da", fontSize: "0.78rem" }}>
+                <span style={{ padding: "0.28rem 0.7rem", borderRadius: 999, background: "var(--surface-subtle)", color: "var(--muted)", fontSize: "0.78rem", fontWeight: 500 }}>
                   {course.level}
                 </span>
-                <span style={{ padding: "0.28rem 0.7rem", borderRadius: 999, background: "rgba(255,255,255,0.06)", color: "#c4c1da", fontSize: "0.78rem" }}>
+                <span style={{ padding: "0.28rem 0.7rem", borderRadius: 999, background: "var(--surface-subtle)", color: "var(--muted)", fontSize: "0.78rem", fontWeight: 500 }}>
                   {course.duration}
                 </span>
               </div>
               <h2 style={{ fontSize: "1.45rem", fontWeight: 800, marginBottom: "0.6rem" }}>{course.title}</h2>
-              <div style={{ fontSize: "0.88rem", color: "#a5b4fc", marginBottom: "1rem" }}>
+              <div style={{ fontSize: "0.88rem", color: "var(--primary)", fontWeight: 600, marginBottom: "1rem" }}>
                 Instructor: {course.instructor}
               </div>
-              <p style={{ color: "#8b87a8", fontSize: "0.95rem", lineHeight: 1.7 }}>
+              <p style={{ color: "var(--muted)", fontSize: "0.95rem", lineHeight: 1.7 }}>
                 {course.description}
               </p>
             </div>
           </div>
 
           {/* RIGHT SIDE: Payment details & Razorpay option */}
-          <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 22, padding: "1.6rem", position: "sticky", top: 100 }}>
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 22, padding: "1.6rem", position: "sticky", top: 100, boxShadow: "var(--shadow-sm)" }}>
             <h3 style={{ fontSize: "1.15rem", fontWeight: 700, marginBottom: "1.2rem" }}>Payment Summary</h3>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", paddingBottom: "1rem", borderBottom: "1px solid rgba(255,255,255,0.08)", marginBottom: "1rem" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", color: "#c4c1da", fontSize: "0.92rem" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", paddingBottom: "1rem", borderBottom: "1px solid var(--border)", marginBottom: "1rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", color: "var(--muted)", fontSize: "0.92rem" }}>
                 <span>Course Price</span>
                 <span>{formatPrice(basePrice)}</span>
               </div>
               {appliedCoupon && (
-                <div style={{ display: "flex", justifyContent: "space-between", color: "#86efac", fontSize: "0.92rem" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", color: "#047857", fontWeight: 600, fontSize: "0.92rem" }}>
                   <span>Coupon ({appliedCoupon.code})</span>
                   <span>-{formatPrice(appliedCoupon.discount)}</span>
                 </div>
               )}
               <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: "1.25rem", paddingTop: "0.4rem" }}>
                 <span>Total Payable</span>
-                <span style={{ color: "#818cf8" }}>{formatPrice(finalPrice)}</span>
+                <span style={{ color: "var(--primary)" }}>{formatPrice(finalPrice)}</span>
               </div>
             </div>
 
             {!isPending && !access && !isAdmin && (
               <div style={{ marginBottom: "1.2rem" }}>
-                <div style={{ fontSize: "0.8rem", color: "#8b87a8", marginBottom: 6 }}>Have a coupon code?</div>
+                <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginBottom: 6 }}>Have a coupon code?</div>
                 <div style={{ display: "flex", gap: 8 }}>
                   <input
                     type="text"
@@ -293,9 +293,9 @@ export default function CheckoutPage() {
                       minWidth: 0,
                       padding: "0.65rem 0.85rem",
                       borderRadius: 10,
-                      border: "1px solid rgba(255,255,255,0.12)",
-                      background: "rgba(255,255,255,0.04)",
-                      color: "#f1f0ff",
+                      border: "1px solid var(--border)",
+                      background: "var(--bg)",
+                      color: "var(--text)",
                       fontSize: "0.86rem",
                       outline: "none",
                     }}
@@ -307,10 +307,11 @@ export default function CheckoutPage() {
                       style={{
                         padding: "0.65rem 0.9rem",
                         borderRadius: 10,
-                        border: "1px solid rgba(255,255,255,0.15)",
-                        background: "transparent",
-                        color: "#fca5a5",
+                        border: "1px solid rgba(239,68,68,0.35)",
+                        background: "var(--danger-soft)",
+                        color: "#B91C1C",
                         fontSize: "0.84rem",
+                        fontWeight: 600,
                         cursor: "pointer",
                       }}
                     >
@@ -324,9 +325,9 @@ export default function CheckoutPage() {
                       style={{
                         padding: "0.65rem 1rem",
                         borderRadius: 10,
-                        border: "1px solid rgba(129,140,248,0.35)",
-                        background: "rgba(79,70,229,0.2)",
-                        color: "#a5b4fc",
+                        border: "1px solid rgba(79,70,229,0.3)",
+                        background: "var(--primary-soft)",
+                        color: "var(--primary)",
                         fontSize: "0.84rem",
                         fontWeight: 600,
                         cursor: applyingCoupon || !couponInput.trim() ? "not-allowed" : "pointer",
@@ -336,7 +337,7 @@ export default function CheckoutPage() {
                     </button>
                   )}
                 </div>
-                {couponError && <div style={{ color: "#fca5a5", fontSize: "0.8rem", marginTop: 6 }}>{couponError}</div>}
+                {couponError && <div style={{ color: "#B91C1C", fontSize: "0.8rem", marginTop: 6 }}>{couponError}</div>}
               </div>
             )}
 
@@ -346,9 +347,9 @@ export default function CheckoutPage() {
                 style={{
                   padding: "1rem",
                   borderRadius: 14,
-                  background: "rgba(245,158,11,0.14)",
+                  background: "var(--warning-soft)",
                   border: "1px solid rgba(245,158,11,0.35)",
-                  color: "#fcd34d",
+                  color: "#B45309",
                   fontSize: "0.92rem",
                   lineHeight: 1.6,
                   marginBottom: "1rem",
@@ -365,7 +366,7 @@ export default function CheckoutPage() {
                   padding: "1rem",
                   borderRadius: 14,
                   border: "none",
-                  background: "linear-gradient(135deg,#22c55e,#16a34a)",
+                  background: "var(--success)",
                   color: "#fff",
                   fontWeight: 700,
                   fontSize: "1rem",
@@ -384,7 +385,7 @@ export default function CheckoutPage() {
                   padding: "1rem",
                   borderRadius: 14,
                   border: "none",
-                  background: "linear-gradient(135deg,#4f46e5,#7c3aed)",
+                  background: "var(--primary)",
                   color: "#fff",
                   fontWeight: 700,
                   fontSize: "1rem",
@@ -397,12 +398,12 @@ export default function CheckoutPage() {
             )}
 
             {payError && (
-              <div role="alert" style={{ marginTop: 12, padding: "0.75rem 1rem", borderRadius: 10, background: "rgba(239,68,68,0.14)", border: "1px solid rgba(239,68,68,0.3)", color: "#fca5a5", fontSize: "0.85rem" }}>
+              <div role="alert" style={{ marginTop: 12, padding: "0.75rem 1rem", borderRadius: 10, background: "var(--danger-soft)", border: "1px solid rgba(239,68,68,0.3)", color: "#B91C1C", fontSize: "0.85rem" }}>
                 {payError}
               </div>
             )}
 
-            <div style={{ marginTop: "1rem", fontSize: "0.78rem", color: "#8b87a8", lineHeight: 1.55 }}>
+            <div style={{ marginTop: "1rem", fontSize: "0.78rem", color: "var(--muted)", lineHeight: 1.55 }}>
               Payments are processed securely via Razorpay. Course access is unlocked after administrator approval.
             </div>
           </div>

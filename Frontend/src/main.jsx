@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import './styles/theme.css'
 import './index.css'
 import './styles/responsive.css'
 import './styles/responsive-admin.css'
