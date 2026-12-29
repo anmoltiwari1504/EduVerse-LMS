@@ -330,7 +330,7 @@ export default function StudentDashboard() {
                 style={{
                   padding: "0.85rem 1rem",
                   borderRadius: 12,
-                  background: latestAdmin ? "rgba(129,140,248,0.08)" : "rgba(255,255,255,0.025)",
+                  background: latestAdmin ? "var(--primary-soft)" : "var(--bg)",
                   border: `1px solid ${t.status === "waiting_user" ? "rgba(245,158,11,0.35)" : T.border}`,
                   display: "flex",
                   justifyContent: "space-between",
@@ -348,8 +348,8 @@ export default function StudentDashboard() {
                     </Badge>
                   </div>
                   {latestAdmin ? (
-                    <div style={{ fontSize: "0.84rem", color: "#d6d4ec", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>
-                      <strong style={{ color: T.accentSoft }}>Admin:</strong> {latestAdmin.body}
+                    <div style={{ fontSize: "0.84rem", color: T.text, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>
+                      <strong style={{ color: "var(--primary)" }}>Admin:</strong> {latestAdmin.body}
                     </div>
                   ) : (
                     <div style={{ fontSize: "0.82rem", color: T.muted }}>
