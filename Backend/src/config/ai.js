@@ -10,7 +10,7 @@ const toFloat = (val, fallback) => {
 };
 
 const getAiConfig = () => {
-  const apiKey = String(process.env.OPENAI_API_KEY || "").trim();
+  const apiKey = String(process.env.GEMINI_API_KEY || "").trim();
   const enabledFlag = String(process.env.AI_ENABLED ?? "true").trim().toLowerCase();
   const enabled = enabledFlag !== "false" && enabledFlag !== "0";
 
@@ -18,8 +18,8 @@ const getAiConfig = () => {
     enabled,
     configured: Boolean(apiKey && !apiKey.startsWith("replace-with")),
     apiKey,
-    chatModel: String(process.env.OPENAI_CHAT_MODEL || "gpt-4o-mini").trim(),
-    embeddingModel: String(process.env.OPENAI_EMBEDDING_MODEL || "text-embedding-3-small").trim(),
+    chatModel: String(process.env.GEMINI_CHAT_MODEL || "gemini-3.5-flash-lite").trim(),
+    embeddingModel: String(process.env.GEMINI_EMBEDDING_MODEL || "text-embedding-004").trim(),
     maxInputTokens: toInt(process.env.AI_MAX_INPUT_TOKENS, 4000),
     maxOutputTokens: toInt(process.env.AI_MAX_OUTPUT_TOKENS, 1200),
     maxInputChars: toInt(process.env.AI_MAX_INPUT_CHARS, 12000),

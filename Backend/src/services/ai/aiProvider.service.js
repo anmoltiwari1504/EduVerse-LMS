@@ -17,6 +17,14 @@ const mapOpenAIError = (err) => {
     };
   }
   if (status === 429) {
+    if (code === "insufficient_quota" || err?.type === "insufficient_quota" || /quota|billing/i.test(err?.message || "")) {
+      return {
+        statusCode: 503,
+        usageStatus: "failed",
+        code: "AI_QUOTA_EXCEEDED",
+        message: "Gemini API quota exceeded. Please check your Google AI Studio quota/billing.",
+      };
+    }
     return {
       statusCode: 429,
       usageStatus: "rate_limited",
@@ -116,7 +124,7 @@ const createChatCompletion = async ({
     });
 
     logger.error(
-      { feature, model: chosenModel, errorCode: mapped.code, status: err?.status, durationMs },
+      { feature, model: chosenModel, errorCode: mapped.code, status: err?.status, errMessage: err?.message, durationMs },
       "AI chat completion failed"
     );
 
@@ -266,7 +274,7 @@ const streamChatCompletion = async ({
     });
 
     logger.error(
-      { feature, model: chosenModel, errorCode: mapped.code, status: err?.status, durationMs },
+      { feature, model: chosenModel, errorCode: mapped.code, status: err?.status, errMessage: err?.message, durationMs },
       "AI streaming chat failed"
     );
 

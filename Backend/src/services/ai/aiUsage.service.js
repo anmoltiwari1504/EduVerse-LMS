@@ -5,11 +5,10 @@ const logger = require("../../utils/logger");
 
 // Approximate USD per 1M tokens for common OpenAI models (used for cost tracking only).
 const MODEL_PRICING_PER_1M = {
-  "gpt-4o-mini": { input: 0.15, output: 0.6 },
-  "gpt-4o": { input: 2.5, output: 10.0 },
-  "gpt-4.1-mini": { input: 0.4, output: 1.6 },
-  "text-embedding-3-small": { input: 0.02, output: 0 },
-  "text-embedding-3-large": { input: 0.13, output: 0 },
+  "gemini-3.5-flash-lite": { input: 0, output: 0 },
+  "gemini-2.5-flash": { input: 0, output: 0 },
+  "gemini-2.0-flash": { input: 0, output: 0 },
+  "text-embedding-004": { input: 0, output: 0 },
 };
 
 const estimateCostUsd = (model, inputTokens = 0, outputTokens = 0) => {

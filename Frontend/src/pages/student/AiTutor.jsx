@@ -398,9 +398,10 @@ export default function AiTutor() {
                 style={{ padding: "0.38rem 0.7rem", borderRadius: 8, border: `1px solid ${T.border}`, background: T.card, color: T.text, fontSize: "0.82rem", fontFamily: "inherit" }}
               >
                 <option value="">General Learning</option>
-                {courses.map((c) => (
-                  <option key={c._id} value={c._id}>{c.title}</option>
-                ))}
+                {courses.map((c) => {
+                  const cid = c.courseId || c._id || c.id;
+                  return <option key={cid} value={cid}>{c.title}</option>;
+                })}
               </select>
               {courseId && (
                 <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", color: T.muted, cursor: "pointer" }}>

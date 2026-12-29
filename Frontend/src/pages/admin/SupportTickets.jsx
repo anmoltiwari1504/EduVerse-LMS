@@ -110,7 +110,7 @@ export default function SupportTickets() {
           {!loading && data.tickets.length === 0 && <div style={{ padding: "1.2rem", color: T.muted }}>No tickets match these filters.</div>}
           {data.tickets.map((t) => (
             <button key={t.id} onClick={() => setSelectedId(t.id)} style={{
-              display: "block", width: "100%", textAlign: "left", padding: "0.9rem 1.1rem", background: selectedId === t.id ? "rgba(129,140,248,0.10)" : "transparent",
+              display: "block", width: "100%", textAlign: "left", padding: "0.9rem 1.1rem", background: selectedId === t.id ? "var(--primary-soft)" : "transparent",
               border: "none", borderBottom: `1px solid ${T.border}`, color: T.text, cursor: "pointer", fontFamily: "inherit",
             }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 4 }}>
@@ -154,7 +154,7 @@ export default function SupportTickets() {
                 {detail.messages.map((m) => (
                   <div key={m.id} style={{
                     alignSelf: m.authorRole === "admin" ? "flex-end" : "flex-start", maxWidth: "85%",
-                    background: m.authorRole === "admin" ? "rgba(79,70,229,0.18)" : "rgba(255,255,255,0.04)",
+                    background: m.authorRole === "admin" ? "var(--primary-soft)" : "var(--bg)",
                     border: `1px solid ${T.border}`, borderRadius: 12, padding: "0.6rem 0.8rem",
                   }}>
                     <div style={{ fontSize: "0.72rem", color: T.muted, marginBottom: 4 }}>{m.author} ({m.authorRole}) · {fmtDate(m.createdAt)}</div>

@@ -181,15 +181,15 @@ export default function SupportCenter({ role = "student" }) {
         <button type="button" style={btn()} onClick={() => { setCreating(true); setSelectedId(null); setDetail(null); setNotice(""); }}>+ New ticket</button>
       </div>
 
-      {notice && <div role="status" style={{ color: "#86efac", background: "rgba(34,197,94,0.1)", border: "1px solid rgba(34,197,94,0.3)", borderRadius: 10, padding: "0.6rem 0.9rem", fontSize: "0.85rem", marginBottom: 12 }}>{notice}</div>}
+      {notice && <div role="status" style={{ color: "#047857", background: "var(--success-soft)", border: "1px solid rgba(16,185,129,0.3)", borderRadius: 10, padding: "0.6rem 0.9rem", fontSize: "0.85rem", fontWeight: 600, marginBottom: 12 }}>{notice}</div>}
 
       <div className="sc-grid">
-        <section aria-label="Your tickets" style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: "1rem" }}>
+        <section aria-label="Your tickets" style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: "1rem", boxShadow: "var(--shadow-sm)" }}>
           <label style={{ display: "block", marginBottom: 10 }}>
             <span style={{ display: "block", fontSize: "0.78rem", color: C.muted, marginBottom: 5 }}>Filter by status</span>
             <select style={input} value={statusFilter} onChange={(e) => { setListLoading(true); setPage(1); setStatusFilter(e.target.value); }}>
-              <option value="" style={{ background: "#12121f" }}>All tickets</option>
-              {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v} style={{ background: "#12121f" }}>{l}</option>)}
+              <option value="" style={{ background: "#FFFFFF", color: "#0F172A" }}>All tickets</option>
+              {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v} style={{ background: "#FFFFFF", color: "#0F172A" }}>{l}</option>)}
             </select>
           </label>
 
@@ -202,8 +202,8 @@ export default function SupportCenter({ role = "student" }) {
               <li key={t.id}>
                 <button type="button" onClick={() => open(t.id)} aria-current={selectedId === t.id ? "true" : undefined} style={{
                   width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit", color: C.text,
-                  background: selectedId === t.id ? "rgba(129,140,248,0.12)" : "transparent",
-                  border: `1px solid ${selectedId === t.id ? "rgba(129,140,248,0.4)" : C.border}`, borderRadius: 12, padding: "0.7rem 0.8rem",
+                  background: selectedId === t.id ? "var(--primary-soft)" : "var(--bg)",
+                  border: `1px solid ${selectedId === t.id ? "rgba(79,70,229,0.35)" : C.border}`, borderRadius: 12, padding: "0.7rem 0.8rem",
                 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
                     <span style={{ fontSize: "0.72rem", color: C.muted }}>{t.ticketNo}</span>
@@ -225,7 +225,7 @@ export default function SupportCenter({ role = "student" }) {
           )}
         </section>
 
-        <section aria-label="Ticket detail" style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: "1.2rem", minWidth: 0 }}>
+        <section aria-label="Ticket detail" style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: "1.2rem", minWidth: 0, boxShadow: "var(--shadow-sm)" }}>
           {creating && (
             <>
               <h2 style={{ fontSize: "1.1rem", fontWeight: 700, color: C.text, marginBottom: 12 }}>New ticket</h2>
@@ -254,8 +254,8 @@ export default function SupportCenter({ role = "student" }) {
                 {detail.messages.map((m) => (
                   <li key={m.id} style={{
                     alignSelf: m.fromSupport ? "flex-start" : "flex-end", maxWidth: "min(560px, 100%)",
-                    background: m.fromSupport ? "rgba(129,140,248,0.1)" : "rgba(255,255,255,0.05)",
-                    border: `1px solid ${m.fromSupport ? "rgba(129,140,248,0.3)" : C.border}`, borderRadius: 14, padding: "0.7rem 0.9rem",
+                    background: m.fromSupport ? "var(--primary-soft)" : "var(--bg)",
+                    border: `1px solid ${m.fromSupport ? "rgba(79,70,229,0.28)" : C.border}`, borderRadius: 14, padding: "0.7rem 0.9rem",
                   }}>
                     <div style={{ fontSize: "0.72rem", color: C.muted, marginBottom: 4 }}>{m.fromSupport ? "EduVerse support" : "You"} · {new Date(m.createdAt).toLocaleString("en-IN")}</div>
                     <div style={{ color: C.text, fontSize: "0.9rem", lineHeight: 1.55, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{m.body}</div>
