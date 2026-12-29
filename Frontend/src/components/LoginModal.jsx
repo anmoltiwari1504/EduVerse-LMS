@@ -129,7 +129,6 @@ export default function LoginModal({ onClose, initialMode }) {
   const handleLogin = async () => {
     try {
       const data = await loginUser(loginData);
-      console.log(data);
       localStorage.setItem("token", data.accessToken);
       localStorage.setItem("user", JSON.stringify(data.visiter));
       window.dispatchEvent(new Event(USER_UPDATED_EVENT));

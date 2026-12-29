@@ -49,7 +49,6 @@ export default function Contact() {
   // handle submit
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log(formData);
 
     alert("Message Sent 🚀"); // for now
 
