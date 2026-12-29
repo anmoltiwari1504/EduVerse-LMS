@@ -61,7 +61,7 @@ export default function AiStudyTools() {
       .then((res) => {
         const list = res.courses || [];
         setCourses(list);
-        if (list.length > 0) setCourseId(list[0]._id);
+        if (list.length > 0) setCourseId(list[0].courseId || list[0]._id || list[0].id || "");
       })
       .catch(() => {});
   }, []);
@@ -207,7 +207,8 @@ export default function AiStudyTools() {
     }
   };
 
-  const lectureTitle = (lid) => lectures.find((l) => String(l._id) === String(lid))?.title || "Lecture";
+  const lectureTitle = (lid) =>
+    lectures.find((l) => String(l.id || l._id) === String(lid))?.title || "Lecture";
 
   return (
     <div>
@@ -227,9 +228,10 @@ export default function AiStudyTools() {
             style={{ padding: "0.45rem 0.85rem", borderRadius: 10, border: `1px solid ${T.border}`, background: "var(--bg)", color: T.text, fontSize: "0.86rem", fontFamily: "inherit", minWidth: 200 }}
           >
             {courses.length === 0 && <option value="">No enrolled courses</option>}
-            {courses.map((c) => (
-              <option key={c._id} value={c._id}>{c.title}</option>
-            ))}
+            {courses.map((c) => {
+              const cid = c.courseId || c._id || c.id;
+              return <option key={cid} value={cid}>{c.title}</option>;
+            })}
           </select>
 
           {lectures.length > 0 && (
@@ -242,9 +244,10 @@ export default function AiStudyTools() {
                 style={{ padding: "0.45rem 0.85rem", borderRadius: 10, border: `1px solid ${T.border}`, background: "var(--bg)", color: T.text, fontSize: "0.86rem", fontFamily: "inherit", minWidth: 180 }}
               >
                 <option value="">All course material</option>
-                {lectures.map((l) => (
-                  <option key={l._id} value={l._id}>{l.title}</option>
-                ))}
+                {lectures.map((l) => {
+                  const lid = l.id || l._id;
+                  return <option key={lid} value={lid}>{l.title}</option>;
+                })}
               </select>
             </>
           )}

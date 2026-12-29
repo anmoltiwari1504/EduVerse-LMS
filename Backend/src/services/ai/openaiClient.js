@@ -4,7 +4,7 @@ const { getAiConfig } = require("../../config/ai");
 let cachedClient = null;
 let cachedKey = "";
 
-// Returns a singleton OpenAI client for the current OPENAI_API_KEY, or null when unconfigured.
+// Returns a singleton OpenAI-compatible client for Google Gemini using GEMINI_API_KEY, or null when unconfigured.
 const getOpenAIClient = () => {
   const cfg = getAiConfig();
   if (!cfg.enabled || !cfg.configured) return null;
@@ -12,6 +12,7 @@ const getOpenAIClient = () => {
   if (!cachedClient || cachedKey !== cfg.apiKey) {
     cachedClient = new OpenAI({
       apiKey: cfg.apiKey,
+      baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
       timeout: cfg.timeoutMs,
       maxRetries: 1,
     });

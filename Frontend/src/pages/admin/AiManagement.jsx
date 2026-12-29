@@ -96,7 +96,7 @@ export default function AdminAiManagement() {
 
       {!loading && !status.configured && (
         <Notice tone="warn">
-          <strong>OPENAI_API_KEY is not configured</strong> on the backend environment. Normal LMS features continue working normally; AI endpoints return 503 until the key is added.
+          <strong>GEMINI_API_KEY is not configured</strong> on the backend environment. Normal LMS features continue working normally; AI endpoints return 503 until the key is added.
         </Notice>
       )}
 
