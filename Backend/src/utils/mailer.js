@@ -103,10 +103,7 @@ const sendEmail = async ({ to, subject, html, text, from }) => {
       logger.error({ to: recipients }, "Email delivery skipped: SMTP credentials missing in production");
       throw new Error("Email service is not configured (set SMTP_HOST, SMTP_USER, SMTP_PASS, EMAIL_FROM)");
     }
-    logger.warn({ to: recipients, subject }, "[mail:dev] SMTP not configured; logging email to console");
-    console.log(
-      `\n[mail:dev] SMTP not configured, email NOT sent.\n  From: ${sender || "EduVerse"}\n  To: ${recipients.join(", ")}\n  Subject: ${subject}\n  ${String(text || "").replace(/\n/g, "\n  ")}\n`
-    );
+    logger.warn({ to: recipients, subject }, "[mail:dev] SMTP not configured; email skipped in development");
     return { success: true, dev: true, messageId: null, provider: "console" };
   }
 

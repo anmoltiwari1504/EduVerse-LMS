@@ -15,13 +15,17 @@ const API = axios.create({
   },
 });
 
-// Attach access token automatically
+// Attach access token automatically and allow FormData to set multipart boundary
 API.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
     }
 
     return config;

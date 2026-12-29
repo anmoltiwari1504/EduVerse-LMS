@@ -63,8 +63,6 @@ const corsOptions = {
       return callback(null, true);
     }
 
-    console.log("CORS blocked origin:", origin);
-
     return callback(null, false);
   },
 

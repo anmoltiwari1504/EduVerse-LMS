@@ -53,6 +53,11 @@ export default function AiTutor() {
   const abortRef = useRef(null);
 
   const loadInitial = useCallback(async () => {
+    if (!localStorage.getItem("token")) {
+      setLoadingList(false);
+      setError("Please sign in to use AI Tutor.");
+      return;
+    }
     setLoadingList(true);
     try {
       const [convRes, courseRes, statusRes] = await Promise.all([
@@ -68,7 +73,11 @@ export default function AiTutor() {
         setActiveId(list[0]._id);
       }
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not load AI Tutor.");
+      setError(
+        err?.response?.status === 401
+          ? "Your session has expired. Please log in again."
+          : err?.response?.data?.message || "Could not load AI Tutor."
+      );
     } finally {
       setLoadingList(false);
     }
@@ -121,6 +130,10 @@ export default function AiTutor() {
 
   const handleNewConversation = async () => {
     if (sending) return;
+    if (!localStorage.getItem("token")) {
+      setError("Please sign in to start a conversation.");
+      return;
+    }
     setError("");
     try {
       const res = await createTutorConversation({ courseId: courseId || null });
@@ -130,7 +143,11 @@ export default function AiTutor() {
       setMessages([]);
       setSidebarOpen(false);
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not create conversation.");
+      setError(
+        err?.response?.status === 401
+          ? "Your session has expired. Please log in again."
+          : err?.response?.data?.message || "Could not create conversation."
+      );
     }
   };
 
