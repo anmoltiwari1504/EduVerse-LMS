@@ -181,7 +181,7 @@ export default function Courses() {
       <div className="adm-grid-cards rs-auto-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))", gap: "1rem" }}>
         {data.courses.map((c) => (
           <Card key={c._id} pad="0" hover style={{ overflow: "hidden" }}>
-            <div style={{ aspectRatio: "16/9", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg,rgba(79,70,229,0.15),rgba(124,58,237,0.1))" }}>
+            <div style={{ aspectRatio: "16/9", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg,rgba(15, 118, 110,0.15),rgba(45, 212, 191,0.1))" }}>
               {c.thumbnail ? <img src={fileUrl(c.thumbnail)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <span style={{ fontSize: "2.5rem", opacity: 0.4 }}>📚</span>}
               <span style={{ position: "absolute", top: 10, left: 10, padding: "0.25rem 0.6rem", borderRadius: 6, background: "rgba(10,10,18,0.8)", fontSize: "0.7rem", fontWeight: 600, color: T.accentSoft }}>{c.category || "General"}</span>
               <span style={{ position: "absolute", top: 10, right: 10 }}><Badge>{c.moderationStatus === "suspended" ? "suspended" : c.isPublished ? "published" : "draft"}</Badge></span>

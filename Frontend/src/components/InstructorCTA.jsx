@@ -6,9 +6,9 @@ import { Link, useNavigate } from "react-router-dom";
 gsap.registerPlugin(ScrollTrigger);
 
 const AVATARS = [
-  { initials: "AK", grad: "linear-gradient(135deg,#4f46e5,#7c3aed)" },
-  { initials: "SR", grad: "linear-gradient(135deg,#7c3aed,#c084fc)" },
-  { initials: "MJ", grad: "linear-gradient(135deg,#6d28d9,#4f46e5)" },
+  { initials: "AK", grad: "linear-gradient(135deg,#0F766E,#14B8A6)" },
+  { initials: "SR", grad: "linear-gradient(135deg,#14B8A6,#c084fc)" },
+  { initials: "MJ", grad: "linear-gradient(135deg,#0F766E,#0F766E)" },
   { initials: "+",  grad: "linear-gradient(135deg,#c084fc,#f472b6)" },
 ];
 
@@ -44,7 +44,7 @@ export default function InstructorCTA() {
         <div className="cta-grid rs-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4rem", alignItems: "center" }}>
 
           <div ref={textRef}>
-            <span style={{ display: "inline-block", padding: "0.3rem 0.8rem", background: "var(--primary-soft)", border: "1px solid rgba(79,70,229,0.22)", borderRadius: 6, fontSize: "0.75rem", fontWeight: 600, color: "var(--primary)", marginBottom: "1rem" }}>For Educators</span>
+            <span style={{ display: "inline-block", padding: "0.3rem 0.8rem", background: "var(--primary-soft)", border: "1px solid rgba(15, 118, 110,0.22)", borderRadius: 6, fontSize: "0.75rem", fontWeight: 600, color: "var(--primary)", marginBottom: "1rem" }}>For Educators</span>
             <h2 style={{ fontSize: "clamp(1.8rem,3.5vw,2.4rem)", fontWeight: 800, lineHeight: 1.2, marginBottom: "1rem", color: "var(--text)" }}>
               Become an<br />
               <span style={{ color: "var(--primary)" }}>Instructor</span>
@@ -55,7 +55,7 @@ export default function InstructorCTA() {
             <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", marginBottom: "2rem" }}>
               {PERKS.map((perk) => (
                 <div key={perk} style={{ display: "flex", alignItems: "center", gap: "0.6rem", fontSize: "0.9rem", color: "var(--text)" }}>
-                  <div style={{ width: 18, height: 18, borderRadius: "50%", background: "var(--primary-soft)", border: "1px solid rgba(79,70,229,0.3)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, flexShrink: 0, color: "var(--primary)", fontWeight: 700 }}>✓</div>
+                  <div style={{ width: 18, height: 18, borderRadius: "50%", background: "var(--primary-soft)", border: "1px solid rgba(15, 118, 110,0.3)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, flexShrink: 0, color: "var(--primary)", fontWeight: 700 }}>✓</div>
                   {perk}
                 </div>
               ))}

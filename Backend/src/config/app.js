@@ -12,6 +12,7 @@ const authRoutes = require("../routes/auth.route.js");
 const adminRoutes = require("../routes/admin.route.js");
 const courseRoutes = require("../routes/course.route.js");
 const studentRoutes = require("../routes/student.route.js");
+const smartbookRoutes = require("../routes/smartbook.route.js");
 const paymentRoutes = require("../routes/payment.route.js");
 const instructorRoutes = require("../routes/instructor.route.js");
 const mediaRoutes = require("../routes/media.route.js");
@@ -20,6 +21,7 @@ const supportRoutes = require("../routes/support.route.js");
 const announcementRoutes = require("../routes/announcement.route.js");
 const adminAuthRoutes = require("../routes/adminAuth.route.js");
 const aiRoutes = require("../routes/ai.route.js");
+const contactRoutes = require("../routes/contact.route.js");
 
 const maintenance = require("../middlewares/maintenance.middleware.js");
 const { errorHandler } = require("../middlewares/error.middleware.js");
@@ -167,6 +169,8 @@ server.use("/api/v1/course", maintenance, courseRoutes);
 
 server.use("/api/v1/student", maintenance, studentRoutes);
 
+server.use("/api/v1/smartbook", maintenance, smartbookRoutes);
+
 server.use("/api/v1/payment", maintenance, paymentRoutes);
 
 server.use("/api/v1/instructor", maintenance, instructorRoutes);
@@ -188,6 +192,8 @@ server.use(
 );
 
 server.use("/api/v1/ai", maintenance, aiRoutes);
+
+server.use("/api/v1/contact", contactRoutes);
 
 // --------------------------------------
 // 404 HANDLER

@@ -27,7 +27,7 @@ export default function Pricing() {
   }, []);
 
   const lift = (el, up) =>
-    gsap.to(el, { y: up ? -10 : 0, boxShadow: up ? "0 24px 60px rgba(124,58,237,0.25)" : "0 0 0 rgba(0,0,0,0)", duration: 0.35, ease: "power2.out" });
+    gsap.to(el, { y: up ? -10 : 0, boxShadow: up ? "0 24px 60px rgba(45, 212, 191,0.25)" : "0 0 0 rgba(0,0,0,0)", duration: 0.35, ease: "power2.out" });
 
   return (
     <section

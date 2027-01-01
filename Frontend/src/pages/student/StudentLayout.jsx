@@ -10,6 +10,7 @@ const NAV = [
   { to: "/student/courses", label: "My Courses", icon: "📚" },
   { to: "/student/ai-tutor", label: "AI Tutor", icon: "🤖" },
   { to: "/student/ai-study", label: "AI Study Tools", icon: "✨" },
+  { to: "/student/smartbook", label: "SmartBook", icon: "📓" },
   { to: "/student/assignments", label: "Assignments", icon: "📝" },
   { to: "/student/exams", label: "Exams", icon: "🧪" },
   { to: "/student/certificates", label: "Certificates", icon: "🏅" },
@@ -84,21 +85,23 @@ export default function StudentLayout() {
       <aside className={`adm-side ${open ? "open" : ""}`} style={{
         background: "var(--surface)", borderRight: `1px solid ${T.border}`,
         display: "flex", flexDirection: "column", padding: "1.4rem 1rem",
+        height: "100dvh", maxHeight: "100vh", overflowY: "auto", overscrollBehavior: "contain",
       }}>
-        <Link to="/" style={{ textDecoration: "none", padding: "0 0.6rem", marginBottom: "2rem" }}>
+        <Link to="/" style={{ textDecoration: "none", padding: "0 0.6rem", marginBottom: "1.6rem", flexShrink: 0 }}>
           <div style={{ fontSize: "1.5rem", fontWeight: 900, background: T.gradText, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", width: "fit-content" }}>
             EduVerse
           </div>
           <div style={{ fontSize: "0.68rem", color: T.muted, letterSpacing: "0.14em", textTransform: "uppercase", marginTop: 2 }}>Student Portal</div>
         </Link>
 
-        <nav style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
+        <nav className="adm-scroll" style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1, minHeight: 0, overflowY: "auto", paddingRight: 4, marginBottom: "0.75rem" }}>
           <div style={{ fontSize: "0.68rem", color: T.muted, textTransform: "uppercase", letterSpacing: "0.1em", padding: "0 0.8rem", marginBottom: 6 }}>Menu</div>
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)} className="adm-link"
               style={({ isActive }) => ({
                 display: "flex", alignItems: "center", gap: 12, padding: "0.65rem 0.8rem", borderRadius: 10,
                 textDecoration: "none", fontSize: "0.9rem", fontWeight: isActive ? 600 : 500, transition: "all .2s",
+                flexShrink: 0,
                 color: isActive ? "var(--primary)" : T.muted,
                 background: isActive ? "var(--primary-soft)" : "transparent",
                 border: `1px solid ${isActive ? T.borderHi : "transparent"}`,
@@ -111,6 +114,7 @@ export default function StudentLayout() {
         <Link to="/" className="adm-link" style={{
           display: "flex", alignItems: "center", gap: 12, padding: "0.65rem 0.8rem", borderRadius: 10,
           textDecoration: "none", color: T.muted, fontSize: "0.9rem", border: `1px solid ${T.border}`,
+          flexShrink: 0,
         }}>
           <span>↩</span> Back to site
         </Link>

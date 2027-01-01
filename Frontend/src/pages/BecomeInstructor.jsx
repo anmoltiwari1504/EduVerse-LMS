@@ -163,7 +163,7 @@ export default function BecomeInstructor() {
         {/* Right: application */}
         <div ref={formRef} style={{ padding: "2rem", borderRadius: 20, border: "1px solid var(--border)", background: "var(--surface)", boxShadow: "var(--shadow-md)" }}>
           {alreadyInstructor && (
-            <div style={{ marginBottom: "1.25rem", padding: "0.85rem 1rem", borderRadius: 10, background: "var(--primary-soft)", border: "1px solid rgba(79,70,229,0.28)", color: "var(--primary)", fontSize: "0.88rem" }}>
+            <div style={{ marginBottom: "1.25rem", padding: "0.85rem 1rem", borderRadius: 10, background: "var(--primary-soft)", border: "1px solid rgba(15, 118, 110,0.28)", color: "var(--primary)", fontSize: "0.88rem" }}>
               You already teach on EduVerse. <Link to="/instructor" style={{ color: "var(--primary-hover)", fontWeight: 600 }}>Go to your dashboard →</Link>
             </div>
           )}
@@ -233,7 +233,7 @@ export default function BecomeInstructor() {
                 </div>
               )}
 
-              <button type="submit" disabled={submitting} style={{ padding: "0.85rem 1.5rem", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", color: "#fff", fontFamily: "inherit", fontSize: "0.95rem", fontWeight: 600, cursor: submitting ? "not-allowed" : "pointer", opacity: submitting ? 0.7 : 1 }}>
+              <button type="submit" disabled={submitting} style={{ padding: "0.85rem 1.5rem", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#0F766E,#14B8A6)", color: "#fff", fontFamily: "inherit", fontSize: "0.95rem", fontWeight: 600, cursor: submitting ? "not-allowed" : "pointer", opacity: submitting ? 0.7 : 1 }}>
                 {submitting ? "Submitting…" : "Submit application →"}
               </button>
 

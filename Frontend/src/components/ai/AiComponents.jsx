@@ -129,7 +129,7 @@ export function AiUsageBadge({ usage }) {
         padding: "0.25rem 0.7rem",
         borderRadius: 999,
         background: "var(--primary-soft)",
-        border: "1px solid rgba(79, 70, 229, 0.25)",
+        border: "1px solid rgba(15, 118, 110, 0.25)",
         color: "var(--primary)",
         fontSize: "0.75rem",
         fontWeight: 600,

@@ -14,7 +14,21 @@ const SIGNATURES = {
   "image/webp": (b) => b.length >= 12 && b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP",
 };
 
-const MAX_BYTES = 2 * 1024 * 1024; // 2 MB
+const MAX_BYTES = 5 * 1024 * 1024; // 5 MB (matches frontend upload limit)
+
+const MIME_BY_EXT = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+};
+
+const resolveMimeType = (file) => {
+  if (file?.mimetype && EXT_BY_TYPE[file.mimetype]) return file.mimetype;
+  const ext = path.extname(file?.originalname || "").toLowerCase();
+  return MIME_BY_EXT[ext] || "";
+};
 
 // multer middleware that keeps the upload in memory and turns multer errors into the app's JSON error shape
 const memoryUpload = (field, tooLargeMessage) => {
@@ -22,14 +36,24 @@ const memoryUpload = (field, tooLargeMessage) => {
     storage: multer.memoryStorage(),
     limits: { fileSize: MAX_BYTES, files: 1 },
     fileFilter: (req, file, cb) => {
-      if (!EXT_BY_TYPE[file.mimetype]) return cb(new AppError("Only JPG, PNG, WEBP or GIF images are allowed", 400));
+      if (!resolveMimeType(file)) {
+        return cb(new AppError("Only JPG, PNG, WEBP or GIF images are allowed", 400, "INVALID_IMAGE_TYPE"));
+      }
       cb(null, true);
     },
   });
   return (req, res, next) =>
     upload.single(field)(req, res, (err) => {
       if (!err) return next();
-      if (err.code === "LIMIT_FILE_SIZE") return next(new AppError(tooLargeMessage, 400));
+      if (err instanceof multer.MulterError) {
+        if (err.code === "LIMIT_FILE_SIZE") {
+          return next(new AppError(tooLargeMessage || "Image must be 5 MB or smaller", 400, err.code));
+        }
+        if (err.code === "LIMIT_UNEXPECTED_FILE") {
+          return next(new AppError(`Unexpected upload field. Please upload the image using field "${field}".`, 400, err.code));
+        }
+        return next(new AppError(err.message || "Upload failed", 400, err.code));
+      }
       return next(err instanceof AppError ? err : new AppError(err.message || "Upload failed", 400));
     });
 };
@@ -38,16 +62,17 @@ const memoryUpload = (field, tooLargeMessage) => {
 // the same /uploads/<kind>/<filename> path as before.
 const persistImage = (kind, prefixOf) => async (req, res, next) => {
   if (!req.file) return next();
-  const check = SIGNATURES[req.file.mimetype];
+  const mimeType = resolveMimeType(req.file);
+  const check = SIGNATURES[mimeType];
   if (!check || !check(req.file.buffer || Buffer.alloc(0))) {
-    return next(new AppError("The file is not a valid JPG, PNG, WEBP or GIF image", 400));
+    return next(new AppError("The file is not a valid JPG, PNG, WEBP or GIF image", 400, "INVALID_IMAGE_CONTENT"));
   }
   try {
-    const filename = `${prefixOf(req)}-${Date.now()}${EXT_BY_TYPE[req.file.mimetype]}`;
+    const filename = `${prefixOf(req)}-${Date.now()}${EXT_BY_TYPE[mimeType]}`;
     await UploadedImage.create({
       kind,
       filename,
-      mimeType: req.file.mimetype,
+      mimeType,
       size: req.file.size,
       data: req.file.buffer,
     });

@@ -4,7 +4,7 @@ import { readStoredUser } from "../../utils/session";
 export const C = {
   bg: "var(--bg)", surface: "var(--surface)", text: "var(--text)", muted: "var(--muted)",
   primary: "var(--primary)", accent: "var(--accent)", border: "var(--border)",
-  grad: "var(--gradient-primary)", red: "#B91C1C", green: "#047857", amber: "#B45309",
+  grad: "var(--gradient-primary)", red: "#BE123C", green: "#15803D", amber: "#B45309",
 };
 
 export const cardStyle = {

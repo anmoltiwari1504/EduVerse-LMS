@@ -2,10 +2,10 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 const FACES = [
-  { label: "Web Development", color: "#4F46E5" },
+  { label: "Web Development", color: "#0F766E" },
   { label: "React", color: "#0EA5E9" },
-  { label: "DSA", color: "#7C3AED" },
-  { label: "AI / ML", color: "#06B6D4" },
+  { label: "DSA", color: "#14B8A6" },
+  { label: "AI / ML", color: "#2DD4BF" },
   { label: "AWS Cloud", color: "#F59E0B" },
   { label: "UI / UX", color: "#EC4899" },
 ];

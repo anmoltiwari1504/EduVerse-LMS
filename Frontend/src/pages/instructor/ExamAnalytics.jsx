@@ -68,7 +68,7 @@ export default function ExamAnalytics() {
             <h2 style={{ fontSize: "1rem", marginBottom: 10 }}>Attempts per day</h2>
             <div style={{ display: "flex", alignItems: "flex-end", gap: 3, height: 120 }} role="img" aria-label="Attempts per day">
               {data.series.map((d) => (
-                <div key={d.date} title={`${d.date}: ${d.attempts}`} style={{ flex: 1, minWidth: 3, height: `${(d.attempts / max) * 100}%`, minHeight: d.attempts ? 3 : 1, background: d.attempts ? "linear-gradient(180deg,#818cf8,#7c3aed)" : "rgba(255,255,255,0.06)", borderRadius: 3 }} />
+                <div key={d.date} title={`${d.date}: ${d.attempts}`} style={{ flex: 1, minWidth: 3, height: `${(d.attempts / max) * 100}%`, minHeight: d.attempts ? 3 : 1, background: d.attempts ? "linear-gradient(180deg,#818cf8,#14B8A6)" : "rgba(255,255,255,0.06)", borderRadius: 3 }} />
               ))}
             </div>
             <div style={{ color: C.muted, fontSize: "0.76rem", marginTop: 6 }}>{data.range.from} to {data.range.to}</div>

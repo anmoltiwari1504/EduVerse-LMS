@@ -220,7 +220,7 @@ export default function CheckoutPage() {
               Course Checkout
             </h1>
           </div>
-          <span style={{ padding: "0.35rem 0.85rem", borderRadius: 999, background: "var(--primary-soft)", border: "1px solid rgba(79,70,229,0.25)", color: "var(--primary)", fontSize: "0.8rem", fontWeight: 600 }}>
+          <span style={{ padding: "0.35rem 0.85rem", borderRadius: 999, background: "var(--primary-soft)", border: "1px solid rgba(15, 118, 110,0.25)", color: "var(--primary)", fontSize: "0.8rem", fontWeight: 600 }}>
             Razorpay Secure Checkout (Test Mode)
           </span>
         </div>
@@ -325,7 +325,7 @@ export default function CheckoutPage() {
                       style={{
                         padding: "0.65rem 1rem",
                         borderRadius: 10,
-                        border: "1px solid rgba(79,70,229,0.3)",
+                        border: "1px solid rgba(15, 118, 110,0.3)",
                         background: "var(--primary-soft)",
                         color: "var(--primary)",
                         fontSize: "0.84rem",

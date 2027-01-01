@@ -55,7 +55,7 @@ export default function CourseCard({ course }) {
       onClick={() => navigate(`/course/${course.slug || course._id}`)}
       style={{
         background: "var(--surface)",
-        border: `1px solid ${hovered ? "rgba(79, 70, 229, 0.35)" : "var(--border)"}`,
+        border: `1px solid ${hovered ? "rgba(15, 118, 110, 0.35)" : "var(--border)"}`,
         borderRadius: 16,
         overflow: "hidden",
         position: "relative",
@@ -112,7 +112,7 @@ export default function CourseCard({ course }) {
               alignItems: "center",
               justifyContent: "center",
               background:
-                "linear-gradient(135deg,rgba(79,70,229,0.15),rgba(124,58,237,0.1))",
+                "linear-gradient(135deg,rgba(15, 118, 110,0.15),rgba(45, 212, 191,0.1))",
             }}
           >
             <span style={{ fontSize: "2.5rem", opacity: 0.4 }}>📚</span>

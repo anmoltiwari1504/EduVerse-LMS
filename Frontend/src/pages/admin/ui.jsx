@@ -7,29 +7,29 @@ export const T = {
   card: "var(--surface)",
   cardHover: "var(--surface-subtle)",
   border: "var(--border)",
-  borderHi: "rgba(79, 70, 229, 0.35)",
+  borderHi: "rgba(15, 118, 110, 0.32)",
   text: "var(--text)",
   muted: "var(--muted)",
   accent: "var(--primary)",
-  accentSoft: "var(--primary)",
+  accentSoft: "var(--aqua)",
   grad: "var(--gradient-primary)",
-  gradText: "var(--gradient-hero)",
-  green: "#047857",
+  gradText: "var(--gradient-aqua)",
+  green: "#15803D",
   amber: "#B45309",
-  red: "#B91C1C",
+  red: "#BE123C",
 };
 
 const STATUS = {
-  active: ["#047857", "var(--success-soft)"],
-  completed: ["#047857", "var(--success-soft)"],
-  published: ["#047857", "var(--success-soft)"],
+  active: ["#15803D", "var(--success-soft)"],
+  completed: ["#15803D", "var(--success-soft)"],
+  published: ["#15803D", "var(--success-soft)"],
   pending: ["#B45309", "var(--warning-soft)"],
   draft: ["#B45309", "var(--warning-soft)"],
-  blocked: ["#B91C1C", "var(--danger-soft)"],
-  cancelled: ["#B91C1C", "var(--danger-soft)"],
-  student: ["#4338CA", "var(--primary-soft)"],
-  instructor: ["#6D28D9", "rgba(124, 58, 237, 0.12)"],
-  admin: ["#0E7490", "var(--accent-soft)"],
+  blocked: ["#BE123C", "var(--danger-soft)"],
+  cancelled: ["#BE123C", "var(--danger-soft)"],
+  student: ["#0F766E", "var(--primary-soft)"],
+  instructor: ["#115E59", "var(--aqua-soft)"],
+  admin: ["#C2410C", "var(--accent-soft)"],
 };
 
 export function Badge({ children, kind }) {
@@ -220,7 +220,7 @@ export function Pager({ page, pages, total, onChange }) {
 }
 
 export function Notice({ tone = "error", children }) {
-  const c = { error: [T.red, "var(--danger-soft)"], info: ["#4338CA", "var(--primary-soft)"], success: [T.green, "var(--success-soft)"], warn: [T.amber, "var(--warning-soft)"] }[tone];
+  const c = { error: [T.red, "var(--danger-soft)"], info: ["#0F766E", "var(--primary-soft)"], success: [T.green, "var(--success-soft)"], warn: [T.amber, "var(--warning-soft)"] }[tone];
   return (
     <div role={tone === "error" ? "alert" : "status"} style={{ padding: "0.7rem 1rem", borderRadius: 10, background: c[1], border: `1px solid ${c[0]}44`, color: c[0], fontSize: "0.84rem", lineHeight: 1.5, marginBottom: "0.9rem" }}>
       {children}

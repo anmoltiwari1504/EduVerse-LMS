@@ -12,6 +12,8 @@ import {
   streamTutorMessage,
 } from "../../services/aiService";
 import { AiErrorState, AiSourceReferences, AiUsageBadge } from "../../components/ai/AiComponents";
+import "../../styles/eduverse-visuals.css";
+import KnowledgeScene from "../../components/three/KnowledgeScene";
 
 const MODES = [
   { id: "default", label: "Standard" },
@@ -330,7 +332,7 @@ export default function AiTutor() {
                     borderRadius: 10,
                     cursor: "pointer",
                     background: active ? "var(--primary-soft)" : "transparent",
-                    border: `1px solid ${active ? "rgba(79,70,229,0.28)" : "transparent"}`,
+                    border: `1px solid ${active ? "rgba(15, 118, 110,0.28)" : "transparent"}`,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
@@ -464,7 +466,17 @@ export default function AiTutor() {
               <div style={{ color: T.muted, textAlign: "center", padding: "2rem" }}>Loading conversation…</div>
             ) : messages.length === 0 && !streamingText ? (
               <div style={{ margin: "auto", maxWidth: 540, textAlign: "center", padding: "1.5rem 0.5rem" }}>
-                <div style={{ fontSize: "2rem", marginBottom: 8 }}>🤖</div>
+                <div className="ev-ai-art">
+                  <KnowledgeScene
+                    variant="assistant"
+                    aspect={1}
+                    fallback={
+                      <div className="ev-crop ev-ai-crop">
+                        <img src="/assets/eduverse/eduverse-ai-assistant.png" alt="" width={375} height={435} loading="lazy" decoding="async" draggable="false" />
+                      </div>
+                    }
+                  />
+                </div>
                 <h2 style={{ fontSize: "1.15rem", fontWeight: 700, marginBottom: 6 }}>How can I help you learn today?</h2>
                 <p style={{ color: T.muted, fontSize: "0.88rem", marginBottom: "1.2rem" }}>
                   Ask any topic in English or Hinglish, request simple analogies, or step-by-step examples.

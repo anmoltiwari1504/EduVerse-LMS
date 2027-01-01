@@ -92,7 +92,7 @@ export default function MyCourses() {
                     bottom: -1,
                     height: 3,
                     borderRadius: 99,
-                    background: "linear-gradient(90deg,#4f46e5,#7c3aed)",
+                    background: "linear-gradient(90deg,#0F766E,#14B8A6)",
                     boxShadow: "0 0 10px rgba(99,102,241,0.5)",
                   }}
                 />
@@ -132,7 +132,7 @@ export default function MyCourses() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  background: "linear-gradient(135deg,rgba(79,70,229,0.15),rgba(124,58,237,0.1))",
+                  background: "linear-gradient(135deg,rgba(15, 118, 110,0.15),rgba(45, 212, 191,0.1))",
                 }}
               >
                 {c.thumbnail ? (

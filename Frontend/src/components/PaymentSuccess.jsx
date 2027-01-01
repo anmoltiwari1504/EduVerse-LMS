@@ -59,8 +59,8 @@ export default function PaymentSuccess({ title, onContinue, autoContinueMs = 320
         <svg width="120" height="120" viewBox="0 0 120 120" style={{ display: "block", margin: "0 auto 1.2rem" }}>
           <defs>
             <linearGradient id="ps-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#4f46e5" />
-              <stop offset="100%" stopColor="#7c3aed" />
+              <stop offset="0%" stopColor="#0F766E" />
+              <stop offset="100%" stopColor="#14B8A6" />
             </linearGradient>
           </defs>
           <circle
@@ -95,7 +95,7 @@ export default function PaymentSuccess({ title, onContinue, autoContinueMs = 320
             onClick={onContinue}
             style={{
               width: "100%", padding: "0.9rem", borderRadius: 14, border: "none", cursor: "pointer",
-              background: "linear-gradient(135deg,#4f46e5,#7c3aed)", color: "#fff", fontWeight: 700, fontSize: "0.98rem",
+              background: "linear-gradient(135deg,#0F766E,#14B8A6)", color: "#fff", fontWeight: 700, fontSize: "0.98rem",
             }}
           >
             {pending ? "Done" : "Start learning →"}

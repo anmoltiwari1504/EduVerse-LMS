@@ -1,43 +1,55 @@
 :root {
-  /* Core Palette */
-  --bg: #F8FAFC;
+  /* Core Palette — Official EduVerse System */
+  --bg: #F6F8F7;
   --surface: #FFFFFF;
-  --surface-subtle: #F1F5F9;
-  --text: #0F172A;
-  --muted: #64748B;
-  --border: #E2E8F0;
+  --surface-subtle: #EEF3F1;
+  --text: #0B1F2A;
+  --muted: #5B6B78;
+  --border: #E3E9E7;
 
   /* Brand & Accent */
-  --primary: #4F46E5;
-  --primary-hover: #4338CA;
-  --primary-soft: rgba(79, 70, 229, 0.10);
-  --accent: #06B6D4;
-  --accent-soft: rgba(6, 182, 212, 0.12);
+  --primary: #0F766E;
+  --primary-hover: #115E59;
+  --primary-soft: rgba(15, 118, 110, 0.10);
+  --accent: #F97360;
+  --accent-hover: #EA5D4A;
+  --accent-soft: rgba(249, 115, 96, 0.12);
+  --aqua: #2DD4BF;
+  --aqua-soft: rgba(45, 212, 191, 0.16);
 
   /* Status */
-  --success: #10B981;
-  --success-soft: rgba(16, 185, 129, 0.12);
-  --warning: #F59E0B;
-  --warning-soft: rgba(245, 158, 11, 0.14);
-  --danger: #EF4444;
-  --danger-soft: rgba(239, 68, 68, 0.12);
+  --success: #22C55E;
+  --success-soft: rgba(34, 197, 94, 0.12);
+  --warning: #FBBF24;
+  --warning-soft: rgba(251, 191, 36, 0.16);
+  --danger: #E11D48;
+  --danger-soft: rgba(225, 29, 72, 0.11);
 
-  /* Gradients */
+  /* Gradients — Bright Teal / Aqua / Coral */
   --gradient-hero: linear-gradient(
     135deg,
-    #4F46E5 0%,
-    #7C3AED 50%,
-    #06B6D4 100%
+    #0F766E 0%,
+    #14B8A6 52%,
+    #2DD4BF 100%
   );
-  --gradient-primary: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%);
+  --gradient-hero-light: linear-gradient(
+    135deg,
+    #F0FDFA 0%,
+    #E6FAF7 42%,
+    #F6F8F7 72%,
+    #FFF4F1 100%
+  );
+  --gradient-primary: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+  --gradient-aqua: linear-gradient(135deg, #0F766E 0%, #2DD4BF 100%);
+  --gradient-accent: linear-gradient(135deg, #F97360 0%, #FB923C 100%);
 
-  /* Glassmorphism (Strictly Hero, Navbar, Modals) */
-  --glass-hero-bg: rgba(255, 255, 255, 0.15);
-  --glass-hero-border: 1px solid rgba(255, 255, 255, 0.25);
-  --glass-nav-bg: rgba(248, 250, 252, 0.82);
-  --glass-nav-border: rgba(226, 232, 240, 0.85);
-  --glass-modal-bg: rgba(255, 255, 255, 0.7);
-  --glass-modal-overlay: rgba(15, 23, 42, 0.55);
+  /* Glassmorphism (Navbar, Hero floating cards, Modals) */
+  --glass-hero-bg: rgba(255, 255, 255, 0.72);
+  --glass-hero-border: 1px solid rgba(15, 118, 110, 0.14);
+  --glass-nav-bg: rgba(255, 255, 255, 0.78);
+  --glass-nav-border: rgba(227, 233, 231, 0.9);
+  --glass-modal-bg: rgba(255, 255, 255, 0.88);
+  --glass-modal-overlay: rgba(11, 31, 42, 0.48);
 
   /* Typography */
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -66,16 +78,18 @@
   --radius-pill: 9999px;
 
   /* Shadows */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.10), 0 4px 10px rgba(15, 23, 42, 0.05);
-  --shadow-primary: 0 8px 24px rgba(79, 70, 229, 0.24);
+  --shadow-xs: 0 1px 2px rgba(11, 31, 42, 0.05);
+  --shadow-sm: 0 2px 6px rgba(11, 31, 42, 0.05), 0 1px 2px rgba(11, 31, 42, 0.03);
+  --shadow-md: 0 8px 22px rgba(11, 31, 42, 0.07), 0 2px 6px rgba(11, 31, 42, 0.04);
+  --shadow-lg: 0 18px 42px rgba(11, 31, 42, 0.11), 0 6px 14px rgba(11, 31, 42, 0.05);
+  --shadow-primary: 0 10px 26px rgba(15, 118, 110, 0.24);
+  --shadow-aqua: 0 10px 28px rgba(45, 212, 191, 0.28);
+  --shadow-accent: 0 10px 24px rgba(249, 115, 96, 0.26);
 
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base: 220ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 320ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 240ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Base Reset & Accessible Defaults */
@@ -110,6 +124,7 @@ body {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: var(--glass-hero-border);
+  box-shadow: var(--shadow-md);
 }
 
 .glass-navbar {
@@ -123,17 +138,13 @@ body {
   background: var(--glass-modal-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(227, 233, 231, 0.9);
   box-shadow: var(--shadow-lg);
 }
 
 @supports not (backdrop-filter: blur(16px)) {
-  .glass-hero-card {
-    background: rgba(79, 70, 229, 0.85);
-  }
-  .glass-navbar {
-    background: #FFFFFF;
-  }
+  .glass-hero-card,
+  .glass-navbar,
   .glass-modal {
     background: #FFFFFF;
   }
@@ -150,26 +161,32 @@ body {
 
 .saas-card:hover {
   box-shadow: var(--shadow-md);
-  border-color: #CBD5E1;
+  border-color: rgba(15, 118, 110, 0.28);
 }
 
-.saas-btn-primary {
+.saas-btn-primary,
+.ev-cta-btn {
+  position: relative;
+  overflow: hidden;
   background: var(--primary);
   color: #FFFFFF;
   border: none;
   border-radius: var(--radius-md);
   font-weight: var(--fw-semibold);
   cursor: pointer;
-  transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+  will-change: transform;
 }
 
-.saas-btn-primary:hover:not(:disabled) {
+.saas-btn-primary:hover:not(:disabled),
+.ev-cta-btn:hover:not(:disabled) {
   background: var(--primary-hover);
   box-shadow: var(--shadow-primary);
-  transform: translateY(-1px);
 }
 
 .saas-btn-outline {
+  position: relative;
+  overflow: hidden;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
@@ -177,11 +194,23 @@ body {
   font-weight: var(--fw-semibold);
   cursor: pointer;
   transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  will-change: transform;
 }
 
 .saas-btn-outline:hover:not(:disabled) {
-  background: var(--surface-subtle);
-  border-color: #CBD5E1;
+  background: var(--primary-soft);
+  border-color: rgba(15, 118, 110, 0.35);
+  color: var(--primary);
+}
+
+/* Subtle liquid sheen span used by GSAP button hover hook */
+.ev-btn-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 0%, rgba(45, 212, 191, 0.32) 48%, rgba(255, 255, 255, 0.38) 54%, transparent 100%);
+  transform: translateX(-115%);
+  pointer-events: none;
+  border-radius: inherit;
 }
 
 /* Respect Reduced Motion */

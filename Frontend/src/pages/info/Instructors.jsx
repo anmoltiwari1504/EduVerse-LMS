@@ -20,7 +20,7 @@ export default function Instructors() {
       <div className="rs-auto-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))", gap: "1.5rem", marginBottom: "3rem" }}>
         {instructors.map((ins) => (
           <InfoCard key={ins.name}>
-            <div style={{ width: 52, height: 52, borderRadius: "50%", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, color: "#fff", marginBottom: "1rem" }}>
+            <div style={{ width: 52, height: 52, borderRadius: "50%", background: "linear-gradient(135deg,#0F766E,#14B8A6)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, color: "#fff", marginBottom: "1rem" }}>
               {ins.name.split(" ").filter((p) => /^[A-Za-z]/.test(p)).map((p) => p[0]).slice(0, 2).join("")}
             </div>
             <h3 style={{ fontSize: "1.05rem", marginBottom: "0.75rem" }}>{ins.name}</h3>

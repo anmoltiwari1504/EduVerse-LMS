@@ -1,11 +1,18 @@
 import { useState, useEffect, useRef } from "react";
 import gsap from "gsap";
-import LoginModal from "../components/LoginModal";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import LoginModal from "../components/LoginModal";
 import API from "../services/api";
 import { USER_UPDATED_EVENT, fileUrl } from "../utils/session";
+import { useGsapButton } from "../hooks/useGsapButton";
+
+const NAV_LINKS = [
+  { label: "Home", to: "/" },
+  { label: "Courses", to: "/courses" },
+  { label: "About", to: "/about" },
+  { label: "Contact", to: "/Contact" },
+];
 
 // Links shown in the profile menu, by account role.
 function getMenuLinks(role) {
@@ -13,6 +20,7 @@ function getMenuLinks(role) {
     return [
       { label: "My dashboard", to: "/student" },
       { label: "My profile", to: "/student/profile" },
+      { label: "SmartBook", to: "/student/smartbook" },
     ];
   }
   if (role === "instructor") {
@@ -42,8 +50,12 @@ export default function Navbar({ visible }) {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const navRef = useRef(null);
+  const linksWrapRef = useRef(null);
+  const pillRef = useRef(null);
   const profileMenuRef = useRef(null);
+  const registerBtnRef = useGsapButton({ scale: 1.03, y: -1 });
   const menuLinks = getMenuLinks(user?.role);
 
   useEffect(() => {
@@ -57,7 +69,7 @@ export default function Navbar({ visible }) {
   }, []);
 
   useEffect(() => {
-    if (!profileOpen) return;
+    if (!profileOpen) return undefined;
     const onPointerDown = (e) => {
       if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) setProfileOpen(false);
     };
@@ -73,7 +85,7 @@ export default function Navbar({ visible }) {
   }, [profileOpen]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -82,20 +94,45 @@ export default function Navbar({ visible }) {
     if (visible && navRef.current) {
       gsap.fromTo(
         navRef.current,
-        { y: -80, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.7, ease: "power3.out", delay: 0.1 },
+        { y: -64, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65, ease: "power3.out", delay: 0.08 }
       );
     }
   }, [visible]);
 
-  const logoStyle = {
-    fontSize: "1.5rem",
-    fontWeight: 900,
-    background: "var(--gradient-hero)",
-    WebkitBackgroundClip: "text",
-    WebkitTextFillColor: "transparent",
-    cursor: "pointer",
+  const moveLiquidPill = (target) => {
+    const wrap = linksWrapRef.current;
+    const pill = pillRef.current;
+    if (!wrap || !pill || !target) return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    gsap.to(pill, {
+      x: targetRect.left - wrapRect.left,
+      width: targetRect.width,
+      opacity: 1,
+      duration: reduced ? 0 : 0.36,
+      ease: "power3.out",
+      overwrite: "auto",
+    });
   };
+
+  const hideLiquidPill = () => {
+    const pill = pillRef.current;
+    if (!pill) return;
+    const activeEl = linksWrapRef.current?.querySelector('[data-active="true"]');
+    if (activeEl) {
+      moveLiquidPill(activeEl);
+      return;
+    }
+    gsap.to(pill, { opacity: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" });
+  };
+
+  useEffect(() => {
+    const activeEl = linksWrapRef.current?.querySelector('[data-active="true"]');
+    if (activeEl) moveLiquidPill(activeEl);
+    else if (pillRef.current) gsap.set(pillRef.current, { opacity: 0 });
+  }, [location.pathname]);
 
   function openLogin() {
     setAuthMode("login");
@@ -111,174 +148,159 @@ export default function Navbar({ visible }) {
 
   function handleLogout() {
     API.post("/auth/logout").catch(() => {});
-    // Remove auth data
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-
-    // Close dropdown/mobile if needed
     setMobileOpen(false);
     setProfileOpen(false);
-
-    // Redirect to home page
     navigate("/");
-
     setUser(null);
     toast.info("Log Out Successfully");
   }
+
+  const isActive = (to) => {
+    if (to === "/") return location.pathname === "/";
+    return location.pathname.toLowerCase().startsWith(to.toLowerCase());
+  };
 
   return (
     <>
       <nav
         ref={navRef}
         className="rs-nav glass-navbar"
+        aria-label="Primary navigation"
         style={{
           position: "fixed",
           top: 0,
           left: 0,
           right: 0,
           zIndex: 100,
-          padding: scrolled ? "0.8rem 2rem" : "1.1rem 2rem",
+          padding: scrolled ? "0.7rem 2rem" : "0.95rem 2rem",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          boxShadow: scrolled ? "var(--shadow-sm)" : "none",
+          boxShadow: scrolled ? "0 8px 28px rgba(11, 31, 42, 0.08)" : "none",
+          background: scrolled ? "rgba(255, 255, 255, 0.88)" : "rgba(255, 255, 255, 0.68)",
           opacity: 0,
-          transition: "box-shadow 0.25s, padding 0.25s",
+          transition: "box-shadow 0.25s, padding 0.25s, background 0.25s",
         }}
       >
-        <div style={logoStyle}>EduVerse</div>
-
-        <div
-          className="nav-links-desktop"
-          style={{ display: "flex", alignItems: "center", gap: "2rem" }}
+        <Link
+          to="/"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            textDecoration: "none",
+            fontSize: "1.45rem",
+            fontWeight: 900,
+            letterSpacing: "-0.025em",
+            background: "var(--gradient-aqua)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
         >
-          {["Home", "Courses"].map((l) => {
-            const path = l === "Home" ? "/" : "/courses";
+          EduVerse
+        </Link>
 
+        {/* Desktop nav with GSAP liquid hover indicator */}
+        <div
+          ref={linksWrapRef}
+          className="nav-links-desktop"
+          onMouseLeave={hideLiquidPill}
+          style={{
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            gap: "0.25rem",
+            padding: "0.3rem",
+            borderRadius: "999px",
+            background: "rgba(246, 248, 247, 0.78)",
+            border: "1px solid var(--border)",
+          }}
+        >
+          <span
+            ref={pillRef}
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: 0,
+              top: "0.3rem",
+              bottom: "0.3rem",
+              width: 0,
+              borderRadius: "999px",
+              background: "linear-gradient(135deg, rgba(15, 118, 110, 0.14) 0%, rgba(45, 212, 191, 0.28) 100%)",
+              boxShadow: "inset 0 0 0 1px rgba(15, 118, 110, 0.22)",
+              opacity: 0,
+              pointerEvents: "none",
+              willChange: "transform, width, opacity",
+            }}
+          />
+          {NAV_LINKS.map((item) => {
+            const active = isActive(item.to);
             return (
               <Link
-                key={l}
-                to={path}
+                key={item.to}
+                to={item.to}
+                data-active={active ? "true" : "false"}
+                onMouseEnter={(e) => moveLiquidPill(e.currentTarget)}
+                onFocus={(e) => moveLiquidPill(e.currentTarget)}
+                onBlur={hideLiquidPill}
                 style={{
-                  color: "var(--text)",
+                  position: "relative",
+                  zIndex: 1,
+                  padding: "0.45rem 1.05rem",
+                  borderRadius: "999px",
+                  color: active ? "var(--primary)" : "var(--text)",
                   textDecoration: "none",
-                  fontSize: "0.9rem",
-                  fontWeight: 600,
+                  fontSize: "0.88rem",
+                  fontWeight: active ? 700 : 600,
                   transition: "color 0.2s",
                 }}
-                onMouseEnter={(e) => (e.target.style.color = "var(--primary)")}
-                onMouseLeave={(e) => (e.target.style.color = "var(--text)")}
               >
-                {l}
+                {item.label}
               </Link>
             );
           })}
         </div>
 
-        {/* <div
-            className="nav-actions-desktop"
-            style={{ display: "flex", gap: "0.75rem" }}
-          >
-            <button
-              onClick={openLogin}
-              style={{
-                padding: "0.45rem 1.2rem",
-                border: "1px solid rgba(255,255,255,0.12)",
-                borderRadius: 8,
-                color: "#8b87a8",
-                background: "transparent",
-                fontFamily: "inherit",
-                fontSize: "0.85rem",
-                fontWeight: 500,
-                cursor: "pointer",
-                transition: "all 0.2s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = "rgba(129,140,248,0.5)";
-                e.currentTarget.style.color = "#f1f0ff";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = "rgba(255,255,255,0.12)";
-                e.currentTarget.style.color = "#8b87a8";
-              }}
-            >
-              Login
-            </button>
-            <button
-              onClick={openRegister}
-              style={{
-                padding: "0.45rem 1.2rem",
-                border: "none",
-                borderRadius: 8,
-                background: "linear-gradient(135deg,#4f46e5,#7c3aed)",
-                color: "#fff",
-                fontFamily: "inherit",
-                fontSize: "0.85rem",
-                fontWeight: 500,
-                cursor: "pointer",
-                transition: "opacity 0.2s, transform 0.2s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.opacity = "0.88";
-                e.currentTarget.style.transform = "translateY(-1px)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.opacity = "1";
-                e.currentTarget.style.transform = "translateY(0)";
-              }}
-            >
-              Register
-            </button>
-          </div> */}
-
+        {/* Desktop auth actions */}
         <div
           className="nav-actions-desktop"
-          style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}
+          style={{ display: "flex", gap: "0.65rem", alignItems: "center" }}
         >
           {!user ? (
             <>
               <button
+                type="button"
                 onClick={openLogin}
+                className="saas-btn-outline"
                 style={{
-                  padding: "0.45rem 1.2rem",
-                  border: "1px solid var(--border)",
-                  borderRadius: 10,
-                  color: "var(--text)",
-                  background: "var(--surface)",
-                  fontFamily: "inherit",
+                  padding: "0.48rem 1.15rem",
                   fontSize: "0.85rem",
-                  fontWeight: 600,
-                  cursor: "pointer",
+                  fontFamily: "inherit",
                 }}
               >
                 Login
               </button>
 
               <button
+                ref={registerBtnRef}
+                type="button"
                 onClick={openRegister}
+                className="ev-cta-btn"
                 style={{
-                  padding: "0.45rem 1.2rem",
-                  border: "none",
-                  borderRadius: 10,
-                  background: "var(--primary)",
-                  color: "#fff",
-                  fontFamily: "inherit",
+                  padding: "0.5rem 1.25rem",
                   fontSize: "0.85rem",
-                  fontWeight: 600,
-                  cursor: "pointer",
+                  fontFamily: "inherit",
+                  borderRadius: 12,
                 }}
               >
-                Register
+                <span className="ev-btn-sheen" aria-hidden="true" />
+                <span style={{ position: "relative", zIndex: 1 }}>Register</span>
               </button>
             </>
           ) : (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-              }}
-            >
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               <div ref={profileMenuRef} style={{ position: "relative" }}>
                 <button
                   type="button"
@@ -287,23 +309,25 @@ export default function Navbar({ visible }) {
                   aria-expanded={profileOpen}
                   onClick={() => setProfileOpen((open) => !open)}
                   style={{
-                    width: "42px",
-                    height: "42px",
+                    width: "40px",
+                    height: "40px",
                     borderRadius: "50%",
-                    border: "none",
+                    border: "2px solid rgba(45, 212, 191, 0.55)",
                     background: "var(--gradient-primary)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     color: "white",
                     fontWeight: "bold",
-                    fontSize: "1rem",
+                    fontSize: "0.95rem",
                     fontFamily: "inherit",
                     cursor: "pointer",
+                    overflow: "hidden",
+                    padding: 0,
                   }}
                 >
                   {user.avatar ? (
-                    <img src={fileUrl(user.avatar)} alt="" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} />
+                    <img src={fileUrl(user.avatar)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   ) : (
                     user.firstname?.charAt(0).toUpperCase()
                   )}
@@ -318,7 +342,7 @@ export default function Navbar({ visible }) {
                       top: "calc(100% + 10px)",
                       minWidth: 230,
                       padding: "0.5rem",
-                      borderRadius: 12,
+                      borderRadius: 14,
                       border: "1px solid var(--border)",
                       background: "var(--surface)",
                       boxShadow: "var(--shadow-lg)",
@@ -326,7 +350,7 @@ export default function Navbar({ visible }) {
                     }}
                   >
                     <div style={{ padding: "0.6rem 0.75rem 0.75rem", borderBottom: "1px solid var(--border)", marginBottom: "0.35rem" }}>
-                      <div style={{ color: "var(--text)", fontWeight: 600, fontSize: "0.92rem" }}>
+                      <div style={{ color: "var(--text)", fontWeight: 700, fontSize: "0.92rem" }}>
                         {[user.firstname, user.lastname].filter(Boolean).join(" ") || "Signed in"}
                       </div>
                       <div style={{ color: "var(--muted)", fontSize: "0.78rem", marginTop: "0.15rem", wordBreak: "break-all" }}>{user.usermail}</div>
@@ -347,15 +371,13 @@ export default function Navbar({ visible }) {
               </div>
 
               <button
+                type="button"
                 onClick={handleLogout}
+                className="saas-btn-outline"
                 style={{
-                  background: "var(--surface)",
-                  border: "1px solid var(--border)",
-                  color: "var(--text)",
-                  borderRadius: 10,
-                  padding: "8px 14px",
-                  fontWeight: 600,
-                  cursor: "pointer",
+                  padding: "0.45rem 0.95rem",
+                  fontSize: "0.84rem",
+                  fontFamily: "inherit",
                 }}
               >
                 Logout
@@ -364,7 +386,10 @@ export default function Navbar({ visible }) {
           )}
         </div>
 
-        <div
+        {/* Mobile hamburger */}
+        <button
+          type="button"
+          aria-label="Open menu"
           className="hamburger-btn"
           onClick={() => setMobileOpen(true)}
           style={{
@@ -373,7 +398,9 @@ export default function Navbar({ visible }) {
             flexDirection: "column",
             gap: 5,
             cursor: "pointer",
-            padding: 4,
+            padding: 6,
+            background: "transparent",
+            border: "none",
           }}
         >
           {[0, 1, 2].map((i) => (
@@ -388,21 +415,24 @@ export default function Navbar({ visible }) {
               }}
             />
           ))}
-        </div>
+        </button>
       </nav>
 
+      {/* Mobile Drawer */}
       {mobileOpen && (
         <div
           style={{
             position: "fixed",
             inset: 0,
-            background: "var(--surface)",
-            zIndex: 99,
+            background: "rgba(255, 255, 255, 0.97)",
+            backdropFilter: "blur(16px)",
+            zIndex: 130,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            gap: "1.5rem",
+            gap: "1.1rem",
+            padding: "2rem",
           }}
         >
           <button
@@ -411,81 +441,87 @@ export default function Navbar({ visible }) {
             onClick={() => setMobileOpen(false)}
             style={{
               position: "absolute",
-              top: "0.6rem",
-              right: "0.6rem",
+              top: "0.9rem",
+              right: "1rem",
               width: 44,
               height: 44,
-              zIndex: 101,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              background: "transparent",
-              border: "none",
-              color: "var(--muted)",
-              fontSize: "1.5rem",
+              background: "var(--bg)",
+              border: "1px solid var(--border)",
+              borderRadius: "50%",
+              color: "var(--text)",
+              fontSize: "1.2rem",
               lineHeight: 1,
               cursor: "pointer",
             }}
           >
             ✕
           </button>
-          {user && menuLinks.map((link) => (
+
+          {NAV_LINKS.map((item) => (
             <Link
-              key={link.to}
-              to={link.to}
+              key={item.to}
+              to={item.to}
               onClick={() => setMobileOpen(false)}
-              style={{ color: "var(--primary)", fontSize: "1.25rem", fontWeight: 600, textDecoration: "none" }}
-            >
-              {link.label}
-            </Link>
-          ))}
-          {["Home", "Courses"].map((l) => (
-            <a
-              key={l}
-              onClick={() => setMobileOpen(false)}
-              href="#"
               style={{
-                color: "var(--text)",
-                fontSize: "1.5rem",
-                fontWeight: 600,
+                color: isActive(item.to) ? "var(--primary)" : "var(--text)",
+                fontSize: "1.35rem",
+                fontWeight: 700,
                 textDecoration: "none",
+                padding: "0.4rem 1.2rem",
+                borderRadius: 999,
+                background: isActive(item.to) ? "var(--primary-soft)" : "transparent",
               }}
             >
-              {l}
-            </a>
+              {item.label}
+            </Link>
           ))}
-          <button
-            onClick={openLogin}
-            style={{
-              padding: "0.7rem 2.5rem",
-              fontSize: "1rem",
-              border: "1px solid var(--border)",
-              borderRadius: 10,
-              background: "var(--surface)",
-              color: "var(--text)",
-              fontFamily: "inherit",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            Login
-          </button>
-          <button
-            onClick={openRegister}
-            style={{
-              padding: "0.7rem 2.5rem",
-              fontSize: "1rem",
-              border: "none",
-              borderRadius: 10,
-              background: "var(--primary)",
-              color: "#fff",
-              fontFamily: "inherit",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            Register
-          </button>
+
+          {user && (
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.6rem", marginTop: "0.5rem" }}>
+              {menuLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={() => setMobileOpen(false)}
+                  style={{ color: "var(--primary)", fontSize: "1.05rem", fontWeight: 600, textDecoration: "none" }}
+                >
+                  {link.label}
+                </Link>
+              ))}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="saas-btn-outline"
+                style={{ padding: "0.65rem 2.2rem", fontSize: "0.95rem", marginTop: "0.5rem" }}
+              >
+                Logout
+              </button>
+            </div>
+          )}
+
+          {!user && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", width: "100%", maxWidth: 260, marginTop: "0.75rem" }}>
+              <button
+                type="button"
+                onClick={openLogin}
+                className="saas-btn-outline"
+                style={{ padding: "0.75rem", fontSize: "1rem", fontFamily: "inherit" }}
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={openRegister}
+                className="ev-cta-btn"
+                style={{ padding: "0.75rem", fontSize: "1rem", fontFamily: "inherit", borderRadius: 12 }}
+              >
+                Register
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -495,7 +531,7 @@ export default function Navbar({ visible }) {
             setShowAuthModal(false);
             setUser(readStoredUser());
           }}
-          initialMode={authMode} // 🔥 KEY PART
+          initialMode={authMode}
         />
       )}
     </>

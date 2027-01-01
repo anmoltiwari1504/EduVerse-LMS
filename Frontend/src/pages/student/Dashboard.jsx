@@ -27,6 +27,8 @@ export function ProgressBar({ value = 0 }) {
 
 import AnnouncementBanner from "../../components/AnnouncementBanner";
 import AiLearningPathCard from "../../components/ai/AiLearningPathCard";
+import "../../styles/eduverse-visuals.css";
+import KnowledgeScene from "../../components/three/KnowledgeScene";
 
 export default function StudentDashboard() {
   const [learning, setLearning] = useState({ recentCourses: [], recentlyWatched: [], bookmarks: [] });
@@ -106,12 +108,23 @@ export default function StudentDashboard() {
       <AnnouncementBanner />
       <div className="rs-st-hero" style={{
         borderRadius: 20, padding: "2.2rem 2rem", marginBottom: "1.4rem", position: "relative", overflow: "hidden",
-        background: "radial-gradient(ellipse 80% 90% at 20% 0%,rgba(79,70,229,0.28),transparent 65%),rgba(255,255,255,0.035)",
+        background: "radial-gradient(ellipse 80% 90% at 20% 0%,rgba(15, 118, 110,0.28),transparent 65%),rgba(255,255,255,0.035)",
         border: `1px solid ${T.border}`,
       }}>
-        <div style={{ position: "absolute", right: -60, top: -80, width: 280, height: 280, borderRadius: "50%", background: "rgba(124,58,237,0.18)", filter: "blur(70px)", animation: "float 8s ease-in-out infinite" }} />
+        <div style={{ position: "absolute", right: -60, top: -80, width: 280, height: 280, borderRadius: "50%", background: "rgba(45, 212, 191,0.18)", filter: "blur(70px)", animation: "float 8s ease-in-out infinite" }} />
+        <div className="ev-dash-art">
+          <KnowledgeScene
+            variant="orbit"
+            aspect={1.5}
+            fallback={
+              <div className="ev-crop ev-dash-crop">
+                <img src="/assets/eduverse/eduverse-student-dashboard.png" alt="" width={710} height={490} loading="lazy" decoding="async" draggable="false" />
+              </div>
+            }
+          />
+        </div>
         <div style={{ position: "relative" }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.35rem 0.9rem", borderRadius: 50, border: "1px solid rgba(129,140,248,0.3)", background: "rgba(79,70,229,0.1)", color: T.accentSoft, fontSize: "0.78rem", fontWeight: 500, marginBottom: "1rem" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.35rem 0.9rem", borderRadius: 50, border: "1px solid rgba(129,140,248,0.3)", background: "rgba(15, 118, 110,0.1)", color: T.accentSoft, fontSize: "0.78rem", fontWeight: 500, marginBottom: "1rem" }}>
             <span style={{ width: 6, height: 6, borderRadius: "50%", background: T.accent, animation: "pulse 2s infinite", display: "inline-block" }} />
             {streak > 0 ? `${streak}-day learning streak` : "No streak yet — start learning today"}
           </div>
@@ -201,7 +214,7 @@ export default function StudentDashboard() {
                 <span style={{ fontSize: "0.7rem", color: T.muted }}>{b.v}h</span>
                 <div style={{
                   width: "100%", maxWidth: 36, height: `${(b.v / maxWeekly) * 75}%`, minHeight: 4, borderRadius: "8px 8px 0 0", border: `1px solid ${T.borderHi}`, borderBottom: "none",
-                  background: b.isToday ? T.grad : "linear-gradient(180deg,rgba(129,140,248,0.45),rgba(124,58,237,0.12))"
+                  background: b.isToday ? T.grad : "linear-gradient(180deg,rgba(129,140,248,0.45),rgba(45, 212, 191,0.12))"
                 }} />
                 <span style={{ fontSize: "0.74rem", color: b.isToday ? T.accentSoft : T.muted, fontWeight: b.isToday ? 700 : 400 }}>{b.d}</span>
               </div>
