@@ -575,7 +575,7 @@ export default function CoursePage() {
                     padding: "0.7rem 1rem",
                     borderRadius: 999,
                     background: "var(--primary-soft)",
-                    border: "1px solid rgba(79,70,229,0.22)",
+                    border: "1px solid rgba(15, 118, 110,0.22)",
                     color: "var(--primary)",
                     fontSize: "0.85rem",
                     fontWeight: 600,
@@ -671,7 +671,7 @@ export default function CoursePage() {
                       style={{
                         padding: "0.6rem 0.9rem",
                         borderRadius: 10,
-                        border: "1px solid rgba(79,70,229,0.3)",
+                        border: "1px solid rgba(15, 118, 110,0.3)",
                         background: "var(--primary-soft)",
                         color: "var(--primary)",
                         fontSize: "0.82rem",

@@ -59,7 +59,7 @@ export default function Certificates() {
           {certs.map((c) => {
             const issuedDate = c.issuedAt ? new Date(c.issuedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : c.issued;
             return (
-              <Card key={c.id || c.code} hover style={{ background: "linear-gradient(135deg,rgba(79,70,229,0.14),rgba(124,58,237,0.08))", borderColor: T.borderHi }}>
+              <Card key={c.id || c.code} hover style={{ background: "linear-gradient(135deg,rgba(15, 118, 110,0.14),rgba(45, 212, 191,0.08))", borderColor: T.borderHi }}>
                 <div style={{ fontSize: "2rem" }}>🏅</div>
                 <div style={{ fontSize: "0.7rem", color: T.muted, letterSpacing: "0.14em", textTransform: "uppercase", margin: "0.8rem 0 0.3rem" }}>
                   Certificate of completion

@@ -71,7 +71,7 @@ export const initiatePayment = async (courseId, onSuccess, onFailure, couponCode
           if (onFailure) onFailure(new Error(errorMessage(err, "Payment verification failed.")));
         }
       },
-      theme: { color: "#4f46e5" },
+      theme: { color: "#0F766E" },
       modal: {
         ondismiss: () => {
           API.post("/payment/failed", { razorpay_order_id: orderId, reason: "Payment cancelled by user" }).catch(() => {});

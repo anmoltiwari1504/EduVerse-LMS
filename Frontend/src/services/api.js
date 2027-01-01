@@ -6,16 +6,13 @@ const BASE_URL =
   import.meta.env.VITE_API_URL ||
   "https://eduverse-lms-1-55g1.onrender.com/api/v1";
 
-// Axios instance
+// Axios instance (do not force a default Content-Type so FormData sets its multipart boundary automatically)
 const API = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
-  headers: {
-    "Content-Type": "application/json",
-  },
 });
 
-// Attach access token automatically and allow FormData to set multipart boundary
+// Attach access token automatically and ensure FormData uses multipart boundary
 API.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
@@ -25,7 +22,11 @@ API.interceptors.request.use(
     }
 
     if (config.data instanceof FormData) {
-      delete config.headers["Content-Type"];
+      if (typeof config.headers?.delete === "function") {
+        config.headers.delete("Content-Type");
+      } else if (config.headers) {
+        delete config.headers["Content-Type"];
+      }
     }
 
     return config;

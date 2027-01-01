@@ -61,7 +61,7 @@ export default function Revenue() {
             <div style={{ fontWeight: 600, marginBottom: 10 }}>Gross revenue by {granularity === "month" ? "month" : "day"}</div>
             <div style={{ display: "flex", alignItems: "flex-end", gap: 3, height: 160, overflowX: "auto" }}>
               {data.series.map((x) => (
-                <div key={x.period} title={`${x.period}: ${money(x.revenue)}`} style={{ flex: "1 0 10px", minWidth: 10, height: `${Math.max(2, (x.revenue / max) * 100)}%`, background: "linear-gradient(180deg,#818cf8,#4f46e5)", borderRadius: "4px 4px 0 0", opacity: x.revenue ? 1 : 0.2 }} />
+                <div key={x.period} title={`${x.period}: ${money(x.revenue)}`} style={{ flex: "1 0 10px", minWidth: 10, height: `${Math.max(2, (x.revenue / max) * 100)}%`, background: "linear-gradient(180deg,#818cf8,#0F766E)", borderRadius: "4px 4px 0 0", opacity: x.revenue ? 1 : 0.2 }} />
               ))}
             </div>
             <div style={{ fontSize: "0.72rem", color: T.muted, marginTop: 6 }}>{data.series[0]?.period} → {data.series[data.series.length - 1]?.period}</div>

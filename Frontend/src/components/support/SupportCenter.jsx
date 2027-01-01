@@ -11,7 +11,7 @@ const CATEGORIES = [
 ];
 const PRIORITIES = [["low", "Low"], ["normal", "Normal"], ["high", "High"]];
 const STATUS_LABEL = { open: "Open", in_progress: "In progress", waiting_user: "Waiting for you", resolved: "Resolved", closed: "Closed" };
-const STATUS_COLOR = { open: "#4338CA", in_progress: "#0E7490", waiting_user: "#B45309", resolved: "#047857", closed: "#64748B" };
+const STATUS_COLOR = { open: "#115E59", in_progress: "#0E7490", waiting_user: "#B45309", resolved: "#047857", closed: "#64748B" };
 
 const C = { text: "var(--text)", muted: "var(--muted)", border: "var(--border)", card: "var(--surface)", accent: "var(--primary)", red: "#B91C1C" };
 const input = {
@@ -203,7 +203,7 @@ export default function SupportCenter({ role = "student" }) {
                 <button type="button" onClick={() => open(t.id)} aria-current={selectedId === t.id ? "true" : undefined} style={{
                   width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit", color: C.text,
                   background: selectedId === t.id ? "var(--primary-soft)" : "var(--bg)",
-                  border: `1px solid ${selectedId === t.id ? "rgba(79,70,229,0.35)" : C.border}`, borderRadius: 12, padding: "0.7rem 0.8rem",
+                  border: `1px solid ${selectedId === t.id ? "rgba(15, 118, 110,0.35)" : C.border}`, borderRadius: 12, padding: "0.7rem 0.8rem",
                 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
                     <span style={{ fontSize: "0.72rem", color: C.muted }}>{t.ticketNo}</span>
@@ -255,7 +255,7 @@ export default function SupportCenter({ role = "student" }) {
                   <li key={m.id} style={{
                     alignSelf: m.fromSupport ? "flex-start" : "flex-end", maxWidth: "min(560px, 100%)",
                     background: m.fromSupport ? "var(--primary-soft)" : "var(--bg)",
-                    border: `1px solid ${m.fromSupport ? "rgba(79,70,229,0.28)" : C.border}`, borderRadius: 14, padding: "0.7rem 0.9rem",
+                    border: `1px solid ${m.fromSupport ? "rgba(15, 118, 110,0.28)" : C.border}`, borderRadius: 14, padding: "0.7rem 0.9rem",
                   }}>
                     <div style={{ fontSize: "0.72rem", color: C.muted, marginBottom: 4 }}>{m.fromSupport ? "EduVerse support" : "You"} · {new Date(m.createdAt).toLocaleString("en-IN")}</div>
                     <div style={{ color: C.text, fontSize: "0.9rem", lineHeight: 1.55, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{m.body}</div>

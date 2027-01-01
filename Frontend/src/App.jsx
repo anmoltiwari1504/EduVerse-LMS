@@ -68,6 +68,7 @@ const StudentCertificates = lazy(() => import("./pages/student/Certificates"));
 const StudentProfile = lazy(() => import("./pages/student/Profile"));
 const StudentAiTutor = lazy(() => import("./pages/student/AiTutor"));
 const StudentAiStudyTools = lazy(() => import("./pages/student/AiStudyTools"));
+const StudentSmartBook = lazy(() => import("./pages/student/SmartBook"));
 const FooterInstructors = lazy(() => import("./pages/info/Instructors"));
 const FooterPress = lazy(() => import("./pages/info/Press"));
 const FooterHelpCenter = lazy(() => import("./pages/info/HelpCenter"));
@@ -188,6 +189,7 @@ export default function App() {
               <Route path="courses" element={<StudentCourses />} />
               <Route path="ai-tutor" element={<StudentAiTutor />} />
               <Route path="ai-study" element={<StudentAiStudyTools />} />
+              <Route path="smartbook" element={<StudentSmartBook />} />
               <Route path="assignments" element={<StudentAssignments />} />
               <Route path="certificates" element={<StudentCertificates />} />
               <Route path="exams" element={<StudentExams />} />

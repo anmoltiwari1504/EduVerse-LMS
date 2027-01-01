@@ -3,6 +3,8 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getCourseAccessBySlug } from "../services/paymentService";
+import "../styles/eduverse-visuals.css";
+import KnowledgeScene from "../components/three/KnowledgeScene";
 import { fileUrl } from "../utils/session";
 import {
   getCourseBySlug, getMyCourseDetail, saveLecturePosition, getLectureNotes, getCourseNotes,
@@ -137,7 +139,7 @@ function LearnContent({ apiCourse }) {
       id: 1,
       author: "Aman Verma",
       initials: "AV",
-      avatarBg: "#4f46e5",
+      avatarBg: "#0F766E",
       time: "2 days ago",
       question: `How do we handle state updates asynchronously in the next lessons? I am getting a slight lag in re-rendering.`,
       answers: [
@@ -155,7 +157,7 @@ function LearnContent({ apiCourse }) {
       id: 2,
       author: "Meera Nair",
       initials: "MN",
-      avatarBg: "#7c3aed",
+      avatarBg: "#14B8A6",
       time: "5 days ago",
       question: `Can you explain the key difference between using standard routing vs nested routes in production-level architecture?`,
       answers: [],
@@ -503,7 +505,7 @@ function LearnContent({ apiCourse }) {
         }
         .lesson-row.active {
           background: var(--primary-soft);
-          border-color: rgba(79, 70, 229, 0.25);
+          border-color: rgba(15, 118, 110, 0.25);
         }
         
         .custom-checkbox {
@@ -543,7 +545,7 @@ function LearnContent({ apiCourse }) {
         }
 
         .action-btn {
-          background: linear-gradient(135deg, #4f46e5, #7c3aed);
+          background: linear-gradient(135deg, #0F766E, #14B8A6);
           color: #fff;
           border: none;
           padding: 0.75rem 1.5rem;
@@ -682,7 +684,7 @@ function LearnContent({ apiCourse }) {
               style={{
                 width: `${progressPercent}%`,
                 height: "100%",
-                background: "linear-gradient(90deg, #4f46e5, #7c3aed)",
+                background: "linear-gradient(90deg, #0F766E, #14B8A6)",
                 borderRadius: 3,
                 transition: "width 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
                 boxShadow: "0 0 6px rgba(99, 102, 241, 0.6)",
@@ -732,8 +734,21 @@ function LearnContent({ apiCourse }) {
                 }}
               />
             ) : (
-              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem", textAlign: "center", color: "#8b87a8" }}>
-                {loadingLectures ? "Loading lecture…" : lectures.length ? "This lecture has no video yet." : "No lectures have been published for this course yet."}
+              <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1rem", padding: "2rem", textAlign: "center", color: "#8b87a8" }}>
+                {!loadingLectures && (
+                  <div className="ev-player-art">
+                    <KnowledgeScene
+                      variant="screen"
+                      aspect={1.1}
+                      fallback={
+                        <div className="ev-crop ev-player-crop">
+                          <img src="/assets/eduverse/eduverse-course-player.png" alt="" width={674} height={435} loading="lazy" decoding="async" draggable="false" />
+                        </div>
+                      }
+                    />
+                  </div>
+                )}
+                <span>{loadingLectures ? "Loading lecture…" : lectures.length ? "This lecture has no video yet." : "No lectures have been published for this course yet."}</span>
               </div>
             )}
             {/* Ambient shadow glow overlay */}
@@ -902,7 +917,7 @@ function LearnContent({ apiCourse }) {
                       key={tool}
                       style={{
                         padding: "0.4rem 0.8rem",
-                        background: "rgba(79, 70, 229, 0.1)",
+                        background: "rgba(15, 118, 110, 0.1)",
                         border: "1px solid rgba(99, 102, 241, 0.2)",
                         color: "#a5b4fc",
                         borderRadius: 8,

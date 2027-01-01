@@ -44,13 +44,13 @@ export default function Testimonials() {
           {MOCK_TESTI.map((t, i) => (
             <div key={t.name} className="testi-card-item" style={{
               background: "var(--surface)",
-              border: `1px solid ${i === activeIdx ? "rgba(79,70,229,0.35)" : "var(--border)"}`,
+              border: `1px solid ${i === activeIdx ? "rgba(15, 118, 110,0.35)" : "var(--border)"}`,
               borderRadius: 16, padding: "1.75rem",
               boxShadow: i === activeIdx ? "var(--shadow-md)" : "var(--shadow-sm)",
               transform: i === activeIdx ? "translateY(-4px)" : "translateY(0)",
               transition: "border-color 0.35s, transform 0.35s, box-shadow 0.35s",
             }}>
-              <div style={{ fontSize: "2.5rem", lineHeight: 1, color: "rgba(79,70,229,0.2)", fontFamily: "serif", marginBottom: "0.5rem" }}>"</div>
+              <div style={{ fontSize: "2.5rem", lineHeight: 1, color: "rgba(15, 118, 110,0.2)", fontFamily: "serif", marginBottom: "0.5rem" }}>"</div>
               <p style={{ fontSize: "0.9rem", color: "var(--muted)", lineHeight: 1.7, marginBottom: "1.25rem" }}>{t.text}</p>
               <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
                 <div style={{ width: 40, height: 40, borderRadius: "50%", background: `linear-gradient(135deg,${t.color},${t.color}cc)`, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.9rem", color: "#fff", flexShrink: 0 }}>{t.initials}</div>

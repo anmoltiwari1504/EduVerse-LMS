@@ -24,7 +24,7 @@ export default function AnnouncementBanner() {
         <div key={a.id} role="status" style={{
           display: "flex", gap: 12, alignItems: "flex-start", justifyContent: "space-between",
           padding: "0.9rem 1.1rem", borderRadius: 14, background: "var(--primary-soft)",
-          border: "1px solid rgba(79,70,229,0.28)", color: "var(--text)",
+          border: "1px solid rgba(15, 118, 110,0.28)", color: "var(--text)",
         }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>📢 {a.title}</div>

@@ -116,7 +116,7 @@ export default function AiLearningPathCard() {
       )}
 
       {nextLecture && (
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "0.7rem 0.9rem", borderRadius: 12, background: "var(--primary-soft)", border: "1px solid rgba(79,70,229,0.22)" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "0.7rem 0.9rem", borderRadius: 12, background: "var(--primary-soft)", border: "1px solid rgba(15, 118, 110,0.22)" }}>
           <div style={{ fontSize: "0.86rem", color: T.text }}>
             <strong>Next lesson:</strong> {nextLecture.title}{" "}
             <span style={{ color: T.muted }}>({nextLecture.courseTitle})</span>

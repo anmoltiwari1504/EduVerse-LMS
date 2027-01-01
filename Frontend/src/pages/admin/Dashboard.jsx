@@ -215,7 +215,7 @@ export default function Dashboard() {
                   <span style={{ fontSize: "0.72rem", color: T.muted }}>{formatRevenue(b.v)}</span>
                   <div style={{
                     width: "100%", maxWidth: 48, height: `${(b.v / max) * 82}%`, minHeight: 2, borderRadius: "8px 8px 0 0",
-                    background: i === monthly.length - 1 ? T.grad : "linear-gradient(180deg,rgba(129,140,248,0.45),rgba(124,58,237,0.12))",
+                    background: i === monthly.length - 1 ? T.grad : "linear-gradient(180deg,rgba(129,140,248,0.45),rgba(45, 212, 191,0.12))",
                     border: `1px solid ${T.borderHi}`, borderBottom: "none",
                   }} />
                   <span style={{ fontSize: "0.78rem", color: T.muted }}>{b.m}</span>

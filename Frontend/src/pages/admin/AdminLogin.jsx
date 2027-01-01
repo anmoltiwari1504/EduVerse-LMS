@@ -90,7 +90,7 @@ function StepIndicator({ step }) {
               <span style={{
                 width: 28, height: 28, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.78rem", fontWeight: 700,
                 color: done || current ? "#fff" : T.muted,
-                background: done ? T.grad : current ? "rgba(79,70,229,0.25)" : "rgba(255,255,255,0.05)",
+                background: done ? T.grad : current ? "rgba(15, 118, 110,0.25)" : "rgba(255,255,255,0.05)",
                 border: `1px solid ${current ? "rgba(129,140,248,0.6)" : done ? "transparent" : "rgba(255,255,255,0.1)"}`,
                 boxShadow: current ? "0 0 0 4px rgba(129,140,248,0.12)" : "none", transition: "all .3s",
               }}>
@@ -362,7 +362,7 @@ export default function AdminLogin() {
         .al-link:disabled { color: ${T.muted}; cursor: default; }
         .al-otp { width: 100%; max-width: 52px; aspect-ratio: 1 / 1.15; text-align: center; font-size: 1.5rem; font-weight: 700; font-family: inherit; color: ${T.text};
           background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; outline: none; transition: border-color .2s, box-shadow .2s, background .2s; caret-color: ${T.accent}; }
-        .al-otp:focus { border-color: rgba(129,140,248,.8); box-shadow: 0 0 0 3px rgba(129,140,248,.18); background: rgba(79,70,229,.08); }
+        .al-otp:focus { border-color: rgba(129,140,248,.8); box-shadow: 0 0 0 3px rgba(129,140,248,.18); background: rgba(15, 118, 110,.08); }
         .al-otp-err { border-color: rgba(239,68,68,.6); }
         .al-otp:disabled { opacity: .6; }
         .al-eye { background: none; border: none; color: ${T.muted}; cursor: pointer; padding: 8px; border-radius: 8px; display: flex; }
@@ -371,14 +371,14 @@ export default function AdminLogin() {
       `}</style>
 
       {/* glow background, same recipe as the site hero */}
-      <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 80% 60% at 50% 0%,rgba(79,70,229,0.18) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 85% 85%,rgba(124,58,237,0.12) 0%,transparent 60%)" }} />
-      <div aria-hidden="true" style={{ position: "absolute", width: 380, height: 380, top: "-8%", left: "-6%", borderRadius: "50%", background: "rgba(79,70,229,0.12)", filter: "blur(80px)", animation: "float 8s ease-in-out infinite" }} />
+      <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 80% 60% at 50% 0%,rgba(15, 118, 110,0.18) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 85% 85%,rgba(45, 212, 191,0.12) 0%,transparent 60%)" }} />
+      <div aria-hidden="true" style={{ position: "absolute", width: 380, height: 380, top: "-8%", left: "-6%", borderRadius: "50%", background: "rgba(15, 118, 110,0.12)", filter: "blur(80px)", animation: "float 8s ease-in-out infinite" }} />
       <div aria-hidden="true" style={{ position: "absolute", width: 280, height: 280, bottom: "4%", right: "6%", borderRadius: "50%", background: "rgba(192,132,252,0.09)", filter: "blur(80px)", animation: "float 8s ease-in-out infinite", animationDelay: "3s" }} />
 
       <main style={{ position: "relative", zIndex: 2, width: "100%", maxWidth: 440 }}>
         <div style={{ textAlign: "center", marginBottom: "1.4rem" }}>
           <div style={{ fontSize: "1.9rem", fontWeight: 900, background: T.gradText, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", width: "fit-content", margin: "0 auto" }}>EduVerse</div>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 8, padding: "0.3rem 0.85rem", borderRadius: 50, border: "1px solid rgba(129,140,248,0.3)", background: "rgba(79,70,229,0.1)", color: T.accentSoft, fontSize: "0.72rem", fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 8, padding: "0.3rem 0.85rem", borderRadius: 50, border: "1px solid rgba(129,140,248,0.3)", background: "rgba(15, 118, 110,0.1)", color: T.accentSoft, fontSize: "0.72rem", fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase" }}>
             <span style={{ width: 6, height: 6, borderRadius: "50%", background: T.accent, animation: "pulse 2s infinite" }} />
             Admin portal
           </div>

@@ -39,7 +39,7 @@ export default function Steps3D() {
           <div
             key={s.n}
             className="step3d"
-            style={{ background: "linear-gradient(135deg,#4F46E5,#7C3AED 60%,#06B6D4)", color: "#FFFFFF", borderRadius: 18, padding: "2rem", boxShadow: "0 20px 40px rgba(79,70,229,0.25)" }}
+            style={{ background: "linear-gradient(135deg,#0F766E,#14B8A6 60%,#2DD4BF)", color: "#FFFFFF", borderRadius: 18, padding: "2rem", boxShadow: "0 20px 40px rgba(15, 118, 110,0.25)" }}
           >
             <div style={{ fontSize: "2.4rem", fontWeight: 900, opacity: 0.4 }}>{s.n}</div>
             <h3 style={{ fontSize: "1.25rem", fontWeight: 700, margin: "0.5rem 0" }}>{s.title}</h3>

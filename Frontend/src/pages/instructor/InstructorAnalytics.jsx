@@ -98,7 +98,7 @@ export default function InstructorAnalytics() {
             <Card>
               <div style={{ fontWeight: 700 }}>Enrollments per day</div>
               <div style={{ color: C.muted, fontSize: "0.76rem", marginBottom: 12 }}>{data.range.from} to {data.range.to}</div>
-              {data.series.some((d) => d.enrollments > 0) ? <Bars series={data.series} pick={(d) => d.enrollments} color="linear-gradient(180deg,#818cf8,#7c3aed)" format={(v) => `${v} enrolled`} /> : <Empty>No enrollments in this range.</Empty>}
+              {data.series.some((d) => d.enrollments > 0) ? <Bars series={data.series} pick={(d) => d.enrollments} color="linear-gradient(180deg,#818cf8,#14B8A6)" format={(v) => `${v} enrolled`} /> : <Empty>No enrollments in this range.</Empty>}
             </Card>
             <Card>
               <div style={{ fontWeight: 700 }}>Revenue per day</div>

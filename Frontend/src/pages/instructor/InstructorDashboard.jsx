@@ -118,7 +118,7 @@ function ResourcesPanel({ courses }) {
             <input key={fileKey} id="res-file" type="file" accept={RESOURCE_TYPES} onChange={pickFile} style={{ ...inputStyle, padding: "0.5rem" }} />
           </div>
           {msg.text && <div role="status" style={{ fontSize: "0.85rem", color: msg.type === "success" ? "#a5b4fc" : "#fca5a5" }}>{msg.text}</div>}
-          <button type="submit" disabled={busy} style={{ padding: "0.75rem 1.25rem", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", color: "#fff", fontFamily: "inherit", fontWeight: 600, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.7 : 1 }}>
+          <button type="submit" disabled={busy} style={{ padding: "0.75rem 1.25rem", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#0F766E,#14B8A6)", color: "#fff", fontFamily: "inherit", fontWeight: 600, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.7 : 1 }}>
             {busy ? "Uploading…" : "Upload resource"}
           </button>
         </form>
@@ -355,7 +355,7 @@ export default function InstructorDashboard() {
               <div role="status" style={{ fontSize: "0.85rem", color: message.type === "success" ? "#a5b4fc" : "#fca5a5" }}>{message.text}</div>
             )}
 
-            <button type="submit" disabled={saving || loading} style={{ padding: "0.75rem 1.25rem", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", color: "#fff", fontFamily: "inherit", fontWeight: 600, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.7 : 1 }}>
+            <button type="submit" disabled={saving || loading} style={{ padding: "0.75rem 1.25rem", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#0F766E,#14B8A6)", color: "#fff", fontFamily: "inherit", fontWeight: 600, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.7 : 1 }}>
               {saving ? "Saving…" : "Save profile"}
             </button>
           </form>
